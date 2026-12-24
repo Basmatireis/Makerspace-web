@@ -4,7 +4,8 @@ import { both } from './events';
 import { join, untranslated, type Text } from './text';
 
 // Kinds in the order they are shown, with their English name and a hint where it helps to choose.
-// Others follow by name. In Core this is the field "type" of a material; details such as "3 mm" belong into "variant".
+// Others follow by name. In Core this is the type of a material; details such as "3 mm" belong into its variant. Names
+// that Core gives them for the website come first, both to find the kind and to show it.
 const KINDS: Record<string, { en?: string; hint?: Text }> = {
   PLA: { hint: { de: 'Für den Anfang und fast alles', en: 'To get started and for almost anything' } },
   PETG: { hint: { de: 'Hält mehr aus', en: 'Stands up to more' } },
@@ -29,13 +30,24 @@ const KINDS: Record<string, { en?: string; hint?: Text }> = {
 const ORDER = Object.keys(KINDS);
 
 /** "PLA Matte" is PLA with a detail; a size such as "3 mm" is no kind at all. */
-export function kindOf(item: Pick<MaterialItem, 'type' | 'variant'>): { kind: string; detail: string } {
-  const type = item.type.trim();
-  const variant = item.variant?.trim() ?? '';
+export function kindOf(item: Pick<MaterialItem, 'type' | 'variant' | 'typeName' | 'variantName'>): {
+  kind: string;
+  name: Text;
+  detail: Text | null;
+} {
+  const type = (item.typeName?.de ?? item.type).trim();
+  const variant = item.variantName ?? untranslated(item.variant?.trim() ?? '');
   const known = ORDER.find((kind) => type.toLowerCase().split(/[\s-]/)[0] === kind.toLowerCase() || type === kind);
   const kind = known ?? (/^\d/.test(type) ? '' : type);
   const rest = type.slice(kind.length).replace(/^[\s-]+/, '');
-  return { kind, detail: [rest, variant].filter(Boolean).join(', ') };
+  // With a rest the English name covers more than the kind: "PLA Matte" is PLA with the detail "Matte".
+  const english = item.typeName?.en?.trim();
+  const details = [untranslated(rest), variant].filter((part) => part.de);
+  return {
+    kind,
+    name: both(kind, (!rest && english) || KINDS[kind]?.en || kind),
+    detail: details.length ? join(details, ', ') : null,
+  };
 }
 
 export interface KindView {
@@ -52,16 +64,17 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
   // Headings say nothing if every kind has only one item.
   if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, columns: null, items }];
   const rank = (kind: string) => (ORDER.includes(kind) ? ORDER.indexOf(kind) : ORDER.length + (kind ? 0 : 1));
+  const detail = (item: MaterialItem) => kindOf(item).detail?.de ?? '';
   return [...Map.groupBy(items, (item) => kindOf(item).kind)]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b, 'de'))
     .map(([kind, list]) => ({
-      name: kind ? both(kind, KINDS[kind]?.en ?? kind) : null,
+      name: kind ? kindOf(list[0]!).name : null,
       hint: KINDS[kind]?.hint ?? null,
       columns: kind && list.length < 6 ? Math.max(2, list.length) : null,
       items: [...list].sort(
         (a, b) =>
           Number(b.available) - Number(a.available) ||
-          (group.shape === 'spool' ? kindOf(a).detail.localeCompare(kindOf(b).detail, 'de') : 0),
+          (group.shape === 'spool' ? detail(a).localeCompare(detail(b), 'de') : 0),
       ),
     }));
 }

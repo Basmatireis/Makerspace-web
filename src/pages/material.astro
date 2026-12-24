@@ -7,7 +7,7 @@ import { loadMaterial, orNull } from '../lib/core/public';
 import type { MaterialGroup, MaterialItem } from '../lib/core/types';
 import { byKind, kindOf } from '../lib/material';
 import { href } from '../lib/routes';
-import { known, untranslated } from '../lib/text';
+import { known, type Text } from '../lib/text';
 
 const { lang } = Astro.locals;
 const groups = await orNull(loadMaterial());
@@ -19,8 +19,9 @@ const type = groups?.some((group) => group.slug === Astro.url.searchParams.get('
 
 const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 function matches(group: MaterialGroup, item: MaterialItem): boolean {
-  const { name } = byKind(group, [item], group.items)[0]!;
-  const text = [group.name.de, group.name.en, item.name.de, item.name.en, item.type, item.variant, name?.en];
+  const { name, detail } = kindOf(item);
+  const texts = [group.name, item.name, name, detail].flatMap((text) => [text?.de, text?.en]);
+  const text = [...texts, item.type, item.variant];
   const all = text.filter(Boolean).join(' ').toLowerCase();
   return words.every((word) => all.includes(word));
 }
@@ -37,8 +38,8 @@ const to = (art: string) => {
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 // The kind is the heading, if there are headings; it adds nothing either where the name already says it.
 const detailOf = (item: MaterialItem, underHeading: boolean) => {
-  const { kind, detail } = kindOf(item);
-  return [!underHeading && kind !== item.name.de && kind, detail].filter((part): part is string => !!part);
+  const { name, detail } = kindOf(item);
+  return [underHeading ? null : name, detail].filter((part): part is Text => !!part?.de && part.de !== item.name.de);
 };
 ---
 
@@ -132,7 +133,7 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                           {detailOf(item, !!kind.name).map((part) => (
                             <>
                               <br />
-                              <T {...untranslated(part)} />
+                              <T {...part} />
                             </>
                           ))}
                           {!item.available && (

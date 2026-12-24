@@ -27,6 +27,12 @@ test('a visitor signs up with a code and cancels with the private link', async (
   await expect(page.locator('main')).toContainText('3 Plätze frei');
   await page.getByRole('link', { name: 'Platz sichern' }).click();
   await details(page);
+  // The header does not cover the form.
+  const [header, form] = await Promise.all([
+    page.locator('header.top').boundingBox(),
+    page.locator('#platz').boundingBox(),
+  ]);
+  expect(form!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
   await page.getByLabel('Code aus der E-Mail').fill('000000');
   await page.getByRole('button', { name: 'Platz sichern' }).click();
   await expect(page.getByRole('alert')).toBeVisible();

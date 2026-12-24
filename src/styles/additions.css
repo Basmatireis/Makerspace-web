@@ -199,6 +199,10 @@ html:not(.js) .kchips {
 main {
   flex: 1;
 }
+/* The header stays at the top and must not cover what a link or the keyboard goes to. */
+html {
+  scroll-padding-top: var(--kopf, 76px);
+}
 .kopfzeile .link .zs {
   justify-items: end;
 }

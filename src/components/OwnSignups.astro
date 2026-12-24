@@ -18,13 +18,14 @@ const pathname = href(lang, path);
 const rows = signups.map((signup) => {
   const { event, name, position } = signup;
   const parts = [name, position ? both(position) : null].filter((part) => part !== null);
-  const { date, time } = whenOf(signup);
+  const { startsAt, endsAt } = signup;
+  const when = startsAt && endsAt ? whenOf({ startsAt, endsAt }) : null;
   return {
     signup,
     title: withEvent || !parts.length ? event.title : join(parts, ', '),
     detail: withEvent && parts.length ? join(parts, ', ') : null,
     link: withEvent && event.publicId ? href(lang, `/events/${event.publicId}`) : null,
-    when: join([date, time], ', '),
+    when: when && join([when.date, when.time], ', '),
   };
 });
 ---
@@ -56,9 +57,11 @@ const rows = signups.map((signup) => {
               <T {...detail} />
             </span>
           )}
-          <span class="evuhr">
-            <T {...when} />
-          </span>
+          {when && (
+            <span class="evuhr">
+              <T {...when} />
+            </span>
+          )}
         </div>
         {signup.cancelled ? (
           <span class="evuhr">

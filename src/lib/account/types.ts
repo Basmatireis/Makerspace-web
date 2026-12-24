@@ -85,8 +85,9 @@ export interface EventSignup {
   /** Programme item or shift; null for the whole event */
   name: Text | null;
   position: string | null;
-  startsAt: string;
-  endsAt: string;
+  /** Null while nothing of the event is public */
+  startsAt: string | null;
+  endsAt: string | null;
   /** The event, programme item or shift does not take place */
   cancelled: boolean;
   canCancel: boolean;

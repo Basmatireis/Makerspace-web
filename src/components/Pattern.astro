@@ -1,0 +1,11 @@
+---
+// Stands in for the picture of a post that has none.
+import type { PostSummary } from '../lib/core/types';
+import { patternPath } from '../lib/pattern';
+
+interface Props {
+  post: Pick<PostSummary, 'title' | 'slug' | 'color'>;
+}
+---
+
+<div class="muster" style={`background-image:url(${patternPath(Astro.props.post)})`}></div>

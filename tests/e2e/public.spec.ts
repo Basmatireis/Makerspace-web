@@ -103,3 +103,13 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.matliste')).toContainText('Rot');
   });
 });
+
+test('a post without a picture shows the machines in its colour', async ({ page }) => {
+  await page.goto('/aktuelles');
+  await expect(page.locator('.cover .muster')).toHaveCount(1);
+  const pattern = page.waitForResponse(/\/muster\/[a-z0-9]+-534ea6\.svg$/);
+  await page.goto('/aktuelles/sitzung');
+  expect((await pattern).headers()['content-type']).toBe('image/svg+xml');
+  await expect(page.locator('.banner .muster')).toBeVisible();
+  expect((await page.request.get('/muster/nichts-534ea6.svg')).status()).toBe(404);
+});

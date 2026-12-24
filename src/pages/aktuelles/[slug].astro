@@ -1,5 +1,6 @@
 ---
 import Arrow from '../../components/Arrow.astro';
+import Pattern from '../../components/Pattern.astro';
 import Picture from '../../components/Picture.astro';
 import T from '../../components/T.astro';
 import Page from '../../layouts/Page.astro';
@@ -13,17 +14,20 @@ import { pick } from '../../lib/text';
 const { lang } = Astro.locals;
 const post = await loadPost(Astro.params.slug ?? '');
 if (!post) return Astro.rewrite('/404');
+// Without any picture of its own the post gets the pattern; with only a cover the banner is the plain colour.
+const pattern = !post.bannerImage && !post.coverImage;
 const link = post.linkUrl && post.linkLabel ? safeLink(post.linkUrl, lang) : null;
 ---
 
 <Page title={post.title} description={post.summary} image={post.coverImage ?? post.bannerImage} section="/aktuelles">
   <article>
-    <header class:list={['banner', 'farbig', { bild: post.bannerImage }]} style={onColor(post.color)}>
+    <header class:list={['banner', 'farbig', { bild: post.bannerImage || pattern }]} style={onColor(post.color)}>
       {post.bannerImage && (
         <figure>
           <Picture image={post.bannerImage} credit eager />
         </figure>
       )}
+      {pattern && <Pattern post={post} />}
       <div>
         <a class="link" href={href(lang, '/aktuelles')}>
           <T de="Zurück zu Aktuelles" en="Back to news" />

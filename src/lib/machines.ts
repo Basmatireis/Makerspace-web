@@ -1,5 +1,5 @@
 import type { Machine, MachineState } from './core/types';
-import { duration } from './dates';
+import { duration, longDate } from './dates';
 import type { Text } from './text';
 
 const STATES: Record<MachineState, Text> = {
@@ -22,23 +22,42 @@ export interface MachineView {
   progress: Text | null;
 }
 
+const isDown = (machine: Machine) => machine.status === 'maintenance' || machine.status === 'out_of_order';
+
 export function viewMachine(machine: Machine): MachineView {
-  const running = RUNNING.includes(machine.state);
-  const percent = running ? Math.min(100, Math.max(0, machine.progressPercent ?? 0)) : 0;
+  const { name, status, state } = machine;
+  if (isDown(machine)) {
+    const back = machine.availableFrom && longDate(machine.availableFrom);
+    return {
+      name,
+      state:
+        status === 'maintenance'
+          ? { de: 'In Wartung', en: 'Maintenance' }
+          : { de: 'Außer Betrieb', en: 'Out of order' },
+      tone: 'aus',
+      percent: 0,
+      progress: back ? { de: `voraussichtlich wieder ab ${back.de}`, en: `back around ${back.en}` } : null,
+    };
+  }
+  const printing = RUNNING.includes(state);
+  if (status && !printing) {
+    const free = status === 'available';
+    return {
+      name,
+      state: !free ? { de: 'In Verwendung', en: 'In use' } : state === 'finished' ? STATES.finished : STATES.idle,
+      tone: free ? 'frei' : 'lauf',
+      percent: 0,
+      progress: null,
+    };
+  }
+  const percent = printing ? Math.min(100, Math.max(0, machine.progressPercent ?? 0)) : 0;
   const left = machine.remainingMinutes ? duration(machine.remainingMinutes) : '';
   return {
-    name: machine.name,
-    state: STATES[machine.state] ?? STATES.unknown,
-    tone:
-      machine.state === 'paused'
-        ? 'pause'
-        : running
-          ? 'lauf'
-          : ['idle', 'finished'].includes(machine.state)
-            ? 'frei'
-            : 'aus',
+    name,
+    state: STATES[state] ?? STATES.unknown,
+    tone: state === 'paused' ? 'pause' : printing ? 'lauf' : ['idle', 'finished'].includes(state) ? 'frei' : 'aus',
     percent,
-    progress: running
+    progress: printing
       ? left
         ? { de: `${percent} %, noch etwa ${left}`, en: `${percent}%, about ${left} left` }
         : { de: `${percent} %`, en: `${percent}%` }
@@ -49,7 +68,8 @@ export function viewMachine(machine: Machine): MachineView {
 /** The short state behind a device in the list, which may stand for several machines. */
 export function deviceState(machines: Machine[]): { label: Text; tone: MachineView['tone'] } | null {
   if (!machines.length) return null;
-  const free = machines.filter((machine) => ['idle', 'finished'].includes(machine.state)).length;
+  const views = machines.map(viewMachine);
+  const free = views.filter((view) => view.tone === 'frei').length;
   if (free)
     return {
       tone: 'frei',
@@ -58,8 +78,9 @@ export function deviceState(machines: Machine[]): { label: Text; tone: MachineVi
           ? { de: `${free} von ${machines.length} frei`, en: `${free} of ${machines.length} free` }
           : { de: 'Frei', en: 'Free' },
     };
-  const view = viewMachine(machines[0]!);
-  if (view.tone !== 'lauf')
+  // With none free, a machine at work says more than one that is broken.
+  const view = views.find((item) => item.tone !== 'aus') ?? views[0]!;
+  if (view.tone !== 'lauf' || !view.progress)
     return { tone: view.tone, label: view.tone === 'pause' ? { de: 'Pausiert', en: 'Paused' } : view.state };
   return { tone: 'lauf', label: { de: `Druckt, ${view.percent} %`, en: `Printing, ${view.percent}%` } };
 }

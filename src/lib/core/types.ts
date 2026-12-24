@@ -70,9 +70,15 @@ export interface Device {
   materialGroup: string | null;
 }
 export type MachineState = 'idle' | 'preparing' | 'printing' | 'paused' | 'finished' | 'failed' | 'unknown';
+export type MachineStatus = 'available' | 'in_use' | 'maintenance' | 'out_of_order';
 export interface Machine {
   name: string;
   device: string;
+  /** Whether visitors can use it. Older versions of Core do not send it. */
+  status?: MachineStatus;
+  /** Day it should work again, with maintenance and out_of_order */
+  availableFrom?: string | null;
+  /** What a connected printer reports; unknown for every other machine */
   state: MachineState;
   progressPercent: number | null;
   remainingMinutes: number | null;

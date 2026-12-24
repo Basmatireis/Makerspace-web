@@ -3,16 +3,19 @@
 import T from './T.astro';
 import type { SignupState } from '../lib/event-signup';
 import type { Place } from '../lib/events';
+import { href } from '../lib/routes';
 
 interface Props {
   place: Place;
   /** The open form of the page, which may belong to another place */
   signup: SignupState | null;
+  /** The signed-in visitor has this place */
+  own?: boolean;
 }
-const { place, signup } = Astro.props;
+const { place, signup, own = false } = Astro.props;
 const open = signup?.place.id === place.id;
-const done = open && signup.step === 'done';
-const { pathname } = Astro.url;
+const done = own || (open && signup.step === 'done');
+const pathname = href(Astro.locals.lang, Astro.locals.path);
 const say = (de: string, en: string) => (Astro.locals.lang === 'en' ? en : de);
 const name = Astro.locals.lang === 'en' ? (place.title.en ?? place.title.de) : place.title.de;
 ---

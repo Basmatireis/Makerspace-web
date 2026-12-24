@@ -338,6 +338,69 @@ const EVENT_TOKEN = 'T'.repeat(43);
 /** Sign-ups made since the start, by the kind of link they got. */
 const signups = { helper: null, guest: null };
 
+const placesOf = (item, requirementId, placeId) => ({
+  helps: item.shifts.flatMap((entry) => entry.requirements).find((entry) => entry.id === requirementId),
+  place: item.attendance.find((entry) => entry.id === placeId),
+});
+const taker = (helps, place) => (count) => {
+  if (helps) {
+    helps.remainingCount -= count;
+    helps.filledCount += count;
+  } else place.freePlaces -= count;
+};
+
+/** What the visitor signed up for with the account. */
+const own = [];
+let ownId = 3900;
+/** Signing up with the account. Null if the path is something else. */
+async function ownEventRequest(path, request) {
+  if (path === '/website-account/event-signups')
+    return [200, { upcoming: own.map(({ giveBack, ...entry }) => entry), past: [] }];
+  const cancelled = path.match(/^\/website-account\/event-signups\/([0-9a-f-]+)\/cancel$/)?.[1];
+  if (cancelled) {
+    const index = own.findIndex((entry) => entry.id === cancelled);
+    if (index < 0) return [404, { code: 'not_found' }];
+    own.splice(index, 1)[0].giveBack();
+    return [204];
+  }
+  const [, eventId, placeId] =
+    path.match(/^\/website-account\/events\/([\w-]{43})\/(?:signups|attendance\/([0-9a-f-]+)\/registrations)$/) ?? [];
+  if (!eventId) return null;
+  const { requirementId } = placeId ? {} : await bodyOf(request);
+  const item = events.find((entry) => entry.publicId === eventId);
+  if (!item) return [404, { code: 'not_found' }];
+  const { helps, place } = placesOf(item, requirementId, placeId);
+  if (!(helps ?? place)) return [404, { code: 'not_found' }];
+  if ((helps ?? place).publicSignup === 'none') return [409, { code: 'signup_unavailable' }];
+  if (own.some((entry) => (entry.requirementId ?? entry.eventAttendanceId) === (helps ?? place).id))
+    return [409, { code: helps ? 'already_assigned' : 'already_registered' }];
+  if ((helps ? helps.remainingCount : place.freePlaces) < 1)
+    return [409, { code: helps ? 'requirement_full' : 'registration_full' }];
+  const take = taker(helps, place);
+  take(1);
+  const shift = helps && item.shifts.find((entry) => entry.requirements.includes(helps));
+  const session = place?.sessionId && item.sessions.find((entry) => entry.id === place.sessionId);
+  const part = shift ?? session;
+  const { startsAt, endsAt } = part || eventSummary(item);
+  own.push({
+    id: id(ownId++),
+    kind: helps ? 'helper' : 'attendee',
+    event: { publicId: eventId, title: textOf(item.title, item.titleEn), color: item.color, status: item.status },
+    eventAttendanceId: place?.id ?? null,
+    shiftId: shift?.id ?? null,
+    requirementId: helps?.id ?? null,
+    name: part ? textOf(part.name, part.nameEn ?? null) : null,
+    position: helps?.name ?? null,
+    location: textOf(item.location, item.locationEn),
+    startsAt,
+    endsAt,
+    cancelled: false,
+    canCancel: true,
+    giveBack: () => take(-1),
+  });
+  return [201, { ...own.at(-1), giveBack: undefined }];
+}
+
 /** Everything visitors may send about events. Null if the path is something else. */
 async function eventRequest(path, request) {
   const [, eventId, action, placeId] =
@@ -363,19 +426,13 @@ async function eventRequest(path, request) {
     console.log(`Example mail to ${body.email}: ${EVENT_CODE}`);
     return [204];
   }
-  const helps = item.shifts.flatMap((entry) => entry.requirements).find((entry) => entry.id === body.requirementId);
-  const place = item.attendance.find((entry) => entry.id === placeId);
+  const { helps, place } = placesOf(item, body.requirementId, placeId);
   const mode = (helps ?? place)?.publicSignup;
   if (!mode) return [404, { code: 'not_found' }];
   if (body.anonymous ? mode !== 'anonymous' : body.emailCode !== EVENT_CODE)
     return [422, { code: 'email_code_invalid' }];
   if ((helps ? helps.remainingCount : place.freePlaces) < 1) return [409, { code: 'signup_unavailable' }];
-  const take = (count) => {
-    if (helps) {
-      helps.remainingCount -= count;
-      helps.filledCount += count;
-    } else place.freePlaces -= count;
-  };
+  const take = taker(helps, place);
   take(1);
   if (body.anonymous) return [201, { managementUrl: null }];
   signups[helps ? 'helper' : 'guest'] = () => take(-1);
@@ -402,7 +459,7 @@ const machines = [
   { ...machine('Vinylcutter', 'vinylcutter', 'maintenance'), availableFrom: '2027-01-12' },
   { ...machine('MINImill PRO', 'minimill-pro', 'out_of_order'), availableFrom: '2027-01-20' },
   machine('Drehbank', 'drehbank', 'available'),
-  machine('eufyMake E1', 'eufymake-e1', 'available'),
+  { ...machine('eufyMake E1', 'eufymake-e1', 'available'), limited: true },
   machine('Epson SC-F100', 'epson-sc-f100', 'available'),
   machine('Brother PR1055X', 'brother-pr1055x', 'available'),
 ];
@@ -600,7 +657,9 @@ function publicAnswer(path, url) {
     '/public/website/devices': {
       items: devices.map((device, n) => (n % 2 ? { ...device, sceneImage: image(1 + (n % 4), device.name) } : device)),
     },
-    '/public/website/machines': { items: machines },
+    '/public/website/machines': {
+      items: machines.map((item) => ({ ...item, onStartPage: /^(bambu|prusa)/.test(item.device) })),
+    },
     '/public/website/calendar': calendar,
     '/public/open-days': { items: openDays },
   }[path];
@@ -680,6 +739,8 @@ export function startExampleCore(port = 4400) {
         settings.consents.find((item) => item.categoryId === answer.categoryId).granted = answer.granted;
       return rule ? json(204) : json(200, settings);
     }
+    const signedUp = await ownEventRequest(path, request);
+    if (signedUp) return json(...signedUp);
     if (path === '/auth/logout') return json(204);
     if (path === `/print-pages/${print.runId}/timelapse/content`) {
       const [, from, to] = request.headers.range?.match(/^bytes=(\d+)-(\d*)$/) ?? [];

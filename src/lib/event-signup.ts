@@ -1,8 +1,9 @@
-// Taking and giving back a place at an event. Core mails a code to prove the address; this server only passes it on.
+// Taking and giving back a place at an event: with the visitor's account, or with a code that Core mails.
 import type { AstroGlobal } from 'astro';
-import { Account } from './account/client';
-import { readSession } from './account/cookie';
+import { Account, isId } from './account/client';
+import { dropSession, readSession } from './account/cookie';
 import { clientOf, Limit } from './account/limit';
+import type { EventSignup } from './account/types';
 import { call } from './core/call';
 import { CoreError, forgetEvents } from './core/public';
 import type { Place } from './events';
@@ -17,6 +18,8 @@ export interface SignupState {
   place: Place;
   step: 'details' | 'code' | 'done';
   anonymous: boolean;
+  /** Signed in: the place is taken with the account, without a code */
+  account: boolean;
   visitor: Visitor;
   problem: Text | null;
   /** Path of the private link to cancel, with the token behind the # */
@@ -44,7 +47,35 @@ const PROBLEMS = {
     de: 'Dieser Platz ist nicht mehr frei, oder du hast ihn schon.',
     en: 'This place is no longer free, or you already have it.',
   },
+  signedOut: {
+    de: 'Du bist nicht mehr angemeldet. Melde dich neu an, oder trag hier deinen Namen ein.',
+    en: 'You are no longer signed in. Sign in again, or enter your name here.',
+  },
+  own: { de: 'Hier bist du schon dabei.', en: 'You already have this place.' },
+  full: { de: 'Dieser Platz ist leider nicht mehr frei.', en: 'Sorry, this place is no longer free.' },
+  clash: {
+    de: 'Du hast zur selben Zeit schon eine andere Schicht.',
+    en: 'You already have another shift at the same time.',
+  },
+  training: {
+    de: 'Dafür brauchst du zuerst eine Einschulung. Frag uns bei einem Open Day danach.',
+    en: 'You need a training for this first. Ask us about it at an Open Day.',
+  },
+  closed: { de: 'Hier kannst du dich gerade nicht anmelden.', en: 'You can’t sign up here right now.' },
+  fixed: {
+    de: 'Das kannst du nicht mehr selbst absagen. Schreib uns bitte.',
+    en: 'You can no longer cancel this yourself. Please write to us.',
+  },
 } satisfies Record<string, Text>;
+/** Why Core refuses a sign-up with an account */
+const REFUSALS: Record<string, Text> = {
+  already_registered: PROBLEMS.own,
+  already_assigned: PROBLEMS.own,
+  registration_full: PROBLEMS.full,
+  requirement_full: PROBLEMS.full,
+  assignment_conflict: PROBLEMS.clash,
+  training_missing: PROBLEMS.training,
+};
 
 // One limit for all event pages, kept as long as the server runs. Core sees only this server and cannot tell people apart.
 const limit = () => ((globalThis as { eventLimit?: Limit }).eventLimit ??= new Limit(12, 15 * 60_000));
@@ -63,20 +94,57 @@ async function profileOf(astro: AstroGlobal): Promise<Visitor> {
   return { firstName: profile?.firstName ?? '', lastName: profile?.lastName ?? '', email: profile?.email ?? '' };
 }
 
+/** The visitor's own sign-ups. Null when nobody is signed in or Core does not offer this yet. */
+export async function ownSignups(astro: AstroGlobal): Promise<EventSignup[] | null> {
+  const session = readSession(astro.cookies);
+  if (!session) return null;
+  try {
+    return await new Account(session).eventSignups();
+  } catch (error) {
+    if (error instanceof CoreError && error.status === 401) dropSession(astro.cookies);
+    else console.error(error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+/** Cancels one of the visitor's own sign-ups. Gives the problem if that did not work. */
+export async function cancelOwn(astro: AstroGlobal, id: string): Promise<Text | null> {
+  const session = readSession(astro.cookies);
+  if (!session) return PROBLEMS.signedOut;
+  if (!isId(id)) return null;
+  try {
+    const response = await new Account(session).cancelSignup(id);
+    forgetEvents();
+    // Not found means that it is cancelled already.
+    if (response.ok || response.status === 404) return null;
+    if (response.status === 401) return PROBLEMS.signedOut;
+    if (response.status === 409) return PROBLEMS.fixed;
+    throw new CoreError(response.status, 'event cancellation');
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    return PROBLEMS.away;
+  }
+}
+
 /** What the form on the event page shows, after doing what the visitor sent. */
-export async function signUp(astro: AstroGlobal, eventId: string, place: Place): Promise<SignupState> {
-  const anonymous = place.anonymous && astro.url.searchParams.has('anonym');
+export async function signUp(
+  astro: AstroGlobal,
+  eventId: string,
+  place: Place,
+  { account, form }: { account: boolean; form: FormData | null },
+): Promise<SignupState> {
+  const anonymous = !account && place.anonymous && astro.url.searchParams.has('anonym');
   const state: SignupState = {
     place,
     anonymous,
+    account,
     step: 'details',
     visitor: { firstName: '', lastName: '', email: '' },
     problem: null,
     cancelPath: null,
   };
-  if (astro.request.method !== 'POST') return anonymous ? state : { ...state, visitor: await profileOf(astro) };
+  if (!form) return anonymous ? state : { ...state, visitor: await profileOf(astro) };
 
-  const form = await astro.request.formData().catch(() => new FormData());
   const field = (name: string, length: number) =>
     String(form.get(name) ?? '')
       .trim()
@@ -87,6 +155,9 @@ export async function signUp(astro: AstroGlobal, eventId: string, place: Place):
     return { ...state, visitor, step, problem };
   };
   if (!limit().allow(clientOf(astro.request, astro.clientAddress))) return fail('details', 429, PROBLEMS.many);
+  if (account) return takeWithAccount(astro, eventId, { ...state, visitor: await profileOf(astro) });
+  // The session ended while the page was open.
+  if (form.has('konto')) return fail('details', 401, PROBLEMS.signedOut);
   if (!anonymous && (!visitor.firstName || !visitor.lastName || !/^[^\s@]+@[^\s@]+$/.test(visitor.email)))
     return fail('details', 400, PROBLEMS.fields);
 
@@ -122,6 +193,27 @@ export async function signUp(astro: AstroGlobal, eventId: string, place: Place):
     console.error(error instanceof Error ? error.message : error);
     return fail(sendsCode || anonymous ? 'details' : 'code', 503, PROBLEMS.away);
   }
+}
+
+async function takeWithAccount(astro: AstroGlobal, eventId: string, state: SignupState): Promise<SignupState> {
+  const session = readSession(astro.cookies);
+  let problem: Text = PROBLEMS.away;
+  try {
+    if (!session) return { ...state, account: false, problem: PROBLEMS.signedOut };
+    const response = await new Account(session).signUp(eventId, state.place);
+    forgetEvents();
+    if (response.ok) return { ...state, step: 'done' };
+    astro.response.status = response.status === 409 ? 409 : 503;
+    if (response.status === 401) return { ...state, account: false, problem: PROBLEMS.signedOut };
+    if (response.status === 409 || response.status === 404) {
+      const { code = '' } = (await response.json().catch(() => ({}))) as { code?: string };
+      problem = REFUSALS[code] ?? PROBLEMS.closed;
+    } else console.error(`Core answered ${response.status} for an event sign-up with an account`);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    astro.response.status = 503;
+  }
+  return { ...state, problem };
 }
 
 /** Gives a place back. False if the link was used already or never existed. */

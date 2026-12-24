@@ -3,7 +3,16 @@ import { call } from '../core/call';
 import { CoreError } from '../core/public';
 import { href } from '../routes';
 import { dropSession, isAccountPath, readSession, rememberReturn } from './cookie';
-import type { Costs, JobDetail, JobList, NotificationSettings, Print, Profile, WebsiteSession } from './types';
+import type {
+  Costs,
+  EventSignup,
+  JobDetail,
+  JobList,
+  NotificationSettings,
+  Print,
+  Profile,
+  WebsiteSession,
+} from './types';
 
 type Context = APIContext | AstroGlobal;
 
@@ -35,6 +44,26 @@ export class Account {
   job = (id: string) => this.json<JobDetail>(`/website-account/jobs/${id}`);
   costs = () => this.json<Costs>('/website-account/costs');
   print = (runId: string) => this.json<Print>(`/print-pages/${runId}`);
+  /** What the visitor signed up for and is not over yet. Null with a version of Core that does not know this. */
+  eventSignups = async (): Promise<EventSignup[] | null> => {
+    try {
+      return (await this.json<{ upcoming: EventSignup[] }>('/website-account/event-signups')).upcoming;
+    } catch (error) {
+      if (error instanceof CoreError && error.status === 401) throw error;
+      if (!(error instanceof CoreError && error.status === 404))
+        console.error(error instanceof Error ? error.message : error);
+      return null;
+    }
+  };
+  /** These two hand on the answer of Core, because its refusals are shown to the visitor. */
+  signUp = (eventId: string, place: { id: string; shiftId: string | null }) =>
+    call(`/website-account/events/${eventId}/${place.shiftId ? 'signups' : `attendance/${place.id}/registrations`}`, {
+      method: 'POST',
+      session: this.session,
+      body: place.shiftId ? JSON.stringify({ shiftId: place.shiftId, requirementId: place.id }) : undefined,
+    });
+  cancelSignup = (id: string) =>
+    call(`/website-account/event-signups/${id}/cancel`, { method: 'POST', session: this.session });
   settings = () => this.json<NotificationSettings>('/me/notifications/settings');
   setRule = (ruleId: string, channels: { inApp: boolean; email: boolean }) =>
     this.json<void>(`/me/notifications/rules/${ruleId}/preference`, { method: 'PUT', body: JSON.stringify(channels) });

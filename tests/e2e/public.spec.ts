@@ -4,7 +4,8 @@ test('the start page shows what is on, in both languages', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('Wieder ab Do 7.1., 16:00')).toBeVisible();
   await expect(page.getByRole('link', { name: /Weihnachtspause bis 6. Jänner/ })).toHaveAttribute('href', '/aktuelles');
-  await expect(page.locator('.live > div')).toHaveCount(12);
+  await expect(page.locator('.live > div')).toHaveCount(4);
+  expect((await (await page.request.get('/teile/live')).text()).match(/<h3>/g)).toHaveLength(4);
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL('/en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

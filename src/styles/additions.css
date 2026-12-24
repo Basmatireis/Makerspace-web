@@ -260,6 +260,9 @@ html.dunkel main img:not(.film img) {
 .hinweis strong {
   font-size: 18px;
 }
+main a.karte:not([data-soft]):hover {
+  color: inherit;
+}
 main a.hinweis:not([data-soft]):hover {
   color: var(--tinte);
   background: var(--hover);

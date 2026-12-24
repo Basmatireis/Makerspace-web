@@ -1,6 +1,7 @@
 import { config, now } from '../config';
 import { addDays, dayOf } from '../dates';
 import { Cache } from './cache';
+import { onlyShown } from '../opening';
 import type { Calendar, Device, Machine, MaterialGroup, News, OpenDay, Post } from './types';
 
 const CONTENT_MS = 60_000;
@@ -45,10 +46,15 @@ export const loadNews = (page = 1) =>
 export const loadMaterial = async () => (await get<{ groups: MaterialGroup[] }>('/public/website/material')).groups;
 export const loadDevices = async () => (await get<{ items: Device[] }>('/public/website/devices')).items;
 export const loadMachines = async () => (await get<{ items: Machine[] }>('/public/website/machines', LIVE_MS)).items;
-export const loadOpenDays = async () =>
-  (await get<{ items: OpenDay[] }>('/public/open-days')).items
+export async function loadOpenDays(): Promise<OpenDay[]> {
+  const [{ items }, calendar] = await Promise.all([
+    get<{ items: OpenDay[] }>('/public/open-days'),
+    orNull(loadCalendar()),
+  ]);
+  return onlyShown(items, calendar?.competencies)
     .filter((day) => day.status === 'scheduled')
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
 export const loadCalendar = () => {
   const today = dayOf(now());
   return get<Calendar>(`/public/website/calendar?from=${addDays(today, -60)}&to=${addDays(today, 330)}`);

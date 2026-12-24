@@ -25,6 +25,13 @@ test('the calendar answers when help for an area is there', async ({ page }) => 
   await expect(page.locator('.kwo')).toHaveCount(0);
 });
 
+test('the calendar lists areas nobody is planned for', async ({ page }) => {
+  await page.goto('/kalender');
+  await page.getByRole('group', { name: 'Was hast du vor?' }).getByRole('link', { name: 'Siebdruck' }).click();
+  await expect(page.locator('.kantw')).toContainText('Termin folgt');
+  await expect(page.getByText('Erste Hilfe')).toHaveCount(0);
+});
+
 test('devices can be filtered, opened and paged through', async ({ page }) => {
   await page.goto('/geraete');
   await page.getByRole('link', { name: 'Textil', exact: true }).click();

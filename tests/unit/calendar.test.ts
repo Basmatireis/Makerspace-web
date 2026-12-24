@@ -48,6 +48,18 @@ describe('buildCalendar', () => {
     const view = buildCalendar(openDays, calendar, now, choice);
     expect(view.weeks.flatMap((week) => week.extras).map((extra) => extra.title.de)).toEqual(['Sitzung']);
   });
+  it('offers every competency, also one nobody is planned for', () => {
+    const all = { ...calendar, competencies: [{ id: '9', label: 'Siebdruck' }, ...openDays[1]!.competencies] };
+    const view = buildCalendar(openDays, all, now, { ...choice, area: 'siebdruck' });
+    expect(view.areas.map((area) => area.name.de)).toEqual(['Lasern', 'Sticken', 'Siebdruck']);
+    expect(view.answer).toMatchObject({
+      question: { de: 'Siebdruck' },
+      date: { de: 'Termin folgt' },
+      day: null,
+      count: null,
+    });
+    expect(buildCalendar([], all, now, choice).areas).toHaveLength(2);
+  });
   it('works without any Open Day', () => {
     const view = buildCalendar([], { breaks: [], holidays: [], events: [] }, now, choice);
     expect(view.answer).toMatchObject({ day: null, date: { de: 'Termin folgt' } });

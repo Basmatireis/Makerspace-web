@@ -41,3 +41,10 @@ export function openingAt(openDays: OpenDay[], now: Date): Opening {
     action: { de: `Nächster Open Day: ${date.de}`, en: `Next Open Day: ${date.en}` },
   };
 }
+
+/** Staff choose in Core which competencies this website may show; the Open Days themselves name all of them. */
+export function onlyShown(days: OpenDay[], shown: OpenDay['competencies'] | undefined): OpenDay[] {
+  if (!shown) return days;
+  const ids = new Set(shown.map((item) => item.id));
+  return days.map((day) => ({ ...day, competencies: day.competencies.filter((item) => ids.has(item.id)) }));
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OpenDay } from '../../src/lib/core/types';
-import { openingAt } from '../../src/lib/opening';
+import { onlyShown, openingAt } from '../../src/lib/opening';
 
 const slot = (from: string, to: string) => ({ startsAt: `2027-01-07T${from}:00Z`, endsAt: `2027-01-07T${to}:00Z` });
 const day: OpenDay = {
@@ -25,4 +25,17 @@ describe('openingAt', () => {
   it('has nothing to announce after the last day', () => {
     expect(openingAt([day], new Date('2027-01-07T18:00:00Z'))).toMatchObject({ open: false, next: null, detail: null });
   });
+});
+
+describe('onlyShown', () => {
+  const [laser, aid] = [
+    { id: 'l', label: 'Lasern' },
+    { id: 'a', label: 'Erste Hilfe' },
+  ];
+  const days = [{ ...day, competencies: [laser, aid] }];
+  it('leaves out what staff do not show on the website', () => {
+    expect(onlyShown(days, [laser])[0]?.competencies).toEqual([laser]);
+    expect(onlyShown(days, [])[0]?.competencies).toEqual([]);
+  });
+  it('changes nothing with a Core that has no such list', () => expect(onlyShown(days, undefined)).toBe(days));
 });

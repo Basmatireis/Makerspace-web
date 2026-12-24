@@ -48,7 +48,7 @@ export function areaOf(label: string): Area & { slug: string; order: number } {
 }
 
 /** The competencies of an Open Day in the order of the list. */
-export const areasOf = (day: OpenDay) =>
+export const areasOf = (day: Pick<OpenDay, 'competencies'>) =>
   day.competencies
     .map(({ label }) => ({ label, ...areaOf(label) }))
     .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'de'));

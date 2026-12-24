@@ -95,4 +95,6 @@ export interface Calendar {
   breaks: { name: string; startsOn: string; endsOn: string }[];
   holidays: { date: string; name: string }[];
   events: { title: string; startsAt: string; endsAt: string; location: string }[];
+  /** Every competency this website may show, planned or not. Older versions of Core do not send it. */
+  competencies?: OpenDay['competencies'];
 }

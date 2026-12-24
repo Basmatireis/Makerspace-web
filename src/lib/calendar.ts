@@ -120,7 +120,8 @@ export function buildCalendar(
   const coming = openDays.filter((item) => !isPast(item));
 
   const areas = new Map<string, AreaView & { order: number }>();
-  for (const area of coming.flatMap(areasOf))
+  // Every competency, also those nobody is planned for yet.
+  for (const area of [{ competencies: calendar.competencies ?? [] }, ...coming].flatMap(areasOf))
     areas.set(area.slug, { ...area, name: known(area.label), chosen: area.slug === choice.area });
   const allAreas = [...areas.values()].sort((a, b) => a.order - b.order || a.name.de.localeCompare(b.name.de, 'de'));
   const chosen = allAreas.find((area) => area.chosen) ?? null;
@@ -134,10 +135,12 @@ export function buildCalendar(
   const lastDay = coming.length ? dayOf(coming.at(-1)!.startsAt) : today;
   const answer: CalendarView['answer'] = {
     question: chosen
-      ? {
-          de: `${chosen.name.de} geht${nextDay === today ? '' : ' am'}`,
-          en: `${chosen.name.en ?? chosen.name.de} is on`,
-        }
+      ? !next
+        ? chosen.name
+        : {
+            de: `${chosen.name.de} geht${nextDay === today ? '' : ' am'}`,
+            en: `${chosen.name.en ?? chosen.name.de} is on`,
+          }
       : running
         ? { de: 'Jetzt offen', en: 'Open now' }
         : { de: 'Nächster Open Day', en: 'Next Open Day' },
@@ -149,18 +152,26 @@ export function buildCalendar(
         : dayDate(nextDay),
     time: next ? timeRange(next.startsAt, next.endsAt) : null,
     detail:
-      !nextDay || nextDay === today
-        ? nextDay
-          ? { de: 'Komm einfach vorbei, ohne Anmeldung.', en: 'Just drop by, no sign-up needed.' }
-          : {
-              de: 'Sobald die nächsten Termine fix sind, stehen sie hier.',
-              en: 'The next dates will appear here once they are fixed.',
-            }
-        : relative(daysBetween(today, nextDay)),
-    count: chosen && {
-      de: `${matching.length} ${matching.length === 1 ? 'Termin' : 'Termine'} bis ${longDate(lastDay).de}`,
-      en: `${matching.length} ${matching.length === 1 ? 'date' : 'dates'} until ${longDate(lastDay).en}`,
-    },
+      chosen && !next
+        ? {
+            de: 'Für die nächsten Open Days ist dafür noch keine Betreuung eingeteilt.',
+            en: 'Nobody is scheduled to help with this at the next Open Days yet.',
+          }
+        : !nextDay || nextDay === today
+          ? nextDay
+            ? { de: 'Komm einfach vorbei, ohne Anmeldung.', en: 'Just drop by, no sign-up needed.' }
+            : {
+                de: 'Sobald die nächsten Termine fix sind, stehen sie hier.',
+                en: 'The next dates will appear here once they are fixed.',
+              }
+          : relative(daysBetween(today, nextDay)),
+    count:
+      chosen && next
+        ? {
+            de: `${matching.length} ${matching.length === 1 ? 'Termin' : 'Termine'} bis ${longDate(lastDay).de}`,
+            en: `${matching.length} ${matching.length === 1 ? 'date' : 'dates'} until ${longDate(lastDay).en}`,
+          }
+        : null,
     then: matching.slice(1, 4).map((item) => ({ day: dayOf(item.startsAt), label: dayDate(dayOf(item.startsAt)) })),
   };
 

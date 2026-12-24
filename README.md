@@ -55,6 +55,6 @@ Some things on the website follow from names in Core:
 - An event with "Sitzung" in its title is the team meeting on the page "Mitmachen".
 - A device whose kind contains "Mit Termin" gets a button to ask for an appointment instead of the next Open Day.
 - The slug of a device links it to its place in the 3D room (`src/scripts/machines/places.js`) and its drawing (`src/lib/site.ts`). Other devices still appear in the list with their photo.
-- The name of a competency chooses its icon (`src/lib/site.ts`).
+- The name of a competency chooses its icon (`src/lib/site.ts`). The calendar lists every competency that Core allows on the website, also without a date.
 
 Contact, partners and legal links are in `src/lib/site.ts`.

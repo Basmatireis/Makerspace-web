@@ -55,7 +55,7 @@ Some things on the website follow from names in Core:
 
 - An event with "Sitzung" in its title is the team meeting. It stands on the page "Mitmachen" and in the calendar, not under "Events".
 - The title of an event also chooses its drawing (`modelOf` in `src/lib/events.ts`). A banner from Core takes its place.
-- The type of a material is its kind, such as `PLA` or `Holz`, and the variant is the detail, such as `Matte` or `3 mm`. The page groups by kind, and known kinds have an order and a hint in `src/lib/material.ts`.
+- The type of a material is its kind, such as `PLA` or `Holz`, and the variant is the detail, such as `Matte` or `3 mm`. The page groups by kind, and known kinds have an order and a hint in `src/lib/material.ts`. Both can have a German and an English name for the website in Core (Website › Material); an older Core has only the names of the inventory.
 - The status of a machine shows on its device. The start page lists only the machines that are chosen for it in Core. If every machine for a competency is down, the calendar does not count those days for it.
 - A device whose kind contains "Mit Termin" gets a button to ask for an appointment instead of the next Open Day.
 - The slug of a device links it to its place in the 3D room (`src/scripts/machines/places.js`) and its drawing (`src/lib/site.ts`). Other devices still appear in the list with their photo.

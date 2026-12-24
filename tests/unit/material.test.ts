@@ -20,9 +20,25 @@ const group = (items: MaterialItem[], shape: MaterialGroup['shape'] = 'spool'): 
 
 describe('materials', () => {
   it('finds the kind in the type', () => {
-    expect(kindOf(item('PLA Matte'))).toEqual({ kind: 'PLA', detail: 'Matte' });
-    expect(kindOf(item('PETG', null, { variant: 'HF' }))).toEqual({ kind: 'PETG', detail: 'HF' });
-    expect(kindOf(item('3 mm'))).toEqual({ kind: '', detail: '3 mm' });
+    expect(kindOf(item('PLA Matte'))).toMatchObject({ kind: 'PLA', detail: { de: 'Matte' } });
+    expect(kindOf(item('PETG', null, { variant: 'HF' }))).toMatchObject({ kind: 'PETG', detail: { de: 'HF' } });
+    expect(kindOf(item('3 mm'))).toMatchObject({ kind: '', detail: { de: '3 mm' } });
+    expect(kindOf(item('PLA')).detail).toBeNull();
+  });
+  it('shows the names Core has for the website', () => {
+    const chain = item('Bicycle Chains', null, {
+      typeName: { de: 'Ketten', en: 'Chains' },
+      variant: 'Narrow',
+      variantName: { de: 'Schmal', en: 'Narrow' },
+    });
+    expect(kindOf(chain)).toEqual({
+      kind: 'Ketten',
+      name: { de: 'Ketten', en: 'Chains' },
+      detail: { de: 'Schmal', en: 'Narrow' },
+    });
+    expect(byKind(group([chain, chain], 'part'), [chain, chain])[0]!.name).toEqual({ de: 'Ketten', en: 'Chains' });
+    // Without English the known name of the kind, else the German one.
+    expect(kindOf(item('Wood', null, { typeName: { de: 'Holz' } })).name).toEqual({ de: 'Holz', en: 'Wood' });
   });
   it('sorts known kinds first, others by name, and what is out last', () => {
     const items = [item('Zeta'), item('Alpha'), item('TPU'), item('PLA', null, { available: false }), item('PLA')];

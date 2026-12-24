@@ -44,8 +44,11 @@ export interface Post extends PostSummary {
 export type MaterialShape = 'spool' | 'thread' | 'sheet' | 'roll' | 'part';
 export interface MaterialItem {
   name: Text;
+  /** The names in the inventory. Core with translations also sends the names for the website. */
   type: string;
   variant: string | null;
+  typeName?: Text;
+  variantName?: Text | null;
   colorHex: string | null;
   available: boolean;
 }

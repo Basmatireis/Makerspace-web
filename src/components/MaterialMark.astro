@@ -59,7 +59,7 @@ const outline = { stroke: 'var(--ink)', 'stroke-width': '1.6', 'stroke-linejoin'
   )}
   {shape === 'part' && (
     <path
-      d={partDrawing(item.name.de, item.type)}
+      d={partDrawing(item.name.de, item.typeName?.de ?? item.type)}
       fill="var(--feld)"
       fill-rule="evenodd"
       stroke="var(--ink)"

@@ -21,6 +21,7 @@ import { cardOf } from '../lib/events';
 import { colorsOf, devicesFor, kindNames } from '../lib/material';
 import { openingAt } from '../lib/opening';
 import { href } from '../lib/routes';
+import { forStartPage } from '../lib/machines';
 import { areasOf, isMeeting } from '../lib/site';
 import { inner, join, known, slugify } from '../lib/text';
 
@@ -33,6 +34,7 @@ const [news, openDays, machines, devices, material, calendar, events] = await Pr
   orNull(loadCalendar()),
   orNull(loadEvents('upcoming')),
 ]);
+const live = forStartPage(machines ?? []);
 const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
 const opening = openDays && openingAt(openDays, now());
@@ -278,7 +280,7 @@ const backDay = back && dayOf(back.startsAt);
           <T de="/geräte" en="/equipment" />
         </p>
         <h2 class="display">
-          {machines?.length ? (
+          {live.length ? (
             <T de="Was läuft gerade" en="What's running now" />
           ) : (
             <T de="Was steht da" en="What we have" />
@@ -289,9 +291,9 @@ const backDay = back && dayOf(back.startsAt);
         <T de="Alle Geräte" en="All equipment" />
       </a>
     </div>
-    {machines?.length ? (
+    {live.length ? (
       <div data-part={`/teile/live?lang=${lang}`} data-every="30">
-        <Live machines={machines} devices={devices ?? []} />
+        <Live machines={live} devices={devices ?? []} />
       </div>
     ) : null}
     <div class="kategorien">

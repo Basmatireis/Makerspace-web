@@ -76,6 +76,10 @@ export interface Machine {
   device: string;
   /** Whether visitors can use it. Older versions of Core do not send it. */
   status?: MachineStatus;
+  /** Whether staff chose it for the start page. Older versions of Core do not send it; then all are shown. */
+  onStartPage?: boolean;
+  /** It can be used, but not everything works */
+  limited?: boolean;
   /** Day it should work again, with maintenance and out_of_order */
   availableFrom?: string | null;
   /** What a connected printer reports; unknown for every other machine */

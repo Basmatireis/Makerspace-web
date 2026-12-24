@@ -1,4 +1,5 @@
 ---
+import OwnSignups from '../../../components/OwnSignups.astro';
 import PlaceButton from '../../../components/PlaceButton.astro';
 import PlaceForm from '../../../components/PlaceForm.astro';
 import T from '../../../components/T.astro';
@@ -8,7 +9,7 @@ import { eventColors, eventStyle } from '../../../lib/color';
 import { now } from '../../../lib/config';
 import { loadEvent, orNull } from '../../../lib/core/public';
 import type { PublicEvent } from '../../../lib/core/types';
-import { signUp } from '../../../lib/event-signup';
+import { cancelOwn, ownSignups, signUp } from '../../../lib/event-signup';
 import { allPlaces, longestWord, modelOf, paragraphs, shortText, viewEvent } from '../../../lib/events';
 import { href } from '../../../lib/routes';
 import type { Text } from '../../../lib/text';
@@ -26,15 +27,29 @@ try {
   away = true;
   Astro.response.status = 503;
 }
+const form =
+  event && Astro.request.method === 'POST' ? await Astro.request.formData().catch(() => new FormData()) : null;
+let problem: Text | null = null;
+if (form?.has('absagen')) {
+  problem = await cancelOwn(Astro, String(form.get('absagen')));
+  if (!problem) return Astro.redirect(l(Astro.locals.path), 303);
+  Astro.response.status = 409;
+}
+let own = event && (await ownSignups(Astro));
+const mineOf = () => (own ?? []).filter((item) => item.event.publicId === id);
+const isMine = (placeId: string) =>
+  mineOf().some((item) => [item.eventAttendanceId, item.requirementId].includes(placeId));
 let view = event && viewEvent(event, now());
 const wanted = Astro.url.searchParams.get('platz');
 const place = view && wanted ? allPlaces(view).find((item) => item.id === wanted) : undefined;
-const signup = place?.free ? await signUp(Astro, id, place) : null;
+const signup = place?.free && !isMine(place.id) ? await signUp(Astro, id, place, { account: !!own, form }) : null;
 // The number of free places has changed.
 if (signup?.step === 'done') {
   const fresh = await orNull(loadEvent(id));
   if (fresh) view = viewEvent(fresh, now());
+  if (own) own = await ownSignups(Astro);
 }
+const mine = mineOf();
 const formFor = (placeId: string | undefined) => (signup && signup.place.id === placeId ? signup : null);
 
 const colors = event && eventColors(event.color);
@@ -119,9 +134,10 @@ const texts = (text: Text) => {
             <T de="Kommende Events ansehen" en="See upcoming events" />
           </a>
         )}
-        {view.whole && <PlaceButton place={view.whole} signup={signup} />}
+        {view.whole && <PlaceButton place={view.whole} signup={signup} own={isMine(view.whole.id)} />}
       </div>
       {formFor(view.whole?.id) && <PlaceForm signup={signup!} />}
+      {mine.length > 0 && <OwnSignups signups={mine} problem={problem} />}
       {(view.text || event.files.length > 0 || (view.day && !view.cancelled)) && (
         <section class="evtext">
           <div>
@@ -183,7 +199,7 @@ const texts = (text: Text) => {
                       </p>
                     )}
                   </div>
-                  {entry.place && <PlaceButton place={entry.place} signup={signup} />}
+                  {entry.place && <PlaceButton place={entry.place} signup={signup} own={isMine(entry.place.id)} />}
                 </div>
                 {formFor(entry.place?.id) && <PlaceForm signup={signup!} />}
               </li>
@@ -232,7 +248,7 @@ const texts = (text: Text) => {
                         <strong>
                           <T {...item.name} />
                         </strong>
-                        <PlaceButton place={item} signup={signup} />
+                        <PlaceButton place={item} signup={signup} own={isMine(item.id)} />
                       </div>
                       {formFor(item.id) && <PlaceForm signup={signup!} />}
                     </li>

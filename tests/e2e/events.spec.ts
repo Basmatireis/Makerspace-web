@@ -49,6 +49,35 @@ test('a visitor signs up with a code and cancels with the private link', async (
   await expect(page.locator('main')).toContainText('3 Plätze frei');
 });
 
+test('with an account it takes no code, and cancelling is on the page', async ({ page }) => {
+  await page.goto('/account/sign-in#token=example-token');
+  await page.getByRole('button', { name: 'Jetzt anmelden' }).click();
+  await page.goto(event(2));
+  await page.getByRole('link', { name: 'Mithelfen: Vor dem Start, Empfang' }).click();
+  await expect(page.locator('#platz')).toContainText('Angemeldet als Lena Beispiel.');
+  await page.locator('#platz').getByRole('button', { name: 'Mithelfen' }).click();
+  await expect(page.getByRole('heading', { name: 'Du bist dabei' })).toBeVisible();
+  await page.goto('/konto');
+  const own = page.locator('.evmein');
+  await expect(own).toContainText('Vor dem Start, Empfang');
+  await own.getByRole('link', { name: 'Repair-Café' }).click();
+  await expect(page.locator('.evhilf')).toContainText('Du bist dabei');
+  await own.getByRole('button', { name: 'Absagen' }).click();
+  await expect(own).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Mithelfen: Vor dem Start, Empfang' })).toBeVisible();
+});
+
+test('the English page stays English while signing up', async ({ page }) => {
+  await page.goto(`/en${event(3)}`);
+  await page.getByRole('link', { name: 'Save a place' }).click();
+  await page.getByLabel('First name').fill('Lena');
+  await page.getByLabel('Last name').fill('Beispiel');
+  await page.getByLabel('Email').fill('lena@example.org');
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.getByRole('heading', { name: 'Enter the code' })).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/events\//);
+});
+
 test('links from the mails of Core open the page for cancelling', async ({ page }) => {
   await page.goto(`/events/signup/manage#token=${'x'.repeat(43)}`);
   await expect(page).toHaveURL(/\/events\/absagen\?hilfe/);

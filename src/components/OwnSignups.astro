@@ -1,0 +1,85 @@
+---
+// What the signed-in visitor signed up for, with a button to cancel. The page this stands on answers the form.
+import T from './T.astro';
+import type { EventSignup } from '../lib/account/types';
+import { both, whenOf } from '../lib/events';
+import { href } from '../lib/routes';
+import { join, type Text } from '../lib/text';
+
+interface Props {
+  signups: EventSignup[];
+  /** Name the event of each entry, with a link */
+  withEvent?: boolean;
+  problem?: Text | null;
+}
+const { signups, withEvent = false, problem = null } = Astro.props;
+const { lang, path } = Astro.locals;
+const pathname = href(lang, path);
+const rows = signups.map((signup) => {
+  const { event, name, position } = signup;
+  const parts = [name, position ? both(position) : null].filter((part) => part !== null);
+  const { date, time } = whenOf(signup);
+  return {
+    signup,
+    title: withEvent || !parts.length ? event.title : join(parts, ', '),
+    detail: withEvent && parts.length ? join(parts, ', ') : null,
+    link: withEvent && event.publicId ? href(lang, `/events/${event.publicId}`) : null,
+    when: join([date, time], ', '),
+  };
+});
+---
+
+<section class="evmein" id="anmeldungen" tabindex="-1">
+  <h2 class="display">
+    <T de="Deine Anmeldungen" en="Your sign-ups" />
+  </h2>
+  {problem && (
+    <p class="fehler" role="alert">
+      <T {...problem} />
+    </p>
+  )}
+  <ul>
+    {rows.map(({ signup, title, detail, link, when }) => (
+      <li>
+        <div>
+          <strong>
+            {link ? (
+              <a href={link}>
+                <T {...title} />
+              </a>
+            ) : (
+              <T {...title} />
+            )}
+          </strong>
+          {detail && (
+            <span>
+              <T {...detail} />
+            </span>
+          )}
+          <span class="evuhr">
+            <T {...when} />
+          </span>
+        </div>
+        {signup.cancelled ? (
+          <span class="evuhr">
+            <T de="Findet nicht statt" en="Cancelled" />
+          </span>
+        ) : (
+          signup.canCancel && (
+            <form method="post" action={`${pathname}#anmeldungen`}>
+              <button
+                type="submit"
+                class="evk auf"
+                name="absagen"
+                value={signup.id}
+                aria-label={`${lang === 'en' ? 'Cancel' : 'Absagen'}: ${(lang === 'en' && title.en) || title.de}`}
+              >
+                <T de="Absagen" en="Cancel" />
+              </button>
+            </form>
+          )
+        )}
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,4 +1,6 @@
 // The part of the visitor API of Makerspace Core that this website reads (docs/website.md there, "Visitor accounts").
+import type { Text } from '../text';
+
 /** Decimal number with a dot, in euros */
 export type Money = string;
 
@@ -73,6 +75,21 @@ export interface Costs {
   openJobs: Job[];
   openOrders: Order[];
   finishedOrders: Order[];
+}
+/** What a visitor signed up for with their account, as a guest or as a helper. */
+export interface EventSignup {
+  id: string;
+  event: { publicId: string | null; title: Text };
+  eventAttendanceId: string | null;
+  requirementId: string | null;
+  /** Programme item or shift; null for the whole event */
+  name: Text | null;
+  position: string | null;
+  startsAt: string;
+  endsAt: string;
+  /** The event, programme item or shift does not take place */
+  cancelled: boolean;
+  canCancel: boolean;
 }
 export interface NotificationSettings {
   consents: { categoryId: string; name: string; description: string; basis: string; granted: boolean | null }[];

@@ -131,6 +131,11 @@ describe('buildCalendar', () => {
     });
     expect(second.answer.day).toBe('2027-01-07');
     expect(second.outage?.detail?.de).toBe('Andere Geräte dafür gehen weiterhin.');
+    const limited = buildCalendar(openDays, calendar, now, laser, {
+      machines: [machine({ status: 'available', limited: true })],
+    });
+    expect(limited).toMatchObject({ answer: { day: '2027-01-07' }, still: false });
+    expect(limited.outage?.title.de).toBe('Lasercutter eingeschränkt');
     const never = buildCalendar(openDays, calendar, now, laser, { machines: [machine({ status: 'maintenance' })] });
     expect(never.answer).toMatchObject({ date: { de: 'Derzeit nicht' }, detail: null });
   });

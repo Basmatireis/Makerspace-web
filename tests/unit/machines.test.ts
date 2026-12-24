@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Machine } from '../../src/lib/core/types';
-import { deviceState, viewMachine } from '../../src/lib/machines';
+import { deviceState, forStartPage, viewMachine } from '../../src/lib/machines';
 
 const machine = (values: Partial<Machine>): Machine => ({
   name: 'M',
@@ -32,9 +32,15 @@ describe('machines', () => {
   });
   it('sums up several machines of one device', () => {
     const broken = machine({ status: 'out_of_order' });
+    const chosen = machine({ onStartPage: true });
+    expect(forStartPage([chosen, machine({ onStartPage: false })])).toEqual([chosen]);
+    expect(forStartPage([broken])).toEqual([broken]);
     expect(deviceState([broken, machine({ status: 'available' })])?.label.de).toBe('1 von 2 frei');
     expect(deviceState([broken, machine({ status: 'in_use', ...printing })])?.label.de).toBe('Druckt, 40 %');
     expect(deviceState([machine({ status: 'in_use' })])?.label.de).toBe('In Verwendung');
     expect(deviceState([broken])?.label.de).toBe('Außer Betrieb');
+    const limited = machine({ status: 'available', limited: true });
+    expect(deviceState([limited, broken])).toMatchObject({ tone: 'eing', label: { de: 'Eingeschränkt' } });
+    expect(deviceState([limited, machine({ status: 'available' })])?.label.de).toBe('2 von 2 frei');
   });
 });

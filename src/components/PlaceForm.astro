@@ -9,9 +9,9 @@ interface Props {
   signup: SignupState;
 }
 const { signup } = Astro.props;
-const { place, step, anonymous, visitor, problem, cancelPath } = signup;
-const { lang } = Astro.locals;
-const { pathname } = Astro.url;
+const { place, step, anonymous, account, visitor, problem, cancelPath } = signup;
+const { lang, path } = Astro.locals;
+const pathname = href(lang, path);
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 const address = `${pathname}?platz=${place.id}`;
 const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
@@ -36,6 +36,13 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
               <T de="Dein privater Link zum Absagen" en="Your private link to cancel" />
             </a>
           </>
+        ) : account ? (
+          <p>
+            <T
+              de="Absagen kannst du jederzeit hier auf der Seite."
+              en="You can cancel here on this page at any time."
+            />
+          </p>
         ) : (
           <p>
             <T de="Dein Platz ist reserviert. Komm einfach vorbei." en="Your place is reserved. Just come along." />
@@ -50,7 +57,7 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
         <h3 class="display">
           {step === 'code' ? <T de="Code eingeben" en="Enter the code" /> : <T {...place.title} />}
         </h3>
-        {place.anonymous && step === 'details' && (
+        {place.anonymous && !account && step === 'details' && (
           <nav class="lwahl" aria-label={say('Wie willst du dich anmelden?', 'How do you want to register?')}>
             <a data-soft href={`${address}#platz`} aria-current={anonymous ? undefined : 'true'}>
               <T de="Mit Name" en="With my name" />
@@ -65,7 +72,19 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
             <T {...problem} />
           </p>
         )}
-        {anonymous ? (
+        {account ? (
+          <>
+            <input type="hidden" name="konto" value="ja" />
+            {visitor.firstName && (
+              <p>
+                <T
+                  de={`Angemeldet als ${visitor.firstName} ${visitor.lastName}.`}
+                  en={`Signed in as ${visitor.firstName} ${visitor.lastName}.`}
+                />
+              </p>
+            )}
+          </>
+        ) : anonymous ? (
           <p>
             <T
               de="Du wirst nur mitgezählt. Absagen kannst du dann nicht mehr."
@@ -148,7 +167,7 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
           </>
         )}
         <button type="submit" class="button gross">
-          {step === 'details' && !anonymous ? (
+          {step === 'details' && !anonymous && !account ? (
             <T de="Code schicken" en="Send code" />
           ) : place.shiftId ? (
             <T de="Mithelfen" en="Help out" />

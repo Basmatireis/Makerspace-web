@@ -34,10 +34,23 @@ const other = lang === 'de' ? 'en' : 'de';
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 const nav = [
   { path: '/kalender', de: 'Kalender', en: 'Calendar' },
+  { path: '/events', de: 'Events', en: 'Events' },
   { path: '/geraete', de: 'Geräte', en: 'Equipment' },
   { path: '/material', de: 'Material', en: 'Materials' },
   { path: '/aktuelles', de: 'Aktuelles', en: 'News' },
   { path: '/mitmachen', de: 'Mitmachen', en: 'Join' },
+];
+// Signs of the button for the colours: automatic, light and dimmed.
+const VIEWS = [
+  {
+    id: 'auto',
+    sign: '<circle cx="11" cy="11" r="4.4"/><path d="M11 6.6a4.4 4.4 0 0 1 0 8.8z" fill="currentColor"/><path d="M11 1v3M11 21v-3M3.9 18.1 6 16M1 11h3M3.9 3.9 6 6"/>',
+  },
+  {
+    id: 'hell',
+    sign: '<circle cx="11" cy="11" r="4.4"/><path d="M11 1v3M18.1 3.9 16 6M21 11h-3M18.1 18.1 16 16M11 21v-3M3.9 18.1 6 16M1 11h3M3.9 3.9 6 6"/>',
+  },
+  { id: 'dunkel', sign: '<path d="M18.8 13.2A8.4 8.4 0 0 1 8.8 3.2a8.4 8.4 0 1 0 10 10z"/>' },
 ];
 const account = path === '/konto' || path.startsWith('/konto/') || path.startsWith('/anmelden');
 const signedIn = Astro.cookies.has(COOKIE);
@@ -109,6 +122,7 @@ const absolute = (target: string) => config.websiteUrl + target;
         <nav id="nav" aria-label={say('Hauptmenü', 'Main menu')}>
           {nav.map((item) => (
             <a href={l(item.path)} aria-current={(section ?? path) === item.path ? 'page' : undefined}>
+              {(section ?? path) === item.path && <i class="navmarke" />}
               <T de={item.de} en={item.en} free />
             </a>
           ))}
@@ -146,6 +160,34 @@ const absolute = (target: string) => config.websiteUrl + target;
           </svg>
           <span id="kontot">{signedIn ? <T de="Konto" en="Account" /> : <T de="Anmelden" en="Sign in" />}</span>
         </a>
+        <button
+          type="button"
+          id="ansicht"
+          data-f="auto"
+          data-name={say('Ansicht', 'Appearance')}
+          data-auto={say('Automatisch', 'Automatic')}
+          data-hell={say('Hell', 'Light')}
+          data-dunkel={say('Gedimmt', 'Dimmed')}
+          aria-label={say('Ansicht: Automatisch', 'Appearance: Automatic')}
+        >
+          {VIEWS.map((view) => (
+            <svg
+              class={`fi-${view.id}`}
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 22 22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linejoin="round"
+              set:html={view.sign}
+            />
+          ))}
+          <span class="fw" aria-hidden="true">
+            {say('Automatisch', 'Automatic')}
+          </span>
+        </button>
       </header>
       <main id="main" tabindex="-1">
         <slot />
@@ -197,22 +239,6 @@ const absolute = (target: string) => config.websiteUrl + target;
             <a href={l('/anmelden')}>
               <T de="Konto" en="Account" />
             </a>
-          </div>
-        </div>
-        <div class="ansicht">
-          <span id="ansicht">
-            <T de="Ansicht" en="Appearance" />
-          </span>
-          <div role="group" aria-labelledby="ansicht">
-            <button type="button" data-f="auto">
-              <T de="Automatisch" en="Automatic" />
-            </button>
-            <button type="button" data-f="hell">
-              <T de="Hell" en="Light" />
-            </button>
-            <button type="button" data-f="dunkel">
-              <T de="Gedimmt" en="Dimmed" />
-            </button>
           </div>
         </div>
       </footer>

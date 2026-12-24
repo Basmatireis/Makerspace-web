@@ -1,0 +1,68 @@
+---
+import T from './T.astro';
+import { eventColors, eventStyle } from '../lib/color';
+import type { EventCard } from '../lib/events';
+import { href } from '../lib/routes';
+
+interface Props {
+  event: EventCard;
+  /** The first one of the overview, one in the overview, or one on the start page */
+  size: 'first' | 'list' | 'home';
+}
+const { event, size } = Astro.props;
+const link = href(Astro.locals.lang, `/events/${event.id}`);
+const style = eventStyle(event.color);
+const text = eventColors(event.color).text;
+---
+
+{size === 'first' ? (
+  <a class="evf evgross" href={link} style={style}>
+    <div>
+      <p class="evdat evzwei">
+        <span>
+          <T {...event.date} />
+        </span>
+        <span>
+          <T {...event.time} />
+        </span>
+      </p>
+      <h2 class="display">
+        <T {...event.title} />
+      </h2>
+      {event.short && (
+        <p>
+          <T {...event.short} />
+        </p>
+      )}
+      <p class="evst">
+        <T {...event.status} />
+      </p>
+    </div>
+    <canvas data-m={event.model} data-gross="" data-farbe={text} aria-hidden="true" />
+  </a>
+) : (
+  <a class="evf" href={link} style={style}>
+    {size === 'list' && <canvas data-m={event.model} data-farbe={text} aria-hidden="true" />}
+    <p class="evdat">
+      <T {...event.date} />
+    </p>
+    {size === 'list' ? (
+      <h2 class="display">
+        <T {...event.title} />
+      </h2>
+    ) : (
+      <h3 class="display">
+        <T {...event.title} />
+      </h3>
+    )}
+    {event.short && (
+      <p>
+        <T {...event.short} />
+      </p>
+    )}
+    {size === 'home' && <canvas data-m={event.model} data-farbe={text} aria-hidden="true" />}
+    <p class="evst">
+      <T {...event.status} />
+    </p>
+  </a>
+)}

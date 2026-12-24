@@ -6,6 +6,12 @@ for (const path of [
   '/geraete',
   '/geraete/muse-a3',
   '/material',
+  '/kalender?tag=2027-01-13',
+  '/kalender?was=fraesen',
+  '/events',
+  `/events/${'2'.padStart(43, 'E')}`,
+  `/events/${'5'.padStart(43, 'E')}`,
+  '/events/absagen',
   '/aktuelles',
   '/aktuelles/last-minute',
   '/mitmachen',
@@ -38,7 +44,7 @@ test('boxes fill every row, whatever their number', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const gaps = await page.evaluate(() => {
       const found: string[] = [];
-      for (const name of ['termine', 'live', 'arten', 'kacheln']) {
+      for (const name of ['termine', 'live', 'kategorien', 'evheim']) {
         const box = document.querySelector<HTMLElement>(`.${name}`)!;
         const first = box.firstElementChild!;
         for (let count = 1; count <= 10; count++) {

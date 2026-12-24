@@ -1,27 +1,40 @@
 ---
 import Arrow from '../components/Arrow.astro';
 import Icon from '../components/Icon.astro';
+import StatusSign from '../components/StatusSign.astro';
 import T from '../components/T.astro';
 import Unavailable from '../components/Unavailable.astro';
 import Page from '../layouts/Page.astro';
 import { buildCalendar, type AreaView, type CalendarChoice } from '../lib/calendar';
 import { config, now } from '../lib/config';
-import { loadCalendar, loadOpenDays, orNull } from '../lib/core/public';
+import { loadCalendar, loadEvents, loadMachines, loadOpenDays, orNull } from '../lib/core/public';
+import { shortText } from '../lib/events';
 import { href } from '../lib/routes';
 import { pick } from '../lib/text';
 
 const { lang } = Astro.locals;
 const query = Astro.url.searchParams;
-const [openDays, calendar] = await Promise.all([orNull(loadOpenDays()), orNull(loadCalendar())]);
+const [openDays, calendar, machines, events] = await Promise.all([
+  orNull(loadOpenDays()),
+  orNull(loadCalendar()),
+  orNull(loadMachines()),
+  orNull(loadEvents('upcoming')),
+]);
 
 const day = query.get('tag') ?? '';
 const choice: CalendarChoice = {
   area: query.get('was') ?? '',
   day: /^\d{4}-\d\d-\d\d$/.test(day) ? day : '',
-  past: query.has('vergangene'),
   all: query.has('alle'),
 };
-const view = openDays && buildCalendar(openDays, calendar ?? { breaks: [], holidays: [], events: [] }, now(), choice);
+const view =
+  openDays &&
+  buildCalendar(openDays, calendar ?? { breaks: [], holidays: [], events: [] }, now(), choice, {
+    machines: machines ?? [],
+    texts: new Map(
+      (events ?? []).flatMap((event) => (event.description ? [[event.publicId, shortText(event.description)!]] : [])),
+    ),
+  });
 if (!view) Astro.response.status = 503;
 
 /** The address of this page with some choices changed. */
@@ -30,7 +43,6 @@ function to(change: Partial<CalendarChoice>, hash = ''): string {
   const search = [
     next.area && `was=${encodeURIComponent(next.area)}`,
     next.day && `tag=${next.day}`,
-    next.past && 'vergangene',
     next.all && 'alle',
   ].filter(Boolean);
   return href(lang, '/kalender' + (search.length ? `?${search.join('&')}` : '') + hash);
@@ -111,15 +123,30 @@ const feed = `${config.appUrl}/api/v1/public/open-days/calendar.ics`;
                 </span>
               </h2>
               <p>
-                <span>
-                  <T {...view.answer.detail} />
-                </span>
+                {view.answer.detail && (
+                  <span>
+                    <T {...view.answer.detail} />
+                  </span>
+                )}
                 {view.answer.count && (
                   <span>
                     <T {...view.answer.count} />
                   </span>
                 )}
               </p>
+              {view.outage && (
+                <p class="kaus">
+                  <StatusSign tone={view.outage.tone} class="sy" />
+                  <b>
+                    <T {...view.outage.title} />
+                  </b>
+                  {view.outage.detail && (
+                    <span>
+                      <T {...view.outage.detail} />
+                    </span>
+                  )}
+                </p>
+              )}
             </div>
             {view.answer.day && (
               <div class="kdann">
@@ -148,67 +175,55 @@ const feed = `${config.appUrl}/api/v1/public/open-days/calendar.ics`;
                   : 'x1c,muse,pr1055x,minimill,einscan,uv,montage,drehbank,h2d,folie,werkbank,subli,bohrmaschine,core,sieb'
               }
               data-gross=""
+              data-still={view.still ? 'ja' : 'nein'}
               data-farbe="#171131"
               aria-hidden="true"
             />
           </div>
         </section>
         <section class="kplan">
-          <div class="kspr">
-            <div role="group" aria-label={say('Zum Monat springen', 'Jump to a month')}>
-              {view.months.map((item) => (
-                <a
-                  data-soft
-                  data-month-link={item.month}
-                  href={to({ all: choice.all || item.hidden }, `#m-${item.month}`)}
-                  aria-label={pick(item.name, lang)}
-                >
-                  <T {...item.short} />
-                </a>
-              ))}
-            </div>
-            {chosen && (
+          {chosen && (
+            <div class="kspr">
               <div class="kfil">
                 <p>
                   <Icon {...icon(chosen)} />
                   <b>
                     <T {...chosen.name} />
                   </b>{' '}
-                  <span>
-                    <T {...(view.answer.count ?? view.answer.date)} />
-                  </span>
+                  {view.answer.count && (
+                    <span>
+                      <T {...view.answer.count} />
+                    </span>
+                  )}
                 </p>
                 <a data-soft href={to({ area: '', day: '' })}>
                   <T de="Auswahl aufheben" en="Clear selection" />
                 </a>
               </div>
-            )}
-          </div>
+            </div>
+          )}
           <div class="kw">
-            {view.hasPast && (
-              <a class="kalt" data-soft href={to({ past: !choice.past })}>
-                {choice.past ? (
-                  <T de="Vergangene ausblenden" en="Hide past weeks" />
-                ) : (
-                  <T de="Vergangene Wochen" en="Past weeks" />
-                )}
-              </a>
-            )}
             {view.weeks.map((week) => (
               <>
                 {week.monthHeading && (
-                  <div class="kwk" id={`m-${week.month}`} data-month={week.month}>
+                  <div class="kwk" style={week.style}>
                     <h2 class="display">
                       <T {...week.monthHeading} />
                     </h2>
-                    {view.columns.map((column) => (
+                    {week.columns.map((column) => (
                       <p>
                         <T {...column} />
                       </p>
                     ))}
                   </div>
                 )}
-                <div class:list={['kwz', { ganz: week.breakName }]}>
+                <div
+                  class:list={[
+                    'kwz',
+                    { ganz: week.breakName, ende: week.end, langer: (week.breakName?.de.length ?? 0) > 20 },
+                  ]}
+                  style={week.style}
+                >
                   <div class="kwl">
                     {week.name && (
                       <strong>
@@ -220,135 +235,197 @@ const feed = `${config.appUrl}/api/v1/public/open-days/calendar.ics`;
                     </span>
                   </div>
                   {week.breakName && (
-                    <div class="kwp display">
-                      <span>
-                        <T {...week.breakName} />
+                    <div class="kwp">
+                      <span class="kwr">
+                        <T {...week.range} />
                       </span>
+                      <b class="display">
+                        <T {...week.breakName} />
+                      </b>
                     </div>
                   )}
-                  {week.days.map((item, column) => (
-                    <div
-                      id={`t-${item.day}`}
-                      class:list={[
-                        'kwt',
-                        `o${column}`,
-                        { open: 'od', break: 'pa', closed: 'zu' }[item.kind],
-                        { alt: item.past, matt: item.faded, auf: week.open?.column === column },
-                      ]}
-                    >
-                      <span class="kwg">
-                        <T {...item.weekday} />
-                      </span>
-                      <span class="kwn display">
-                        <T {...item.number} free />
-                      </span>
-                      <span class="kwu">
-                        {item.time && (
-                          <span>
-                            <T {...item.time} />
-                          </span>
-                        )}
-                        {item.note && (
-                          <span>
-                            <T {...item.note} />
-                          </span>
-                        )}
-                      </span>
-                      {item.areas.length > 0 && (
-                        <span class:list={['kwi', { eins: item.single }]}>
-                          {item.areas.map((area) => (
-                            <Icon {...icon(area)} class={area.chosen ? 'an' : ''} />
-                          ))}
-                          {item.single && (
+                  {week.empty && (
+                    <p class="kwnix">
+                      <T de="Kein Open Day" en="No Open Day" />
+                    </p>
+                  )}
+                  {week.days.map((item, column) => {
+                    const open = week.open?.column === column;
+                    return (
+                      <div
+                        id={`t-${item.day}`}
+                        class:list={[
+                          'kwt',
+                          `o${column}`,
+                          { open: 'od', break: 'pa', closed: 'zu' }[item.kind],
+                          {
+                            alt: item.past,
+                            matt: item.faded,
+                            auf: open,
+                            viele: item.slots.length > 1,
+                            ev: item.events.length,
+                            erst: item.breakStart,
+                            fei: item.holiday,
+                            we: item.weekend,
+                            eng: item.narrow,
+                            heute: item.today,
+                          },
+                        ]}
+                        style={item.events.at(item.kind === 'open' ? -1 : 0)?.style}
+                      >
+                        <span class="kwg">
+                          <T {...item.weekday} />
+                        </span>
+                        <span class="kwn display">
+                          <T {...item.number} free />
+                        </span>
+                        <span class="kwu">
+                          {item.time && (
                             <span>
-                              <T {...item.single} />
+                              <T {...item.time} />
+                            </span>
+                          )}
+                          {item.note && (
+                            <span>
+                              <T {...item.note} />
                             </span>
                           )}
                         </span>
-                      )}
-                      {item.hint && (
-                        <span class="kwi leer">
-                          <T {...item.hint} />
-                        </span>
-                      )}
-                      {item.selectable && (
-                        <a
-                          class="kwb"
-                          data-soft
-                          href={to({ day: week.open?.column === column ? '' : item.day })}
-                          aria-label={pick(item.label, lang)}
-                          aria-expanded={week.open?.column === column ? 'true' : 'false'}
-                        />
-                      )}
-                    </div>
-                  ))}
+                        {item.slots.length > 0 && (
+                          <span class="kwx">
+                            {item.slots.map((slot) => (
+                              <span class:list={['kwi', { eins: slot.single }]}>
+                                {slot.time && (
+                                  <span class="kwh">
+                                    <T {...slot.time} />
+                                  </span>
+                                )}
+                                {slot.areas.map((area) => (
+                                  <Icon
+                                    {...icon(area)}
+                                    class={[area.chosen && 'an', area.missing && 'weg'].filter(Boolean).join(' ')}
+                                  />
+                                ))}
+                                {slot.single && (
+                                  <span>
+                                    <T {...slot.single} />
+                                  </span>
+                                )}
+                                {slot.hint && (
+                                  <span>
+                                    <T {...slot.hint} />
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                        {item.events.map((event) => (
+                          <span class="kwev" style={event.style}>
+                            <b>
+                              <T {...event.label} />
+                            </b>
+                            <span>
+                              <T {...event.time} />
+                            </span>
+                          </span>
+                        ))}
+                        {item.selectable && (
+                          <a
+                            class="kwb"
+                            data-soft
+                            href={to({ day: open ? '' : item.day })}
+                            aria-label={pick(item.label, lang)}
+                            aria-expanded={open ? 'true' : 'false'}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
                   {week.open && (
                     <div class={`kwo p${week.open.column}`}>
                       <div>
                         <p class="display">
                           <T {...week.open.title} />
                         </p>
-                        <p class="mono">
-                          <T {...week.open.time} />
-                        </p>
-                      </div>
-                      <div>
-                        <h3>
-                          {week.open.areas.length ? (
-                            <T de="Betreuung vor Ort" en="On-site support" />
-                          ) : (
-                            <T de="Betreuung noch offen" en="Support not set yet" />
-                          )}
-                        </h3>
-                        {week.open.areas.length > 0 && (
-                          <ul>
-                            {week.open.areas.map((area) => (
-                              <li>
-                                <Icon {...icon(area)} class={area.chosen ? 'an' : ''} />
-                                <span>
-                                  <T {...area.name} />
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
+                        {week.open.time && (
+                          <p class="mono">
+                            <T {...week.open.time} />
+                          </p>
                         )}
-                        <p>
-                          {week.open.areas.length ? (
-                            <T de="Komm einfach vorbei, ohne Anmeldung." en="Just drop by, no sign-up needed." />
-                          ) : (
-                            <T
-                              de="Wer betreut, wird noch eingetragen. Vorbeikommen kannst du trotzdem."
-                              en="We haven't entered the supervisors yet. You can still drop by."
-                            />
-                          )}
-                        </p>
+                      </div>
+                      <div class="kwot">
+                        {week.open.entries.map((entry) => (
+                          <div>
+                            {entry.time && (
+                              <p class="mono kwuhr">
+                                <T {...entry.time} />
+                              </p>
+                            )}
+                            <h3 class={entry.style && 'farbig'} style={entry.style}>
+                              <T {...entry.title} />
+                            </h3>
+                            {entry.areas.length > 0 && (
+                              <ul>
+                                {entry.areas.map((area) => (
+                                  <li class={area.missing ? 'weg' : ''}>
+                                    <Icon
+                                      {...icon(area)}
+                                      class={[area.chosen && 'an', area.missing && 'weg'].filter(Boolean).join(' ')}
+                                    />
+                                    <span>
+                                      <T {...area.name} />
+                                    </span>
+                                    {area.missing && (
+                                      <em>
+                                        <T {...area.missing} />
+                                      </em>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {entry.place && (
+                              <p>
+                                <T {...entry.place} />
+                              </p>
+                            )}
+                            {entry.text && (
+                              <p>
+                                <T {...entry.text} />
+                              </p>
+                            )}
+                            {entry.link && (
+                              <a class="kwln" href={href(lang, entry.link.path)}>
+                                <T {...entry.link.text} />
+                              </a>
+                            )}
+                          </div>
+                        ))}
                       </div>
                       <a class="kzu" data-soft href={to({ day: '' })}>
                         <T de="Schließen" en="Close" />
                       </a>
                     </div>
                   )}
-                  {week.extras.map((extra) => (
-                    <div class="kwd">
-                      <strong>
-                        <T {...extra.day} />
-                      </strong>
-                      <p>
-                        <b>
-                          <T {...extra.title} />
-                        </b>
-                        <span>
-                          <T {...extra.detail} />
-                        </span>
-                      </p>
-                    </div>
-                  ))}
                 </div>
               </>
             ))}
-            {(view.hasMore || choice.all) && (
-              <a class="kalt kmehr" data-soft href={to({ all: !choice.all, day: '' })}>
-                {choice.all ? <T de="Weniger anzeigen" en="Show less" /> : <T de="Mehr anzeigen" en="Show more" />}
+            {view.more && (
+              <a class:list={['kmehr', { weniger: choice.all }]} data-soft href={to({ all: !choice.all, day: '' })}>
+                <span>
+                  <b class="display">
+                    {choice.all ? <T de="Weniger anzeigen" en="Show less" /> : <T de="Mehr anzeigen" en="Show more" />}
+                  </b>
+                  {!choice.all && (
+                    <span>
+                      <T {...view.more} />
+                    </span>
+                  )}
+                </span>
+                <svg aria-hidden="true" viewBox="0 0 48 28" fill="none" stroke="currentColor" stroke-width="7">
+                  <path d="M4 4l20 19L44 4" />
+                </svg>
               </a>
             )}
           </div>

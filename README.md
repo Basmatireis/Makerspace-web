@@ -46,13 +46,17 @@ Put it behind a proxy that ends HTTPS. The website keeps content in memory and g
 - **Languages:** German addresses such as `/geraete` are the real pages in `src/pages`. `src/middleware.ts` maps `/en/equipment` to them. Texts stand next to each other: `<T de="…" en="…" />`.
 - **Without JavaScript** every page works. `src/scripts/site.ts` only makes it smoother: links and forms with `data-soft` exchange the content instead of loading the page.
 - **Account:** the browser never talks to Core. The session of Core is kept encrypted in a cookie that scripts cannot read. A link from a mail signs in only after a button is pressed, so mail scanners cannot use it up.
+- **Events:** visitors sign up on the page of an event. Core mails a code to prove the address and gives a private link to cancel, which ends on `/events/absagen`. The website keeps none of these details. It needs a Core with `GET /public/website/events`; an older one leaves the page "Events" empty.
 - **Images** pass through this website, so browsers contact no other server.
 
 ### What Core content must look like
 
 Some things on the website follow from names in Core:
 
-- An event with "Sitzung" in its title is the team meeting on the page "Mitmachen".
+- An event with "Sitzung" in its title is the team meeting. It stands on the page "Mitmachen" and in the calendar, not under "Events".
+- The title of an event also chooses its drawing (`modelOf` in `src/lib/events.ts`). A banner from Core takes its place.
+- The type of a material is its kind, such as `PLA` or `Holz`, and the variant is the detail, such as `Matte` or `3 mm`. The page groups by kind, and known kinds have an order and a hint in `src/lib/material.ts`.
+- The status of a machine shows on its device. If every machine for a competency is down, the calendar does not count those days for it.
 - A device whose kind contains "Mit Termin" gets a button to ask for an appointment instead of the next Open Day.
 - The slug of a device links it to its place in the 3D room (`src/scripts/machines/places.js`) and its drawing (`src/lib/site.ts`). Other devices still appear in the list with their photo.
 - The name of a competency chooses its icon (`src/lib/site.ts`). The calendar lists every competency that Core allows on the website, also without a date.

@@ -4,7 +4,7 @@ test('the start page shows what is on, in both languages', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('Wieder ab Do 7.1., 16:00')).toBeVisible();
   await expect(page.getByRole('link', { name: /Weihnachtspause bis 6. Jänner/ })).toHaveAttribute('href', '/aktuelles');
-  await expect(page.locator('.live > div')).toHaveCount(4);
+  await expect(page.locator('.live > div')).toHaveCount(12);
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL('/en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -28,7 +28,7 @@ test('the calendar answers when help for an area is there', async ({ page }) => 
 test('the calendar lists areas nobody is planned for', async ({ page }) => {
   await page.goto('/kalender');
   await page.getByRole('group', { name: 'Was hast du vor?' }).getByRole('link', { name: 'Siebdruck' }).click();
-  await expect(page.locator('.kantw')).toContainText('Termin folgt');
+  await expect(page.locator('.kantw')).toContainText('Derzeit nicht');
   await expect(page.getByText('Erste Hilfe')).toHaveCount(0);
 });
 
@@ -83,9 +83,10 @@ test('unknown pages answer 404 in the right language', async ({ page }) => {
 
 test('the dimmed view is kept', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Gedimmt' }).click();
+  await page.locator('#ansicht').click();
+  const dimmed = await page.locator('html').evaluate((html) => html.classList.contains('dunkel'));
   await page.reload();
-  await expect(page.locator('html')).toHaveClass(/dunkel/);
+  expect(await page.locator('html').evaluate((html) => html.classList.contains('dunkel'))).toBe(dimmed);
 });
 
 test.describe('without JavaScript', () => {

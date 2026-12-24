@@ -1,6 +1,8 @@
 import type { Machine, MachineState } from './core/types';
-import { duration, longDate } from './dates';
+import { duration, longDate, type Day } from './dates';
+import { usesDevice } from './site';
 import type { Text } from './text';
+import { PLACES } from '../scripts/machines/places.js';
 
 const STATES: Record<MachineState, Text> = {
   idle: { de: 'Frei', en: 'Free' },
@@ -16,13 +18,13 @@ const RUNNING: MachineState[] = ['preparing', 'printing', 'paused'];
 export interface MachineView {
   name: string;
   state: Text;
-  /** Class for the colour of the state */
-  tone: 'frei' | 'lauf' | 'pause' | 'aus';
+  /** Class for the colour and the sign of the state */
+  tone: 'frei' | 'lauf' | 'belegt' | 'pause' | 'wartung' | 'aus';
   percent: number;
   progress: Text | null;
 }
 
-const isDown = (machine: Machine) => machine.status === 'maintenance' || machine.status === 'out_of_order';
+export const isDown = (machine: Machine) => machine.status === 'maintenance' || machine.status === 'out_of_order';
 
 export function viewMachine(machine: Machine): MachineView {
   const { name, status, state } = machine;
@@ -34,9 +36,9 @@ export function viewMachine(machine: Machine): MachineView {
         status === 'maintenance'
           ? { de: 'In Wartung', en: 'Maintenance' }
           : { de: 'Außer Betrieb', en: 'Out of order' },
-      tone: 'aus',
+      tone: status === 'maintenance' ? 'wartung' : 'aus',
       percent: 0,
-      progress: back ? { de: `voraussichtlich wieder ab ${back.de}`, en: `back around ${back.en}` } : null,
+      progress: back ? { de: `wieder ab etwa ${back.de}`, en: `back around ${back.en}` } : null,
     };
   }
   const printing = RUNNING.includes(state);
@@ -45,7 +47,7 @@ export function viewMachine(machine: Machine): MachineView {
     return {
       name,
       state: !free ? { de: 'In Verwendung', en: 'In use' } : state === 'finished' ? STATES.finished : STATES.idle,
-      tone: free ? 'frei' : 'lauf',
+      tone: free ? 'frei' : 'belegt',
       percent: 0,
       progress: null,
     };
@@ -66,21 +68,66 @@ export function viewMachine(machine: Machine): MachineView {
 }
 
 /** The short state behind a device in the list, which may stand for several machines. */
-export function deviceState(machines: Machine[]): { label: Text; tone: MachineView['tone'] } | null {
+export function deviceState(machines: Machine[]): { label: Text; tone: MachineView['tone']; percent: number } | null {
   if (!machines.length) return null;
   const views = machines.map(viewMachine);
   const free = views.filter((view) => view.tone === 'frei').length;
   if (free)
     return {
       tone: 'frei',
+      percent: 0,
       label:
         machines.length > 1
           ? { de: `${free} von ${machines.length} frei`, en: `${free} of ${machines.length} free` }
           : { de: 'Frei', en: 'Free' },
     };
   // With none free, a machine at work says more than one that is broken.
-  const view = views.find((item) => item.tone !== 'aus') ?? views[0]!;
+  const view = views.find((item) => !['aus', 'wartung'].includes(item.tone)) ?? views[0]!;
+  const { tone, percent } = view;
   if (view.tone !== 'lauf' || !view.progress)
-    return { tone: view.tone, label: view.tone === 'pause' ? { de: 'Pausiert', en: 'Paused' } : view.state };
-  return { tone: 'lauf', label: { de: `Druckt, ${view.percent} %`, en: `Printing, ${view.percent}%` } };
+    return { tone, percent, label: tone === 'pause' ? { de: 'Pausiert', en: 'Paused' } : view.state };
+  return { tone, percent, label: { de: `Druckt, ${view.percent} %`, en: `Printing, ${view.percent}%` } };
+}
+
+/** Whether a machine will still be broken or in maintenance on a day. */
+const isDownOn = (machine: Machine, day: Day) =>
+  isDown(machine) && (!machine.availableFrom || day < machine.availableFrom);
+
+export const machinesFor = (label: string, machines: Machine[]) =>
+  machines.filter((machine) => usesDevice(label, machine.device));
+
+/** Why a competency is not possible on a day: every machine for it is down. Null if it is possible. */
+export function missingOn(label: string, day: Day, machines: Machine[]): Text | null {
+  const all = machinesFor(label, machines);
+  if (!all.length || !all.every((machine) => isDownOn(machine, day))) return null;
+  return all[0]!.status === 'maintenance'
+    ? { de: 'Gerät in Wartung', en: 'Under maintenance' }
+    : { de: 'Gerät außer Betrieb', en: 'Out of order' };
+}
+
+/** A note that a machine for a competency is down on one of these days. */
+export function outageOf(
+  label: string,
+  days: Day[],
+  machines: Machine[],
+): { tone: 'wartung' | 'aus'; title: Text; detail: Text | null } | null {
+  const all = machinesFor(label, machines);
+  const machine = all.find((item) => days.some((day) => isDownOn(item, day)));
+  if (!machine) return null;
+  const alone = all.filter((item) => item.device === machine.device).length === 1;
+  const sign = alone ? PLACES[machine.device]?.name : undefined;
+  const [de = machine.name, en = de] = sign ?? [];
+  const care = machine.status === 'maintenance';
+  const back = machine.availableFrom && longDate(machine.availableFrom);
+  return {
+    tone: care ? 'wartung' : 'aus',
+    title: care
+      ? { de: `${de} in Wartung`, en: `${en} under maintenance` }
+      : { de: `${de} außer Betrieb`, en: `${en} out of order` },
+    detail: all.some((item) => !isDown(item))
+      ? { de: 'Andere Geräte dafür gehen weiterhin.', en: 'Other machines for this still work.' }
+      : back
+        ? { de: `Wieder ab etwa ${back.de}`, en: `Back around ${back.en}` }
+        : null,
+  };
 }

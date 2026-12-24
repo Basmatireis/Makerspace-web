@@ -400,8 +400,8 @@
       "materialGroup": "folien"
     },
     {
-      "slug": "minimill",
-      "name": "MINImill",
+      "slug": "minimill-pro",
+      "name": "MINImill PRO",
       "category": {
         "de": "Schneiden, fräsen, drehen",
         "en": "Cut, mill, turn"
@@ -1004,7 +1004,7 @@
             "en": "Black"
           },
           "type": "PLA",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#17161a",
           "available": true
         },
@@ -1014,7 +1014,7 @@
             "en": "White"
           },
           "type": "PLA",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#ffffff",
           "available": true
         },
@@ -1024,7 +1024,7 @@
             "en": "Grey"
           },
           "type": "PLA",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#9a9ba1",
           "available": true
         },
@@ -1034,7 +1034,7 @@
             "en": "Red"
           },
           "type": "PLA",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#d2232f",
           "available": true
         },
@@ -1044,7 +1044,7 @@
             "en": "Blue"
           },
           "type": "PLA",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#1f5fd0",
           "available": true
         },
@@ -1053,7 +1053,7 @@
             "de": "Orange"
           },
           "type": "PLA",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#f0781e",
           "available": true
         },
@@ -1063,7 +1063,7 @@
             "en": "Green"
           },
           "type": "PLA",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#2f9e52",
           "available": false
         },
@@ -1072,8 +1072,8 @@
             "de": "Anthrazit",
             "en": "Anthracite"
           },
-          "type": "PLA matt",
-          "variant": null,
+          "type": "PLA",
+          "variant": "Matte",
           "colorHex": "#3b3b40",
           "available": true
         },
@@ -1083,7 +1083,7 @@
             "en": "Black"
           },
           "type": "PETG",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#17161a",
           "available": true
         },
@@ -1092,7 +1092,7 @@
             "de": "Transparent"
           },
           "type": "PETG",
-          "variant": null,
+          "variant": "Basic",
           "colorHex": "#e4edf2",
           "available": true
         },
@@ -1112,7 +1112,7 @@
             "en": "Black"
           },
           "type": "TPU",
-          "variant": null,
+          "variant": "95A",
           "colorHex": "#17161a",
           "available": true
         }
@@ -1424,8 +1424,8 @@
             "de": "Sperrholz",
             "en": "Plywood"
           },
-          "type": "3 mm",
-          "variant": null,
+          "type": "Holz",
+          "variant": "3 mm",
           "colorHex": "#e3b981",
           "available": true
         },
@@ -1434,8 +1434,8 @@
             "de": "Sperrholz",
             "en": "Plywood"
           },
-          "type": "4 mm",
-          "variant": null,
+          "type": "Holz",
+          "variant": "4 mm",
           "colorHex": "#d9aa6c",
           "available": true
         },
@@ -1443,38 +1443,38 @@
           "name": {
             "de": "MDF"
           },
-          "type": "3 mm",
-          "variant": null,
+          "type": "Holz",
+          "variant": "3 mm",
           "colorHex": "#b98d5f",
           "available": true
         },
         {
           "name": {
-            "de": "Acryl klar",
-            "en": "Clear acrylic"
+            "de": "Klar",
+            "en": "Clear"
           },
-          "type": "3 mm",
-          "variant": null,
+          "type": "Acryl",
+          "variant": "3 mm",
           "colorHex": "#dcebf2",
           "available": true
         },
         {
           "name": {
-            "de": "Acryl schwarz",
-            "en": "Black acrylic"
+            "de": "Schwarz",
+            "en": "Black"
           },
-          "type": "3 mm",
-          "variant": null,
+          "type": "Acryl",
+          "variant": "3 mm",
           "colorHex": "#1d1c22",
           "available": true
         },
         {
           "name": {
-            "de": "Acryl rot",
-            "en": "Red acrylic"
+            "de": "Rot",
+            "en": "Red"
           },
-          "type": "3 mm",
-          "variant": null,
+          "type": "Acryl",
+          "variant": "3 mm",
           "colorHex": "#d2232f",
           "available": false
         },
@@ -1483,8 +1483,8 @@
             "de": "Karton",
             "en": "Cardboard"
           },
-          "type": "2 mm",
-          "variant": null,
+          "type": "Karton und Filz",
+          "variant": "2 mm",
           "colorHex": "#c9a878",
           "available": true
         },
@@ -1493,8 +1493,8 @@
             "de": "Filz grau",
             "en": "Grey felt"
           },
-          "type": "3 mm",
-          "variant": null,
+          "type": "Karton und Filz",
+          "variant": "3 mm",
           "colorHex": "#8d8f96",
           "available": true
         }
@@ -1517,8 +1517,8 @@
             "de": "Weiß",
             "en": "White"
           },
-          "type": "Vinyl matt",
-          "variant": null,
+          "type": "Vinyl",
+          "variant": "matt",
           "colorHex": "#ffffff",
           "available": true
         },
@@ -1527,8 +1527,8 @@
             "de": "Schwarz",
             "en": "Black"
           },
-          "type": "Vinyl matt",
-          "variant": null,
+          "type": "Vinyl",
+          "variant": "matt",
           "colorHex": "#17161a",
           "available": true
         },
@@ -1610,8 +1610,8 @@
           "name": {
             "de": "T-Shirts"
           },
-          "type": "S bis XL",
-          "variant": null,
+          "type": "Textilien",
+          "variant": "S bis XL",
           "colorHex": null,
           "available": true
         },
@@ -1620,7 +1620,7 @@
             "de": "Stofftaschen",
             "en": "Tote bags"
           },
-          "type": "",
+          "type": "Textilien",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1630,7 +1630,7 @@
             "de": "Tassen",
             "en": "Mugs"
           },
-          "type": "",
+          "type": "Keramik",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1640,7 +1640,7 @@
             "de": "Kappen",
             "en": "Caps"
           },
-          "type": "",
+          "type": "Textilien",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1650,7 +1650,7 @@
             "de": "Aufnäher",
             "en": "Patches"
           },
-          "type": "",
+          "type": "Textilien",
           "variant": null,
           "colorHex": null,
           "available": false
@@ -1674,8 +1674,8 @@
             "de": "Schläuche",
             "en": "Inner tubes"
           },
-          "type": "26 und 28 Zoll",
-          "variant": null,
+          "type": "Reifen",
+          "variant": "26 und 28 Zoll",
           "colorHex": null,
           "available": true
         },
@@ -1684,7 +1684,7 @@
             "de": "Bremsbeläge",
             "en": "Brake pads"
           },
-          "type": "",
+          "type": "Bremsen",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1694,7 +1694,7 @@
             "de": "Bremsseile",
             "en": "Brake cables"
           },
-          "type": "",
+          "type": "Bremsen",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1704,7 +1704,7 @@
             "de": "Schaltzüge",
             "en": "Shift cables"
           },
-          "type": "",
+          "type": "Antrieb",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1714,7 +1714,7 @@
             "de": "Bowdenzughüllen",
             "en": "Cable housing"
           },
-          "type": "",
+          "type": "Antrieb",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1724,7 +1724,7 @@
             "de": "Ketten",
             "en": "Chains"
           },
-          "type": "",
+          "type": "Antrieb",
           "variant": null,
           "colorHex": null,
           "available": false
@@ -1734,7 +1734,7 @@
             "de": "Flickzeug",
             "en": "Puncture repair kit"
           },
-          "type": "",
+          "type": "Reifen",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1744,7 +1744,7 @@
             "de": "Kettenöl",
             "en": "Chain oil"
           },
-          "type": "",
+          "type": "Antrieb",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1768,7 +1768,7 @@
             "de": "Lötzinn",
             "en": "Solder"
           },
-          "type": "",
+          "type": "Löten",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1778,8 +1778,8 @@
             "de": "Widerstände",
             "en": "Resistors"
           },
-          "type": "Sortiment",
-          "variant": null,
+          "type": "Bauteile",
+          "variant": "Sortiment",
           "colorHex": null,
           "available": true
         },
@@ -1787,8 +1787,8 @@
           "name": {
             "de": "LEDs"
           },
-          "type": "Rot, Grün, Weiß",
-          "variant": null,
+          "type": "Bauteile",
+          "variant": "Rot, Grün, Weiß",
           "colorHex": null,
           "available": true
         },
@@ -1797,7 +1797,7 @@
             "de": "Litzen",
             "en": "Stranded wire"
           },
-          "type": "",
+          "type": "Kabel",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1807,7 +1807,7 @@
             "de": "Schrumpfschlauch",
             "en": "Heat-shrink tubing"
           },
-          "type": "",
+          "type": "Kabel",
           "variant": null,
           "colorHex": null,
           "available": true
@@ -1817,7 +1817,7 @@
             "de": "Lochraster",
             "en": "Perfboard"
           },
-          "type": "",
+          "type": "Löten",
           "variant": null,
           "colorHex": null,
           "available": true

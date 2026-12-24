@@ -16,12 +16,12 @@ describe('machines', () => {
   it('never calls a broken machine free, whatever the printer reports', () => {
     const view = viewMachine(machine({ status: 'out_of_order', availableFrom: '2027-01-11', state: 'idle' }));
     expect(view).toMatchObject({ tone: 'aus', state: { de: 'Außer Betrieb' } });
-    expect(view.progress).toEqual({ de: 'voraussichtlich wieder ab 11. Jänner', en: 'back around 11 January' });
+    expect(view.progress).toEqual({ de: 'wieder ab etwa 11. Jänner', en: 'back around 11 January' });
     expect(viewMachine(machine({ status: 'maintenance', ...printing })).state.de).toBe('In Wartung');
   });
   it('knows machines without a connection by their status', () => {
     expect(viewMachine(machine({ status: 'available' })).state.de).toBe('Frei');
-    expect(viewMachine(machine({ status: 'in_use' }))).toMatchObject({ tone: 'lauf', progress: null });
+    expect(viewMachine(machine({ status: 'in_use' }))).toMatchObject({ tone: 'belegt', progress: null });
   });
   it('shows the progress of a printer at work', () => {
     expect(viewMachine(machine({ status: 'in_use', ...printing })).progress?.de).toBe('40 %, noch etwa 1 h 30 min');

@@ -1,0 +1,92 @@
+---
+// Where the private link of a sign-up ends. The token is behind the #, so it never reaches a server log, and the place
+// is given back only when the visitor presses the button.
+import Arrow from '../../components/Arrow.astro';
+import T from '../../components/T.astro';
+import Page from '../../layouts/Page.astro';
+import { clientOf, Limit } from '../../lib/account/limit';
+import { cancelPlace } from '../../lib/event-signup';
+import { href } from '../../lib/routes';
+
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+const helper = Astro.url.searchParams.has('hilfe');
+let state: 'ask' | 'done' | 'used' | 'away' = 'ask';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  const token = String(form.get('token') ?? '');
+  const limit = ((globalThis as { cancelLimit?: Limit }).cancelLimit ??= new Limit(20, 15 * 60_000));
+  try {
+    if (!limit.allow(clientOf(Astro.request, Astro.clientAddress))) throw new Error('too many cancellations');
+    const known = /^[\w-]{43}$/.test(token) && (await cancelPlace(token, helper));
+    state = known ? 'done' : 'used';
+    if (!known) Astro.response.status = 400;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    state = 'away';
+    Astro.response.status = 503;
+  }
+}
+---
+
+<Page title={{ de: 'Platz absagen', en: 'Cancel your place' }} section="/events" hidden>
+  <section class="evabs">
+    {state === 'ask' && (
+      <form class="stufe an" method="post" action={l(`/events/absagen${helper ? '?hilfe' : ''}`)} data-token hidden>
+        <h1 class="display">
+          <T de="Doch keine Zeit?" en="Can’t make it?" />
+        </h1>
+        <p class="lead">
+          <T
+            de="Sag bitte ab, wenn du nicht kommen kannst. Dann wird dein Platz für jemand anderen frei."
+            en="Please cancel if you can’t come, so someone else can take your place."
+          />
+        </p>
+        <input type="hidden" name="token" />
+        <button type="submit" class="button">
+          <T de="Platz absagen" en="Cancel my place" /> <Arrow />
+        </button>
+      </form>
+    )}
+    <div class="stufe an" data-no-token>
+      <h1 class="display">
+        {state === 'done' ? (
+          <T de="Abgesagt" en="Cancelled" />
+        ) : state === 'away' ? (
+          <T de="Das klappt gerade nicht" en="That doesn't work right now" />
+        ) : (
+          <T de="Link ungültig" en="Link not valid" />
+        )}
+      </h1>
+      <p class="lead">
+        {state === 'done' ? (
+          <T
+            de="Dein Platz ist wieder frei. Danke fürs Bescheidgeben."
+            en="Your place is free again. Thanks for letting us know."
+          />
+        ) : state === 'away' ? (
+          <T
+            de="Öffne deinen Link bitte in ein paar Minuten noch einmal."
+            en="Please open your link again in a few minutes."
+          />
+        ) : (
+          <T
+            de="Dieser Link wurde schon verwendet oder ist unvollständig."
+            en="This link has already been used or is incomplete."
+          />
+        )}
+      </p>
+      <noscript>
+        <p class="lead">
+          <T
+            de="Zum Absagen muss JavaScript in deinem Browser eingeschaltet sein."
+            en="To cancel, JavaScript has to be turned on in your browser."
+          />
+        </p>
+      </noscript>
+      <a class="button" href={l('/events')}>
+        <T de="Alle Events" en="All events" /> <Arrow />
+      </a>
+    </div>
+  </section>
+</Page>

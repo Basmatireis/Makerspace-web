@@ -29,12 +29,12 @@ function measure() {
 }
 addEventListener('resize', () => {
   measure();
-  markMonth();
+  sameHeight();
 });
 
 // ---------- Dimmed colours; theme.js set them before the first paint
 const dark = matchMedia('(prefers-color-scheme: dark)');
-const buttons = document.querySelectorAll<HTMLButtonElement>('[data-f]');
+const view = document.getElementById('ansicht')!;
 const stored = () => {
   try {
     return localStorage.getItem('farben') ?? 'auto';
@@ -42,24 +42,32 @@ const stored = () => {
     return 'auto';
   }
 };
-let choice = stored();
+let choice = ['hell', 'dunkel'].includes(stored()) ? stored() : 'auto';
 function paint() {
   const dimmed = choice === 'auto' ? dark.matches : choice === 'dunkel';
   root.classList.toggle('dunkel', dimmed);
-  for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.f === choice));
+  const name = view.dataset[choice]!;
+  view.dataset.f = choice;
+  view.setAttribute('aria-label', `${view.dataset.name}: ${name}`);
+  view.querySelector('.fw')!.textContent = name;
   void drawings?.then(({ Maschinen }) => Maschinen.nacht(dimmed));
   void room?.then((module) => module.redraw());
 }
-for (const button of buttons)
-  button.addEventListener('click', () => {
-    choice = button.dataset.f!;
-    try {
-      localStorage.setItem('farben', choice);
-    } catch {
-      // Storage may be blocked; the choice then lasts for this page.
-    }
-    paint();
-  });
+let named = 0;
+view.addEventListener('click', () => {
+  // The first press always changes something: from automatic to the opposite of what is shown.
+  const order = dark.matches ? ['auto', 'hell', 'dunkel'] : ['auto', 'dunkel', 'hell'];
+  choice = order[(order.indexOf(choice) + 1) % 3]!;
+  try {
+    localStorage.setItem('farben', choice);
+  } catch {
+    // Storage may be blocked; the choice then lasts for this page.
+  }
+  paint();
+  view.classList.add('neu');
+  clearTimeout(named);
+  named = window.setTimeout(() => view.classList.remove('neu'), 1600);
+});
 dark.addEventListener('change', paint);
 
 // ---------- The other language keeps the place on the page
@@ -125,19 +133,29 @@ document.addEventListener('keydown', (event) => {
   next.focus();
 });
 
-// ---------- Calendar: the bar of months marks the one in view
-const offset = () => top.offsetHeight + (document.querySelector<HTMLElement>('.kspr')?.offsetHeight ?? 0) - 1;
-function markMonth() {
-  const heads = [...document.querySelectorAll<HTMLElement>('[data-month]')];
-  if (!heads.length) return;
-  const line = offset() + 40;
-  const current = heads.filter((head) => head.getBoundingClientRect().top <= line).pop() ?? heads[0]!;
-  for (const link of document.querySelectorAll<HTMLElement>('[data-month-link]'))
-    if (link.dataset.monthLink === current.dataset.month) link.setAttribute('aria-current', 'true');
-    else link.removeAttribute('aria-current');
+// ---------- The coloured box is as high on every device as the longest text needs, so nothing below it jumps
+let measured = '';
+function sameHeight(anew = false) {
+  const heads = document.querySelector<HTMLTemplateElement>('template[data-heads]');
+  const panel = heads?.closest<HTMLElement>('.wtafel');
+  if (!heads || !panel?.clientWidth) return;
+  const size = `${panel.clientWidth} ${innerHeight}`;
+  const host = panel.closest<HTMLElement>('.wr')!;
+  if (size === measured && !anew && host.style.getPropertyValue('--wbox')) return;
+  measured = size;
+  const trial = document.createElement('div');
+  trial.className = 'wmess';
+  trial.setAttribute('aria-hidden', 'true');
+  trial.append(heads.content.cloneNode(true));
+  panel.append(trial);
+  const height = Math.max(...[...trial.children].map((head) => head.getBoundingClientRect().height));
+  trial.remove();
+  host.style.setProperty('--wbox', `${Math.ceil(height)}px`);
 }
-addEventListener('scroll', markMonth, { passive: true });
+void document.fonts?.ready.then(() => sameHeight(true));
 
+// ---------- Places on the page, below everything that stays at the top
+const offset = () => top.offsetHeight + (document.querySelector<HTMLElement>('.kspr')?.offsetHeight ?? 0) - 1;
 function toHash(hash: string, behavior: ScrollBehavior) {
   const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
   if (!target) return;
@@ -262,7 +280,7 @@ function readToken() {
   if (!form) return;
   const token = new URLSearchParams(location.hash.slice(1)).get('token');
   if (!token) return;
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', location.pathname + location.search);
   form.querySelector<HTMLInputElement>('[name=token]')!.value = token;
   form.hidden = false;
   document.querySelector<HTMLElement>('[data-no-token]')!.hidden = true;
@@ -282,8 +300,8 @@ for (const part of document.querySelectorAll<HTMLElement>('[data-part]'))
 /** After every change of the page. */
 function refresh() {
   measure();
+  sameHeight();
   showTab();
-  markMonth();
   draw();
 }
 refresh();

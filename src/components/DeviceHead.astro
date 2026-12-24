@@ -1,0 +1,35 @@
+---
+// What stands in the coloured box of a device.
+import Arrow from './Arrow.astro';
+import T from './T.astro';
+import type { Device } from '../lib/core/types';
+import { href } from '../lib/routes';
+import type { Text } from '../lib/text';
+
+interface Props {
+  device: Device;
+  action: { href: string; text: Text };
+}
+const { device, action } = Astro.props;
+---
+
+<div class="wzeile">
+  <a class="wzurueck" data-soft href={href(Astro.locals.lang, '/geraete')}>
+    <T de="Alle Geräte" en="All equipment" />
+  </a>
+  <p class="wart">
+    <T {...device.kind} />
+  </p>
+</div>
+<h1 tabindex="-1" class="display">
+  {device.name}
+</h1>
+<p>
+  <T {...device.summary} />
+</p>
+<a class="wknopf" href={action.href}>
+  <span>
+    <T {...action.text} />
+  </span>
+  <Arrow />
+</a>

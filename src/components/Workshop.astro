@@ -1,12 +1,13 @@
 ---
 // The equipment page: the room in 3D next to the list of devices or one chosen device.
-import Arrow from './Arrow.astro';
-import Picture from './Picture.astro';
+import DeviceHead from './DeviceHead.astro';
+import StatusSign from './StatusSign.astro';
 import T from './T.astro';
 import { now } from '../lib/config';
 import { loadMachines, loadOpenDays, orNull } from '../lib/core/public';
 import type { Device } from '../lib/core/types';
-import { deviceState, viewMachine } from '../lib/machines';
+import { timeOf } from '../lib/dates';
+import { deviceState, isDown, viewMachine } from '../lib/machines';
 import { openingAt } from '../lib/opening';
 import { href } from '../lib/routes';
 import { needsAppointment, site } from '../lib/site';
@@ -48,32 +49,38 @@ const names = byAppointment.map((item) => item.name).join(', ');
 const intro = names
   ? join([some, { de: ', nur mit Termin geht: ', en: ', but by appointment only: ' }, names, '.'])
   : join([some, '.']);
-const at = device ? devices.indexOf(device) : 0;
-const chosen = device && {
-  device,
-  color: COLORS[categories.findIndex((item) => item.slug === categoryOf(device)) % COLORS.length]!,
-  machines: machinesOf(device).map(viewMachine),
-  photo: device.sceneImage ?? device.image,
-  previous: devices[(at + devices.length - 1) % devices.length]!,
-  next: devices[(at + 1) % devices.length]!,
-  action: needsAppointment(device.kind)
+const actionFor = (item: Device) =>
+  needsAppointment(item.kind)
     ? {
-        href: `mailto:${site.mail}?subject=${encodeURIComponent(device.name)}`,
+        href: `mailto:${site.mail}?subject=${encodeURIComponent(item.name)}`,
         text: { de: 'Termin anfragen', en: 'Ask for a date' },
       }
     : {
         href: l('/kalender'),
         text: openDays ? openingAt(openDays, now()).action : { de: 'Zum Kalender', en: 'Go to calendar' },
-      },
+      };
+const at = device ? devices.indexOf(device) : 0;
+const chosen = device && {
+  device,
+  color: COLORS[categories.findIndex((item) => item.slug === categoryOf(device)) % COLORS.length]!,
+  machines: machinesOf(device).map(viewMachine),
+  previous: devices[(at + devices.length - 1) % devices.length]!,
+  next: devices[(at + 1) % devices.length]!,
+  action: actionFor(device),
 };
 const isMaterial = (label: string) => label.toLowerCase() === 'material';
 const materialLink = device?.materialGroup && l(`/material?art=${device.materialGroup}`);
-const tabs = chosen && [
-  ...(device!.ideas.length ? [{ id: 'ideen', name: { de: 'Das geht hier', en: 'What you can do' } }] : []),
-  ...(device!.steps.length ? [{ id: 'ablauf', name: { de: 'So läuft es ab', en: 'How it works' } }] : []),
-  ...(chosen.photo ? [{ id: 'foto', name: { de: 'Foto', en: 'Photo' } }] : []),
+const tabs = device && [
+  { id: 'ideen', name: { de: 'Überblick', en: 'Overview' } },
+  ...(device.steps.length ? [{ id: 'ablauf', name: { de: 'So läuft es ab', en: 'How it works' } }] : []),
 ];
+const states = new Map(devices.map((item) => [item.slug, deviceState(machinesOf(item))]));
 const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: categoryOf(item) })));
+// The labels in the room show the state too, and what is down stands still.
+const signs = JSON.stringify(
+  Object.fromEntries([...states].flatMap(([slug, state]) => (state ? [[slug, [state.tone, state.percent]]] : []))),
+);
+const down = device && !!machinesOf(device).length && machinesOf(device).every(isDown);
 ---
 
 <div
@@ -82,6 +89,8 @@ const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: 
   data-slug={device?.slug ?? ''}
   data-category={category}
   data-list={l('/geraete')}
+  data-states={signs}
+  data-still={down ? 'true' : 'false'}
 >
   <section class="wraum" aria-label={say('Der Raum in 3D', 'The room in 3D')} data-keep data-room={room}>
     <canvas aria-hidden="true"></canvas>
@@ -109,6 +118,11 @@ const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: 
         en="The repair stands hang on the wall. We set one up when you want to fix your bike."
       />
     </p>
+    {machines && machines.length > 0 && (
+      <p class="wstand">
+        <T de={`Status: ${timeOf(now())} Uhr`} en={`Status: ${timeOf(now())}`} />
+      </p>
+    )}
     <p class="wfehler" hidden>
       <T
         de="Dein Browser zeigt hier kein 3D an. In der Liste findest du trotzdem alle Geräte."
@@ -155,7 +169,7 @@ const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: 
               </h2>
               <ul>
                 {group.devices.map((item) => {
-                  const state = deviceState(machinesOf(item));
+                  const state = states.get(item.slug);
                   const appointment = needsAppointment(item.kind);
                   return (
                     <li>
@@ -165,8 +179,11 @@ const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: 
                           <T {...((appointment && item.specs[0]?.value) || item.kind)} />
                         </span>
                         {state ? (
-                          <em class={state.tone}>
-                            <T {...state.label} />
+                          <em class={`wst ${state.tone}`}>
+                            <StatusSign tone={state.tone} percent={state.percent} />
+                            <span>
+                              <T {...state.label} />
+                            </span>
                           </em>
                         ) : (
                           appointment && (
@@ -185,57 +202,17 @@ const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: 
       </>
     ) : (
       <article class="wdetail">
+        <template data-heads data-keep>
+          {devices.map((item) => (
+            <div class="wdkopf">
+              <DeviceHead device={item} action={actionFor(item)} />
+            </div>
+          ))}
+        </template>
         <div class={`wdkopf ${chosen.color[2]}`} style={`background:${chosen.color[0]};color:${chosen.color[1]}`}>
-          <div class="wzeile">
-            <a class="wzurueck" data-soft href={l('/geraete')}>
-              <T de="Alle Geräte" en="All equipment" />
-            </a>
-            <p class="wart">
-              <T {...chosen.device.kind} />
-            </p>
-          </div>
-          <h1 tabindex="-1" class="display">
-            {chosen.device.name}
-          </h1>
-          <p>
-            <T {...chosen.device.summary} />
-          </p>
-          <a class="wknopf" href={chosen.action.href}>
-            <span>
-              <T {...chosen.action.text} />
-            </span>
-            <Arrow />
-          </a>
+          <DeviceHead device={chosen.device} action={chosen.action} />
         </div>
-        <dl class="wwerte">
-          {chosen.device.specs.map((spec) => (
-            <div>
-              <dt>
-                <T {...spec.label} />
-              </dt>
-              <dd>
-                {materialLink && isMaterial(spec.label.de) ? (
-                  <a href={materialLink}>
-                    <T {...spec.value} />
-                  </a>
-                ) : (
-                  <T {...spec.value} />
-                )}
-              </dd>
-            </div>
-          ))}
-          {chosen.machines.map((machine) => (
-            <div>
-              <dt>
-                <T {...(chosen.machines.length > 1 ? untranslated(machine.name) : { de: 'Gerade', en: 'Right now' })} />
-              </dt>
-              <dd>
-                <T {...join(machine.progress ? [machine.state, machine.progress] : [machine.state], ', ')} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {tabs!.length > 0 && (
+        {tabs!.length > 1 && (
           <div class="wreiter" role="tablist" aria-label={say('Mehr zum Gerät', 'More about this machine')}>
             {tabs!.map((tab, index) => (
               <button
@@ -259,13 +236,60 @@ const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: 
             aria-labelledby={`tab-${tab.id}`}
           >
             {tab.id === 'ideen' && (
-              <ul class="wideen">
-                {chosen.device.ideas.map((idea) => (
-                  <li>
-                    <T {...idea} />
-                  </li>
-                ))}
-              </ul>
+              <>
+                <dl class="wwerte">
+                  {chosen.machines.map((machine) => (
+                    <div
+                      class={`wlive ${machine.tone}`}
+                      style={['lauf', 'pause'].includes(machine.tone) ? `--p:${machine.percent}%` : undefined}
+                    >
+                      <dt>
+                        <T
+                          {...untranslated(
+                            chosen.machines.length > 1 ? machine.name.replace(/^Bambu Lab /, '') : 'Status',
+                          )}
+                        />
+                      </dt>
+                      <dd>
+                        <StatusSign tone={machine.tone} percent={machine.percent} />
+                        <span>
+                          <T {...join(machine.progress ? [machine.state, machine.progress] : [machine.state], ', ')} />
+                        </span>
+                      </dd>
+                    </div>
+                  ))}
+                  {chosen.device.specs.map((spec) => (
+                    <div>
+                      <dt>
+                        <T {...spec.label} />
+                      </dt>
+                      <dd>
+                        {materialLink && isMaterial(spec.label.de) ? (
+                          <a href={materialLink}>
+                            <T {...spec.value} />
+                          </a>
+                        ) : (
+                          <T {...spec.value} />
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {chosen.device.ideas.length > 0 && (
+                  <>
+                    <h2 class="wgeht">
+                      <T de="Das geht hier" en="What you can do" />
+                    </h2>
+                    <ul class="wideen">
+                      {chosen.device.ideas.map((idea) => (
+                        <li>
+                          <T {...idea} />
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </>
             )}
             {tab.id === 'ablauf' && (
               <>
@@ -285,11 +309,6 @@ const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: 
                   </a>
                 )}
               </>
-            )}
-            {tab.id === 'foto' && (
-              <figure>
-                <Picture image={chosen.photo!} credit />
-              </figure>
             )}
           </div>
         ))}

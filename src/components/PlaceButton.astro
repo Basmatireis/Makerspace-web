@@ -1,0 +1,43 @@
+---
+// How many places are left, and the button that opens the form.
+import T from './T.astro';
+import type { SignupState } from '../lib/event-signup';
+import type { Place } from '../lib/events';
+
+interface Props {
+  place: Place;
+  /** The open form of the page, which may belong to another place */
+  signup: SignupState | null;
+}
+const { place, signup } = Astro.props;
+const open = signup?.place.id === place.id;
+const done = open && signup.step === 'done';
+const { pathname } = Astro.url;
+const say = (de: string, en: string) => (Astro.locals.lang === 'en' ? en : de);
+const name = Astro.locals.lang === 'en' ? (place.title.en ?? place.title.de) : place.title.de;
+---
+
+<div class="evplatz">
+  {done ? (
+    <span class="evst">
+      <T de="Du bist dabei" en="You’re in" />
+    </span>
+  ) : (
+    place.status && (
+      <span class="evst">
+        <T {...place.status} />
+      </span>
+    )
+  )}
+  {place.free && !done && (
+    <a
+      class:list={['evk', { auf: open }]}
+      data-soft
+      href={open ? pathname : `${pathname}?platz=${place.id}#platz`}
+      aria-expanded={open ? 'true' : 'false'}
+      aria-label={`${place.shiftId ? say('Mithelfen', 'Help out') : say('Platz sichern', 'Save a place')}: ${name}`}
+    >
+      {place.shiftId ? <T de="Mithelfen" en="Help out" /> : <T de="Platz sichern" en="Save a place" />}
+    </a>
+  )}
+</div>

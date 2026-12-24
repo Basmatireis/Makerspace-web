@@ -1,0 +1,1828 @@
+{
+  "devices": [
+    {
+      "slug": "bambu-lab-h2d",
+      "name": "Bambu Lab H2D",
+      "category": {
+        "de": "3D drucken und scannen",
+        "en": "3D print and scan"
+      },
+      "kind": {
+        "de": "3D-Drucker",
+        "en": "3D printer"
+      },
+      "summary": {
+        "de": "Großer geschlossener Bauraum mit zwei Düsen, gut für mehrere Farben und Materialien.",
+        "en": "Large enclosed build volume with two nozzles, good for multiple colours and materials."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Bauraum",
+            "en": "Build volume"
+          },
+          "value": {
+            "de": "350 × 320 × 325 mm"
+          }
+        },
+        {
+          "label": {
+            "de": "Material",
+            "en": "Materials"
+          },
+          "value": {
+            "de": "PLA, PETG, ABS, ASA, TPU, Carbon"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Große Teile am Stück",
+          "en": "Large parts in one piece"
+        },
+        {
+          "de": "Zwei Materialien in einem Druck",
+          "en": "Two materials in one print"
+        },
+        {
+          "de": "Gehäuse und Halterungen",
+          "en": "Cases and mounts"
+        },
+        {
+          "de": "Ersatzteile",
+          "en": "Spare parts"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Modell am besten als STL- oder 3MF-Datei mit.",
+          "en": "Bring your model, ideally as an STL or 3MF file."
+        },
+        {
+          "de": "Wir suchen das passende Filament aus und starten den Druck gemeinsam.",
+          "en": "We pick the right filament and start the print together."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "filament"
+    },
+    {
+      "slug": "bambu-lab-x1-carbon",
+      "name": "Bambu Lab X1 Carbon",
+      "category": {
+        "de": "3D drucken und scannen",
+        "en": "3D print and scan"
+      },
+      "kind": {
+        "de": "3D-Drucker",
+        "en": "3D printer"
+      },
+      "summary": {
+        "de": "Schnell und präzise, mit automatischem Materialwechsel. Davon haben wir zwei.",
+        "en": "Fast and precise, with automatic material changes. We have two of them."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Bauraum",
+            "en": "Build volume"
+          },
+          "value": {
+            "de": "256 × 256 × 256 mm"
+          }
+        },
+        {
+          "label": {
+            "de": "Material",
+            "en": "Materials"
+          },
+          "value": {
+            "de": "PLA, PETG, ABS, ASA, TPU, Carbon"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Mehrfarbige Modelle",
+          "en": "Multicolour models"
+        },
+        {
+          "de": "Prototypen",
+          "en": "Prototypes"
+        },
+        {
+          "de": "Geschenke",
+          "en": "Gifts"
+        },
+        {
+          "de": "Ersatzteile",
+          "en": "Spare parts"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Modell am besten als STL- oder 3MF-Datei mit.",
+          "en": "Bring your model, ideally as an STL or 3MF file."
+        },
+        {
+          "de": "Wir suchen das passende Filament aus und starten den Druck gemeinsam.",
+          "en": "We pick the right filament and start the print together."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "filament"
+    },
+    {
+      "slug": "prusa-core-one",
+      "name": "Prusa Core One",
+      "category": {
+        "de": "3D drucken und scannen",
+        "en": "3D print and scan"
+      },
+      "kind": {
+        "de": "3D-Drucker",
+        "en": "3D printer"
+      },
+      "summary": {
+        "de": "Druckt einfarbig und ist einfach zu bedienen.",
+        "en": "Prints in one colour and is easy to use."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Bauraum",
+            "en": "Build volume"
+          },
+          "value": {
+            "de": "250 × 220 × 270 mm"
+          }
+        },
+        {
+          "label": {
+            "de": "Material",
+            "en": "Materials"
+          },
+          "value": {
+            "de": "PLA, PETG, ABS, ASA, TPU"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Dein erster 3D-Druck",
+          "en": "Your first 3D print"
+        },
+        {
+          "de": "Halterungen und Haken",
+          "en": "Mounts and hooks"
+        },
+        {
+          "de": "Biegsame Teile",
+          "en": "Flexible parts"
+        },
+        {
+          "de": "Ersatzteile",
+          "en": "Spare parts"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Modell am besten als STL- oder 3MF-Datei mit.",
+          "en": "Bring your model, ideally as an STL or 3MF file."
+        },
+        {
+          "de": "Wir suchen das passende Filament aus und starten den Druck gemeinsam.",
+          "en": "We pick the right filament and start the print together."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "filament"
+    },
+    {
+      "slug": "einscan-sp-v2",
+      "name": "EinScan-SP V2",
+      "category": {
+        "de": "3D drucken und scannen",
+        "en": "3D print and scan"
+      },
+      "kind": {
+        "de": "3D-Scanner",
+        "en": "3D scanner"
+      },
+      "summary": {
+        "de": "Macht aus echten Objekten ein 3D-Modell, zum Beispiel für Ersatzteile.",
+        "en": "Turns real objects into a 3D model, for spare parts for example."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Dateien",
+            "en": "Files"
+          },
+          "value": {
+            "de": "STL, OBJ, PLY"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Kaputte Teile nachbauen",
+          "en": "Rebuild broken parts"
+        },
+        {
+          "de": "Figuren und Skulpturen",
+          "en": "Figures and sculptures"
+        },
+        {
+          "de": "Handgeformtes digital machen",
+          "en": "Turn hand-made shapes digital"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring das Objekt mit, das du scannen willst.",
+          "en": "Bring the object you want to scan."
+        },
+        {
+          "de": "Das Objekt dreht sich am Teller, und du bekommst ein 3D-Modell als Datei.",
+          "en": "The object turns on the plate and you get a 3D model as a file."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": null
+    },
+    {
+      "slug": "muse-a3",
+      "name": "Muse A3",
+      "category": {
+        "de": "Schneiden, fräsen, drehen",
+        "en": "Cut, mill, turn"
+      },
+      "kind": {
+        "de": "Lasercutter",
+        "en": "Laser cutter"
+      },
+      "summary": {
+        "de": "Schneidet und graviert Prototypen, Modelle und Schilder.",
+        "en": "Cuts and engraves prototypes, models and signs."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Fläche",
+            "en": "Work area"
+          },
+          "value": {
+            "de": "300 × 450 mm"
+          }
+        },
+        {
+          "label": {
+            "de": "Material",
+            "en": "Materials"
+          },
+          "value": {
+            "de": "Holz, Acryl, Leder, Pappe, Gummi, Stoff"
+          }
+        },
+        {
+          "label": {
+            "de": "Dateien",
+            "en": "Files"
+          },
+          "value": {
+            "de": "SVG, DXF, PDF, PNG"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Schilder und Gravuren",
+          "en": "Signs and engravings"
+        },
+        {
+          "de": "Schachteln und Gehäuse",
+          "en": "Boxes and cases"
+        },
+        {
+          "de": "Architekturmodelle",
+          "en": "Architectural models"
+        },
+        {
+          "de": "Schmuck aus Holz und Acryl",
+          "en": "Wood and acrylic jewellery"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Zeichne deine Form als SVG oder DXF. Für Gravuren geht auch ein Bild.",
+          "en": "Draw your shape as an SVG or DXF. For engravings, an image works too."
+        },
+        {
+          "de": "Wir legen das Material ein, wählen die Einstellungen und bleiben beim Schneiden dabei.",
+          "en": "We load the material, choose the settings and stay with it while it cuts."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "laserplatten"
+    },
+    {
+      "slug": "vinylcutter",
+      "name": "Vinylcutter",
+      "category": {
+        "de": "Schneiden, fräsen, drehen",
+        "en": "Cut, mill, turn"
+      },
+      "kind": {
+        "de": "Folienschneider",
+        "en": "Vinyl cutter"
+      },
+      "summary": {
+        "de": "Für Aufkleber, Beschriftungen und Folien auf Stoff.",
+        "en": "For stickers, lettering and vinyl on fabric."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Breite",
+            "en": "Width"
+          },
+          "value": {
+            "de": "20 cm, beliebig lang",
+            "en": "20 cm, any length"
+          }
+        },
+        {
+          "label": {
+            "de": "Dateien",
+            "en": "Files"
+          },
+          "value": {
+            "de": "SVG, DXF, PNG"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Aufkleber",
+          "en": "Stickers"
+        },
+        {
+          "de": "Beschriftungen",
+          "en": "Lettering"
+        },
+        {
+          "de": "Motive für Shirts",
+          "en": "Designs for shirts"
+        },
+        {
+          "de": "Schablonen",
+          "en": "Stencils"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Zeichne dein Motiv als SVG oder DXF.",
+          "en": "Draw your design as an SVG or DXF."
+        },
+        {
+          "de": "Die Maschine schneidet, du ziehst die überflüssige Folie ab und klebst dein Motiv auf.",
+          "en": "The machine cuts, you peel off the spare vinyl and stick on your design."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "folien"
+    },
+    {
+      "slug": "minimill",
+      "name": "MINImill",
+      "category": {
+        "de": "Schneiden, fräsen, drehen",
+        "en": "Cut, mill, turn"
+      },
+      "kind": {
+        "de": "CNC-Fräse",
+        "en": "CNC mill"
+      },
+      "summary": {
+        "de": "Fräst Platten, Formen und Reliefs, gesteuert vom Computer.",
+        "en": "Mills panels, shapes and reliefs under computer control."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Fläche",
+            "en": "Work area"
+          },
+          "value": {
+            "de": "auf Anfrage"
+          }
+        },
+        {
+          "label": {
+            "de": "Material",
+            "en": "Materials"
+          },
+          "value": {
+            "de": "Holz, Kunststoff, Platinen",
+            "en": "Wood, plastic, circuit boards"
+          }
+        },
+        {
+          "label": {
+            "de": "Dateien",
+            "en": "Files"
+          },
+          "value": {
+            "de": "DXF, STL, Gerber, G-Code"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Schilder und Reliefs",
+          "en": "Signs and reliefs"
+        },
+        {
+          "de": "Platinen",
+          "en": "Circuit boards"
+        },
+        {
+          "de": "Gehäuse und Frontplatten",
+          "en": "Enclosures and front panels"
+        },
+        {
+          "de": "Formen zum Abgießen",
+          "en": "Moulds for casting"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring deine Form als DXF- oder STL-Datei mit.",
+          "en": "Bring your shape as a DXF or STL file."
+        },
+        {
+          "de": "Wir spannen das Material ein, wählen Fräser und Einstellungen und bleiben beim Fräsen dabei.",
+          "en": "We clamp the material, choose the cutter and settings and stay with it while it mills."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": null
+    },
+    {
+      "slug": "drehbank",
+      "name": "Drehbank",
+      "category": {
+        "de": "Schneiden, fräsen, drehen",
+        "en": "Cut, mill, turn"
+      },
+      "kind": {
+        "de": "Drehmaschine, manuell",
+        "en": "Manual turning machine"
+      },
+      "summary": {
+        "de": "Für alles, was rund ist: Das Werkstück dreht sich, und der Meißel nimmt Material ab.",
+        "en": "For everything round: the workpiece spins while the tool removes material."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Durchmesser",
+            "en": "Diameter"
+          },
+          "value": {
+            "de": "bis 180 mm"
+          }
+        },
+        {
+          "label": {
+            "de": "Material",
+            "en": "Materials"
+          },
+          "value": {
+            "de": "Metall und Kunststoff",
+            "en": "Metal and plastic"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Griffe und Knöpfe",
+          "en": "Handles and knobs"
+        },
+        {
+          "de": "Achsen und Buchsen",
+          "en": "Axles and bushings"
+        },
+        {
+          "de": "Distanzhülsen",
+          "en": "Spacers"
+        },
+        {
+          "de": "Spielfiguren",
+          "en": "Game pieces"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring eine Skizze mit Maßen mit.",
+          "en": "Bring a sketch with dimensions."
+        },
+        {
+          "de": "Wir spannen das Werkstück mit dir ein und zeigen dir, wie du sicher drehst.",
+          "en": "We help you clamp the workpiece and show you how to turn safely."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": null
+    },
+    {
+      "slug": "eufymake-e1",
+      "name": "eufyMake E1",
+      "category": {
+        "de": "Bedrucken",
+        "en": "Print"
+      },
+      "kind": {
+        "de": "UV-Drucker",
+        "en": "UV printer"
+      },
+      "summary": {
+        "de": "Druckt auf Holz, Metall, Glas und Keramik, auch auf runde Objekte.",
+        "en": "Prints on wood, metal, glass and ceramics, even on round objects."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Struktur",
+            "en": "Texture"
+          },
+          "value": {
+            "de": "bis etwa 5 mm hoch",
+            "en": "up to about 5 mm high"
+          }
+        },
+        {
+          "label": {
+            "de": "Dateien",
+            "en": "Files"
+          },
+          "value": {
+            "de": "PNG, JPG, SVG, EMF"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Handyhüllen",
+          "en": "Phone cases"
+        },
+        {
+          "de": "Flaschen und Becher",
+          "en": "Bottles and cups"
+        },
+        {
+          "de": "Schilder",
+          "en": "Signs"
+        },
+        {
+          "de": "Fühlbare Strukturen",
+          "en": "Textures you can feel"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Motiv und das Objekt mit, das du bedrucken willst.",
+          "en": "Bring your design and the object you want to print on."
+        },
+        {
+          "de": "Wir richten das Objekt aus, und der Drucker trägt die Farbe direkt auf.",
+          "en": "We line up the object and the printer applies the ink directly."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "zum-veredeln"
+    },
+    {
+      "slug": "epson-sc-f100",
+      "name": "Epson SC-F100",
+      "category": {
+        "de": "Bedrucken",
+        "en": "Print"
+      },
+      "kind": {
+        "de": "Sublimationsdrucker",
+        "en": "Sublimation printer"
+      },
+      "summary": {
+        "de": "Farbechte Drucke für Tassen und T-Shirts.",
+        "en": "Colourfast prints for mugs and T-shirts."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Format",
+            "en": "Size"
+          },
+          "value": {
+            "de": "A4"
+          }
+        },
+        {
+          "label": {
+            "de": "Dateien",
+            "en": "Files"
+          },
+          "value": {
+            "de": "PNG, JPG, PDF"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Tassen mit Foto",
+          "en": "Photo mugs"
+        },
+        {
+          "de": "Shirts aus Polyester",
+          "en": "Polyester shirts"
+        },
+        {
+          "de": "Mauspads",
+          "en": "Mouse pads"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Motiv als PNG, JPG oder PDF mit.",
+          "en": "Bring your design as a PNG, JPG or PDF."
+        },
+        {
+          "de": "Wir drucken das Motiv auf Papier und übertragen es mit Hitze auf Tasse oder Shirt.",
+          "en": "We print the design on paper and transfer it to a mug or shirt with heat."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "zum-veredeln"
+    },
+    {
+      "slug": "brother-pr1055x",
+      "name": "Brother PR1055X",
+      "category": {
+        "de": "Textil",
+        "en": "Textiles"
+      },
+      "kind": {
+        "de": "Stickmaschine",
+        "en": "Embroidery machine"
+      },
+      "summary": {
+        "de": "Stickt bis zu zehn Farben automatisch, auf Shirts, Kappen und Patches.",
+        "en": "Stitches up to ten colours automatically, on shirts, caps and patches."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Fläche",
+            "en": "Work area"
+          },
+          "value": {
+            "de": "250 × 100 mm"
+          }
+        },
+        {
+          "label": {
+            "de": "Preis",
+            "en": "Price"
+          },
+          "value": {
+            "de": "0,5 Cent pro Stich",
+            "en": "0.5 cents per stitch"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Logos auf Shirts",
+          "en": "Logos on shirts"
+        },
+        {
+          "de": "Kappen",
+          "en": "Caps"
+        },
+        {
+          "de": "Patches",
+          "en": "Patches"
+        },
+        {
+          "de": "Namen auf Handtüchern",
+          "en": "Names on towels"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Motiv mit, am besten mit wenigen klaren Farben.",
+          "en": "Bring your design, ideally with a few clear colours."
+        },
+        {
+          "de": "Wir spannen den Stoff ein und wählen die Garne. Dann stickt die Maschine Farbe für Farbe.",
+          "en": "We hoop the fabric and choose the threads. Then the machine stitches colour by colour."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "stickgarn"
+    },
+    {
+      "slug": "siebdruck",
+      "name": "Siebdruck",
+      "category": {
+        "de": "Textil",
+        "en": "Textiles"
+      },
+      "kind": {
+        "de": "Mit Termin",
+        "en": "By appointment"
+      },
+      "summary": {
+        "de": "Lohnt sich ab 20 Stück. Mach dir bitte per E-Mail einen Termin aus.",
+        "en": "Worth it from 20 pieces. Please arrange an appointment by email."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Fläche",
+            "en": "Work area"
+          },
+          "value": {
+            "de": "bis etwa A3",
+            "en": "up to about A3"
+          }
+        },
+        {
+          "label": {
+            "de": "Material",
+            "en": "Materials"
+          },
+          "value": {
+            "de": "Stoff, Papier, Karton"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Shirts für deine Gruppe",
+          "en": "Shirts for your group"
+        },
+        {
+          "de": "Plakate",
+          "en": "Posters"
+        },
+        {
+          "de": "Stofftaschen",
+          "en": "Tote bags"
+        },
+        {
+          "de": "Karton und Verpackung",
+          "en": "Cardboard and packaging"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Überleg dir Motiv, Farben und Stückzahl.",
+          "en": "Decide on your design, colours and how many you need."
+        },
+        {
+          "de": "Wir bereiten das Sieb vor, und du druckst Stück für Stück.",
+          "en": "We prepare the screen and you print piece by piece."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "zum-veredeln"
+    },
+    {
+      "slug": "elektronik",
+      "name": "Elektronik",
+      "category": {
+        "de": "Reparieren und bauen",
+        "en": "Repair and build"
+      },
+      "kind": {
+        "de": "Arbeitsplatz",
+        "en": "Workstation"
+      },
+      "summary": {
+        "de": "Löten, messen und reparieren mit allen Standardgeräten.",
+        "en": "Solder, measure and repair with all the standard equipment."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Da ist",
+            "en": "Available"
+          },
+          "value": {
+            "de": "Lötstation, Netzgerät, Oszilloskop, Signalgenerator"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Kaputte Geräte reparieren",
+          "en": "Repair broken devices"
+        },
+        {
+          "de": "Platinen löten",
+          "en": "Solder circuit boards"
+        },
+        {
+          "de": "Schaltungen testen",
+          "en": "Test circuits"
+        },
+        {
+          "de": "Kabel und Stecker erneuern",
+          "en": "Replace cables and plugs"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Gerät oder deine Schaltung mit.",
+          "en": "Bring your device or your circuit."
+        },
+        {
+          "de": "Wir suchen mit dir den Fehler, und du misst und lötest selbst.",
+          "en": "We look for the fault with you, and you measure and solder yourself."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "elektronik"
+    },
+    {
+      "slug": "fahrrad",
+      "name": "Fahrrad",
+      "category": {
+        "de": "Reparieren und bauen",
+        "en": "Repair and build"
+      },
+      "kind": {
+        "de": "Arbeitsplatz",
+        "en": "Workstation"
+      },
+      "summary": {
+        "de": "Repariere dein Rad selbst. Gängige Ersatzteile bekommst du günstig bei uns.",
+        "en": "Repair your own bike. We sell common spare parts at low prices."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Da ist",
+            "en": "Available"
+          },
+          "value": {
+            "de": "Montageständer, Drehmomentschlüssel, Zentrierständer"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Reifen flicken",
+          "en": "Fix a flat tyre"
+        },
+        {
+          "de": "Laufräder zentrieren",
+          "en": "True wheels"
+        },
+        {
+          "de": "Bremsen und Schaltung einstellen",
+          "en": "Adjust brakes and gears"
+        },
+        {
+          "de": "Kette wechseln",
+          "en": "Change a chain"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring dein Rad mit.",
+          "en": "Bring your bike."
+        },
+        {
+          "de": "Wir spannen es in den Montageständer, und du reparierst mit unserer Hilfe.",
+          "en": "We clamp it in the repair stand and you fix it with our help."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": "fahrradteile"
+    },
+    {
+      "slug": "handwerkzeug",
+      "name": "Handwerkzeug",
+      "category": {
+        "de": "Reparieren und bauen",
+        "en": "Repair and build"
+      },
+      "kind": {
+        "de": "Werkstatt",
+        "en": "Workshop"
+      },
+      "summary": {
+        "de": "Für Holz, Metall und alles dazwischen.",
+        "en": "For wood, metal and everything in between."
+      },
+      "specs": [
+        {
+          "label": {
+            "de": "Da ist",
+            "en": "Available"
+          },
+          "value": {
+            "de": "Kappsäge, Kreissäge, Bandschleifer, Bohrmaschinen, Dremel"
+          }
+        }
+      ],
+      "ideas": [
+        {
+          "de": "Holz zuschneiden",
+          "en": "Cut wood to size"
+        },
+        {
+          "de": "Bohren und schrauben",
+          "en": "Drill and screw"
+        },
+        {
+          "de": "Kanten schleifen",
+          "en": "Sand edges"
+        },
+        {
+          "de": "Kleines mit dem Dremel gravieren",
+          "en": "Engrave small things with the Dremel"
+        }
+      ],
+      "steps": [
+        {
+          "de": "Bring eine Skizze oder deine Maße mit.",
+          "en": "Bring a sketch or your measurements."
+        },
+        {
+          "de": "Wir zeigen dir, wie du sicher sägst, bohrst und schleifst.",
+          "en": "We show you how to saw, drill and sand safely."
+        }
+      ],
+      "image": null,
+      "sceneImage": null,
+      "materialGroup": null
+    }
+  ],
+  "material": [
+    {
+      "slug": "filament",
+      "name": {
+        "de": "Filament"
+      },
+      "description": {
+        "de": "PLA für den Anfang, PETG für mehr Belastung, ASA für draußen, TPU für alles Biegsame.",
+        "en": "PLA to get started, PETG for more strength, ASA for outdoors, TPU for anything flexible."
+      },
+      "shape": "spool",
+      "items": [
+        {
+          "name": {
+            "de": "Schwarz",
+            "en": "Black"
+          },
+          "type": "PLA",
+          "variant": null,
+          "colorHex": "#17161a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Weiß",
+            "en": "White"
+          },
+          "type": "PLA",
+          "variant": null,
+          "colorHex": "#ffffff",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Grau",
+            "en": "Grey"
+          },
+          "type": "PLA",
+          "variant": null,
+          "colorHex": "#9a9ba1",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Rot",
+            "en": "Red"
+          },
+          "type": "PLA",
+          "variant": null,
+          "colorHex": "#d2232f",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Blau",
+            "en": "Blue"
+          },
+          "type": "PLA",
+          "variant": null,
+          "colorHex": "#1f5fd0",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Orange"
+          },
+          "type": "PLA",
+          "variant": null,
+          "colorHex": "#f0781e",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Grün",
+            "en": "Green"
+          },
+          "type": "PLA",
+          "variant": null,
+          "colorHex": "#2f9e52",
+          "available": false
+        },
+        {
+          "name": {
+            "de": "Anthrazit",
+            "en": "Anthracite"
+          },
+          "type": "PLA matt",
+          "variant": null,
+          "colorHex": "#3b3b40",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schwarz",
+            "en": "Black"
+          },
+          "type": "PETG",
+          "variant": null,
+          "colorHex": "#17161a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Transparent"
+          },
+          "type": "PETG",
+          "variant": null,
+          "colorHex": "#e4edf2",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Weiß",
+            "en": "White"
+          },
+          "type": "ASA",
+          "variant": null,
+          "colorHex": "#ffffff",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schwarz",
+            "en": "Black"
+          },
+          "type": "TPU",
+          "variant": null,
+          "colorHex": "#17161a",
+          "available": true
+        }
+      ]
+    },
+    {
+      "slug": "stickgarn",
+      "name": {
+        "de": "Stickgarn",
+        "en": "Embroidery thread"
+      },
+      "description": {
+        "de": "Alle Farben für die Stickmaschine. Bis zu zehn davon passen in ein Motiv.",
+        "en": "All the colours for the embroidery machine. One design can use up to ten of them."
+      },
+      "shape": "thread",
+      "items": [
+        {
+          "name": {
+            "de": "Weiß",
+            "en": "White"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#ffffff",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Creme",
+            "en": "Cream"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#f3e6c8",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Hellgelb",
+            "en": "Light yellow"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#ffe873",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Sonnengelb",
+            "en": "Sun yellow"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#ffc21a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Orange"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#f0781e",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Koralle",
+            "en": "Coral"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#f4735e",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Rot",
+            "en": "Red"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#d2232f",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Weinrot",
+            "en": "Burgundy"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#7d1a2c",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Rosa",
+            "en": "Light pink"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#f5a9c0",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Pink"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#e0357f",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Flieder",
+            "en": "Lilac"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#b79ad9",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Violett",
+            "en": "Purple"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#5b3fa0",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Hellblau",
+            "en": "Light blue"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#9cc9ee",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Blau",
+            "en": "Blue"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#1f5fd0",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Marineblau",
+            "en": "Navy blue"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#1b2a5c",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Türkis",
+            "en": "Turquoise"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#1ba7a6",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Mint"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#a5dcc0",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Hellgrün",
+            "en": "Light green"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#8cc63f",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Grün",
+            "en": "Green"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#2f9e52",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Dunkelgrün",
+            "en": "Dark green"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#1d5237",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Oliv",
+            "en": "Olive"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#7b7a35",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Beige"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#cdb38b",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Braun",
+            "en": "Brown"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#6e4526",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Silbergrau",
+            "en": "Silver grey"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#c3c5cb",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Grau",
+            "en": "Grey"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#84868d",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schwarz",
+            "en": "Black"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#17161a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Gold"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#b8912f",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Neongelb",
+            "en": "Neon yellow"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": "#e2f52b",
+          "available": false
+        }
+      ]
+    },
+    {
+      "slug": "laserplatten",
+      "name": {
+        "de": "Laserplatten",
+        "en": "Laser sheets"
+      },
+      "description": {
+        "de": "Zum Schneiden und Gravieren, bis zum Format A3.",
+        "en": "For cutting and engraving, up to A3."
+      },
+      "shape": "sheet",
+      "items": [
+        {
+          "name": {
+            "de": "Sperrholz",
+            "en": "Plywood"
+          },
+          "type": "3 mm",
+          "variant": null,
+          "colorHex": "#e3b981",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Sperrholz",
+            "en": "Plywood"
+          },
+          "type": "4 mm",
+          "variant": null,
+          "colorHex": "#d9aa6c",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "MDF"
+          },
+          "type": "3 mm",
+          "variant": null,
+          "colorHex": "#b98d5f",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Acryl klar",
+            "en": "Clear acrylic"
+          },
+          "type": "3 mm",
+          "variant": null,
+          "colorHex": "#dcebf2",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Acryl schwarz",
+            "en": "Black acrylic"
+          },
+          "type": "3 mm",
+          "variant": null,
+          "colorHex": "#1d1c22",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Acryl rot",
+            "en": "Red acrylic"
+          },
+          "type": "3 mm",
+          "variant": null,
+          "colorHex": "#d2232f",
+          "available": false
+        },
+        {
+          "name": {
+            "de": "Karton",
+            "en": "Cardboard"
+          },
+          "type": "2 mm",
+          "variant": null,
+          "colorHex": "#c9a878",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Filz grau",
+            "en": "Grey felt"
+          },
+          "type": "3 mm",
+          "variant": null,
+          "colorHex": "#8d8f96",
+          "available": true
+        }
+      ]
+    },
+    {
+      "slug": "folien",
+      "name": {
+        "de": "Folien",
+        "en": "Vinyl"
+      },
+      "description": {
+        "de": "Vinyl für Aufkleber und Beschriftungen, Textilfolie zum Aufbügeln auf Stoff.",
+        "en": "Vinyl for stickers and lettering, heat transfer vinyl for ironing onto fabric."
+      },
+      "shape": "roll",
+      "items": [
+        {
+          "name": {
+            "de": "Weiß",
+            "en": "White"
+          },
+          "type": "Vinyl matt",
+          "variant": null,
+          "colorHex": "#ffffff",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schwarz",
+            "en": "Black"
+          },
+          "type": "Vinyl matt",
+          "variant": null,
+          "colorHex": "#17161a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Rot",
+            "en": "Red"
+          },
+          "type": "Vinyl",
+          "variant": null,
+          "colorHex": "#d2232f",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Blau",
+            "en": "Blue"
+          },
+          "type": "Vinyl",
+          "variant": null,
+          "colorHex": "#1f5fd0",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Gelb",
+            "en": "Yellow"
+          },
+          "type": "Vinyl",
+          "variant": null,
+          "colorHex": "#ffc21a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Weiß",
+            "en": "White"
+          },
+          "type": "Textilfolie",
+          "variant": null,
+          "colorHex": "#ffffff",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schwarz",
+            "en": "Black"
+          },
+          "type": "Textilfolie",
+          "variant": null,
+          "colorHex": "#17161a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Silber",
+            "en": "Silver"
+          },
+          "type": "Textilfolie",
+          "variant": null,
+          "colorHex": "#c3c5cb",
+          "available": true
+        }
+      ]
+    },
+    {
+      "slug": "zum-veredeln",
+      "name": {
+        "de": "Zum Veredeln",
+        "en": "For printing"
+      },
+      "description": {
+        "de": "Rohlinge für Sublimation, UV-Druck, Siebdruck und Stickmaschine. Eigene Sachen kannst du gern mitbringen.",
+        "en": "Blanks for sublimation, UV printing, screen printing and embroidery. You're welcome to bring your own items."
+      },
+      "shape": "part",
+      "items": [
+        {
+          "name": {
+            "de": "T-Shirts"
+          },
+          "type": "S bis XL",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Stofftaschen",
+            "en": "Tote bags"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Tassen",
+            "en": "Mugs"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Kappen",
+            "en": "Caps"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Aufnäher",
+            "en": "Patches"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": false
+        }
+      ]
+    },
+    {
+      "slug": "fahrradteile",
+      "name": {
+        "de": "Fahrradteile",
+        "en": "Bike parts"
+      },
+      "description": {
+        "de": "Die gängigen Verschleißteile, günstig zum Mitnehmen oder gleich zum Einbauen.",
+        "en": "Common wear parts at low prices, to take home or fit right away."
+      },
+      "shape": "part",
+      "items": [
+        {
+          "name": {
+            "de": "Schläuche",
+            "en": "Inner tubes"
+          },
+          "type": "26 und 28 Zoll",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Bremsbeläge",
+            "en": "Brake pads"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Bremsseile",
+            "en": "Brake cables"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schaltzüge",
+            "en": "Shift cables"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Bowdenzughüllen",
+            "en": "Cable housing"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Ketten",
+            "en": "Chains"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": false
+        },
+        {
+          "name": {
+            "de": "Flickzeug",
+            "en": "Puncture repair kit"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Kettenöl",
+            "en": "Chain oil"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        }
+      ]
+    },
+    {
+      "slug": "elektronik",
+      "name": {
+        "de": "Elektronik",
+        "en": "Electronics"
+      },
+      "description": {
+        "de": "Kleinteile für den Lötplatz. Für größere Aufgaben gibt es das E-Lab.",
+        "en": "Small parts for the soldering bench. For bigger jobs there is the E-Lab."
+      },
+      "shape": "part",
+      "items": [
+        {
+          "name": {
+            "de": "Lötzinn",
+            "en": "Solder"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Widerstände",
+            "en": "Resistors"
+          },
+          "type": "Sortiment",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "LEDs"
+          },
+          "type": "Rot, Grün, Weiß",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Litzen",
+            "en": "Stranded wire"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schrumpfschlauch",
+            "en": "Heat-shrink tubing"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Lochraster",
+            "en": "Perfboard"
+          },
+          "type": "",
+          "variant": null,
+          "colorHex": null,
+          "available": true
+        }
+      ]
+    }
+  ]
+}

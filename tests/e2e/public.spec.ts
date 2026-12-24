@@ -1,0 +1,96 @@
+import { expect, test } from '@playwright/test';
+
+test('the start page shows what is on, in both languages', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Wieder ab Do 7.1., 16:00')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Weihnachtspause bis 6. Jänner/ })).toHaveAttribute('href', '/aktuelles');
+  await expect(page.locator('.live > div')).toHaveCount(4);
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL('/en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Just start');
+});
+
+test('the calendar answers when help for an area is there', async ({ page }) => {
+  await page.goto('/kalender');
+  await page.evaluate(() => ((window as { stays?: boolean }).stays = true));
+  await page.getByRole('group', { name: 'Was hast du vor?' }).getByRole('link', { name: 'Sticken' }).click();
+  await expect(page).toHaveURL('/kalender?was=sticken');
+  await expect(page.locator('.kantw')).toContainText('Di 12. Jänner');
+  await page.getByRole('link', { name: /^7. Jänner, Open Day/ }).click();
+  await expect(page.locator('.kwo')).toContainText('Lasern');
+  // The page changed without being loaded again, and going back works.
+  expect(await page.evaluate(() => (window as { stays?: boolean }).stays)).toBe(true);
+  await page.goBack();
+  await expect(page.locator('.kwo')).toHaveCount(0);
+});
+
+test('devices can be filtered, opened and paged through', async ({ page }) => {
+  await page.goto('/geraete');
+  await page.getByRole('link', { name: 'Textil', exact: true }).click();
+  await expect(page.locator('.wgruppe li')).toHaveCount(2);
+  await page.getByRole('link', { name: /Brother PR1055X/ }).click();
+  await expect(page).toHaveURL('/geraete/brother-pr1055x');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await page.getByRole('tab', { name: 'So läuft es ab' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('Wir spannen den Stoff ein');
+  await page
+    .getByRole('navigation', { name: 'Weitere Geräte' })
+    .getByRole('link', { name: /Siebdruck/ })
+    .click();
+  await expect(page.getByRole('tab', { name: 'So läuft es ab' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('link', { name: 'Termin anfragen' })).toHaveAttribute('href', /^mailto:/);
+});
+
+test('material is found while typing', async ({ page }) => {
+  await page.goto('/material');
+  const search = page.getByRole('searchbox');
+  await search.pressSequentially('garn blau');
+  await expect(page).toHaveURL('/material?q=garn+blau');
+  await expect(page.locator('.matliste li')).toHaveText(['Hellblau', 'Blau', 'Marineblau']);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('garn blau');
+});
+
+test('posts show their text and pictures from this website only', async ({ page }) => {
+  const elsewhere: string[] = [];
+  page.on('request', (request) => {
+    if (!request.url().startsWith('http://localhost:4329/')) elsewhere.push(request.url());
+  });
+  await page.goto('/aktuelles');
+  await page.getByRole('link', { name: /UV-Drucker/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/UV-Drucker/);
+  await expect(page.locator('.banner img')).toHaveJSProperty('complete', true);
+  expect(elsewhere).toEqual([]);
+});
+
+test('the next meeting stands on the page for joining', async ({ page }) => {
+  await page.goto('/mitmachen');
+  await expect(page.locator('.msitz')).toContainText('Do 14. Jänner');
+});
+
+test('unknown pages answer 404 in the right language', async ({ page }) => {
+  expect((await page.goto('/en/news/nope'))?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+});
+
+test('the dimmed view is kept', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Gedimmt' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dunkel/);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('calendar, search and devices still work', async ({ page }) => {
+    await page.goto('/kalender');
+    await page.getByRole('link', { name: 'Sticken', exact: true }).click();
+    await expect(page.locator('.kantw')).toContainText('Di 12. Jänner');
+    await page.goto('/geraete/muse-a3');
+    await expect(page.locator('.wblatt')).toHaveCount(2);
+    for (const panel of await page.locator('.wblatt').all()) await expect(panel).toBeVisible();
+    await page.goto('/material?q=rot');
+    await expect(page.locator('.matliste')).toContainText('Rot');
+  });
+});

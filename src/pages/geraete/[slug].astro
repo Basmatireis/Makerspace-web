@@ -1,0 +1,19 @@
+---
+import Workshop from '../../components/Workshop.astro';
+import Page from '../../layouts/Page.astro';
+import { loadDevices } from '../../lib/core/public';
+import { untranslated } from '../../lib/text';
+
+const devices = await loadDevices();
+const device = devices.find((item) => item.slug === Astro.params.slug);
+if (!device) return Astro.rewrite('/404');
+---
+
+<Page
+  title={untranslated(device.name)}
+  description={device.summary}
+  image={device.image ?? device.sceneImage}
+  section="/geraete"
+>
+  <Workshop devices={devices} device={device} />
+</Page>

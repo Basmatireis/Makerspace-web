@@ -1,0 +1,115 @@
+---
+import Arrow from '../../components/Arrow.astro';
+import Picture from '../../components/Picture.astro';
+import T from '../../components/T.astro';
+import Unavailable from '../../components/Unavailable.astro';
+import Page from '../../layouts/Page.astro';
+import { onColor } from '../../lib/color';
+import { loadNews, orNull, PAGE_SIZE } from '../../lib/core/public';
+import { fullDate } from '../../lib/dates';
+import { safeLink } from '../../lib/markdown';
+import { href } from '../../lib/routes';
+
+const { lang } = Astro.locals;
+const page = Math.min(1000, Math.max(1, Number.parseInt(Astro.url.searchParams.get('seite') ?? '1', 10) || 1));
+const news = await orNull(loadNews(page));
+if (!news) Astro.response.status = 503;
+const notice = page === 1 ? news?.notice : null;
+const noticeLink = notice?.linkUrl && notice.linkLabel ? safeLink(notice.linkUrl, lang) : null;
+const older = news && news.total > page * PAGE_SIZE;
+const to = (target: number) => href(lang, '/aktuelles' + (target > 1 ? `?seite=${target}` : ''));
+---
+
+<Page
+  title={{ de: 'Aktuelles', en: 'News' }}
+  description={{
+    de: 'Projekte, neue Geräte und alles, was sich im Makerspace ändert.',
+    en: 'Projects, new equipment and everything that’s changing at the makerspace.',
+  }}
+>
+  {!news ? (
+    <Unavailable title={{ de: 'Neues', en: 'News' }} />
+  ) : (
+    <>
+      <section class="section">
+        <p class="path">
+          <T de="/aktuelles" en="/news" />
+        </p>
+        <h1 class="display gross-titel">
+          <T de="Neues" en="News" />
+        </h1>
+        <p class="lead">
+          <T
+            de="Projekte, neue Geräte und alles, was sich bei uns ändert."
+            en="Projects, new equipment and everything that's changing here."
+          />
+        </p>
+      </section>
+      {notice && (
+        <article class="meldung">
+          <div class:list={['farbig', { bild: notice.bannerImage }]} style={onColor(notice.color)}>
+            {notice.bannerImage && <Picture image={notice.bannerImage} decorative eager />}
+            <div>
+              <p class="mono">
+                <T {...fullDate(notice.startsAt)} />
+              </p>
+              <h2 class="display">
+                <T {...notice.title} />
+              </h2>
+            </div>
+          </div>
+          <div>
+            <p class="lead">
+              <T {...notice.description} />
+            </p>
+            {noticeLink && (
+              <a class="button" href={noticeLink}>
+                <T {...notice.linkLabel!} /> <Arrow />
+              </a>
+            )}
+          </div>
+        </article>
+      )}
+      <section class="section">
+        {news.posts.length ? (
+          <div class="beitraege">
+            {news.posts.map((post) => (
+              <a class="karte" href={href(lang, `/aktuelles/${post.slug}`)}>
+                <div class="cover farbig" style={onColor(post.color)}>
+                  {post.coverImage && <Picture image={post.coverImage} decorative />}
+                </div>
+                <p class="mono">
+                  <T {...fullDate(post.publishedAt)} />
+                </p>
+                <h2 class="display">
+                  <T {...post.title} />
+                </h2>
+                <p>
+                  <T {...post.summary} />
+                </p>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="lead">
+            <T de="Hier gibt es noch keine Beiträge." en="There are no posts here yet." />
+          </p>
+        )}
+        {(older || page > 1) && (
+          <nav class="seiten" aria-label={lang === 'en' ? 'Pages' : 'Seiten'}>
+            {page > 1 && (
+              <a class="link" href={to(page - 1)}>
+                <T de="Neuere Beiträge" en="Newer posts" />
+              </a>
+            )}
+            {older && (
+              <a class="link" href={to(page + 1)}>
+                <T de="Ältere Beiträge" en="Older posts" />
+              </a>
+            )}
+          </nav>
+        )}
+      </section>
+    </>
+  )}
+</Page>

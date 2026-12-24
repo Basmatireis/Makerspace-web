@@ -1,0 +1,224 @@
+---
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '@fontsource/sofia-sans/400.css';
+import '@fontsource/sofia-sans/600.css';
+import '@fontsource/sofia-sans/700.css';
+import '@fontsource/sofia-sans-extra-condensed/900.css';
+import '../styles/site.css';
+import '../styles/additions.css';
+import T from '../components/T.astro';
+import { COOKIE } from '../lib/account/cookie';
+import { config } from '../lib/config';
+import type { CoreImage } from '../lib/core/types';
+import { imagePath } from '../lib/core/public';
+import { href } from '../lib/routes';
+import { site } from '../lib/site';
+import { pick, type Text } from '../lib/text';
+
+interface Props {
+  title: Text;
+  description?: Text;
+  image?: CoreImage | null;
+  /** Personal and one-time pages stay out of search engines */
+  hidden?: boolean;
+  /** Which entry of the main menu is current */
+  section?: string;
+}
+const { title, description, image, hidden = false, section } = Astro.props;
+const { lang, path } = Astro.locals;
+const l = (target: string) => href(lang, target);
+const query = Astro.url.search;
+const other = lang === 'de' ? 'en' : 'de';
+const say = (de: string, en: string) => (lang === 'en' ? en : de);
+const nav = [
+  { path: '/kalender', de: 'Kalender', en: 'Calendar' },
+  { path: '/geraete', de: 'Geräte', en: 'Equipment' },
+  { path: '/material', de: 'Material', en: 'Materials' },
+  { path: '/aktuelles', de: 'Aktuelles', en: 'News' },
+  { path: '/mitmachen', de: 'Mitmachen', en: 'Join' },
+];
+const account = path === '/konto' || path.startsWith('/konto/') || path.startsWith('/anmelden');
+const signedIn = Astro.cookies.has(COOKIE);
+const imageUrl = image && imagePath(image.url);
+const absolute = (target: string) => config.websiteUrl + target;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{pick(title, lang)} | {site.name}</title>
+    {description && <meta name="description" content={pick(description, lang)} />}
+    {hidden && <meta name="robots" content="noindex" />}
+    {hidden && <meta name="referrer" content="same-origin" />}
+    {!hidden && (
+      <>
+        <link rel="canonical" href={absolute(l(path))} />
+        <link rel="alternate" hreflang="de" href={absolute(path)} />
+        <link rel="alternate" hreflang="en" href={absolute(href('en', path))} />
+        <meta property="og:title" content={pick(title, lang)} />
+        <meta property="og:site_name" content={site.name} />
+        <meta property="og:url" content={absolute(l(path))} />
+        {description && <meta property="og:description" content={pick(description, lang)} />}
+        <meta property="og:image" content={absolute(imageUrl || '/images/logo.png')} />
+      </>
+    )}
+    <link rel="icon" href="/images/logo.png" type="image/png" />
+    <script src="/theme.js" is:inline></script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {say('Zum Inhalt', 'Skip to content')}
+    </a>
+    <div id="site">
+      <header class="top">
+        <a class="logo" href={l('/')}>
+          <img src="/images/logo.png" alt="" width="40" height="45" />
+          <span>
+            HTU
+            <br />
+            Makerspace
+          </span>
+        </a>
+        <button
+          id="menu"
+          type="button"
+          aria-expanded="false"
+          aria-controls="nav"
+          aria-label={say('Menü', 'Menu')}
+          data-close={say('Schließen', 'Close')}
+          data-open={say('Menü', 'Menu')}
+        >
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+          >
+            <path class="auf" d="M1 4h18M1 10h18M1 16h18"></path>
+            <path class="zu" d="M3 3l14 14M17 3L3 17"></path>
+          </svg>
+        </button>
+        <nav id="nav" aria-label={say('Hauptmenü', 'Main menu')}>
+          {nav.map((item) => (
+            <a href={l(item.path)} aria-current={(section ?? path) === item.path ? 'page' : undefined}>
+              <T de={item.de} en={item.en} free />
+            </a>
+          ))}
+        </nav>
+        <div class="sprache">
+          <a
+            href={href(other, path) + query}
+            hreflang={other}
+            lang={other}
+            rel="alternate"
+            id="language"
+            aria-label={other === 'en' ? 'English' : 'Deutsch'}
+          >
+            <span class="ks">{other.toUpperCase()}</span>
+            <span class="ls">{other === 'en' ? 'English' : 'Deutsch'}</span>
+          </a>
+        </div>
+        <a
+          class="konto"
+          id="konto"
+          href={l(signedIn ? '/konto' : '/anmelden')}
+          aria-current={account ? 'page' : undefined}
+        >
+          <svg
+            aria-hidden="true"
+            width="17"
+            height="18"
+            viewBox="0 0 17 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <circle cx="8.5" cy="5" r="3.7"></circle>
+            <path d="M1.2 17.5c0-4.6 3-6.6 7.3-6.6s7.3 2 7.3 6.6"></path>
+          </svg>
+          <span id="kontot">{signedIn ? <T de="Konto" en="Account" /> : <T de="Anmelden" en="Sign in" />}</span>
+        </a>
+      </header>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <footer>
+        <div class="fuss">
+          <div>
+            <p class="display">Inffeldgasse 11</p>
+            <p>
+              <T de="Erdgeschoß (FSI), Raum FSEG050" en="Ground floor (FSI), room FSEG050" />
+              <br />
+              8010 Graz
+            </p>
+          </div>
+          <div>
+            <h2>
+              <T de="Kontakt" en="Contact" />
+            </h2>
+            <a href={`mailto:${site.mail}`}>{site.mail}</a>
+            <br />
+            <a href={`tel:${site.phoneLink}`}>{site.phone}</a>
+            <br />
+            <small>
+              <T de="Besetzt während der Open Days" en="Staffed during Open Days" />
+            </small>
+          </div>
+          <div>
+            <h2>
+              <T de="Partner" en="Partners" />
+            </h2>
+            <ul>
+              {site.partners.map((partner) => (
+                <li>{partner}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>
+              <T de="Rechtliches" en="Legal" />
+            </h2>
+            <a href={site.imprint}>
+              <T de="Impressum" en="Legal notice" />
+            </a>
+            <br />
+            <a href={site.privacy}>
+              <T de="Datenschutz" en="Privacy" />
+            </a>
+            <br />
+            <a href={l('/anmelden')}>
+              <T de="Konto" en="Account" />
+            </a>
+          </div>
+        </div>
+        <div class="ansicht">
+          <span id="ansicht">
+            <T de="Ansicht" en="Appearance" />
+          </span>
+          <div role="group" aria-labelledby="ansicht">
+            <button type="button" data-f="auto">
+              <T de="Automatisch" en="Automatic" />
+            </button>
+            <button type="button" data-f="hell">
+              <T de="Hell" en="Light" />
+            </button>
+            <button type="button" data-f="dunkel">
+              <T de="Gedimmt" en="Dimmed" />
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

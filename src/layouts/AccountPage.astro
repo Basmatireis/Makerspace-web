@@ -1,0 +1,48 @@
+---
+// Frame of the pages for signed-in visitors: greeting, sign out and tabs.
+import T from '../components/T.astro';
+import type { Profile } from '../lib/account/types';
+import { href } from '../lib/routes';
+import type { Text } from '../lib/text';
+import Page from './Page.astro';
+
+interface Props {
+  profile: Profile;
+  title: Text;
+  tab: '/konto' | '/konto/jobs' | '/konto/kosten' | '/konto/benachrichtigungen';
+}
+const { profile, title, tab } = Astro.props;
+const { lang } = Astro.locals;
+const tabs = [
+  { path: '/konto', de: 'Übersicht', en: 'Overview' },
+  { path: '/konto/jobs', de: 'Jobs', en: 'Jobs' },
+  { path: '/konto/kosten', de: 'Kosten', en: 'Costs' },
+  { path: '/konto/benachrichtigungen', de: 'Benachrichtigungen', en: 'Notifications' },
+];
+---
+
+<Page title={title} hidden>
+  <section class="khead">
+    <div>
+      <p class="path">
+        <T de="Dein Konto" en="Your account" />
+      </p>
+      <h1 class="display">
+        <T de={`Hallo ${profile.firstName}`} en={`Hi ${profile.firstName}`} />
+      </h1>
+    </div>
+    <form class="krechts" method="post" action={href(lang, '/konto/abmelden')}>
+      <button type="submit" class="txt link">
+        <T de="Abmelden" en="Sign out" />
+      </button>
+    </form>
+  </section>
+  <nav class="ktabs" aria-label={lang === 'en' ? 'Your account' : 'Dein Konto'}>
+    {tabs.map((item) => (
+      <a data-soft href={href(lang, item.path)} aria-current={tab === item.path ? 'page' : undefined}>
+        <T de={item.de} en={item.en} />
+      </a>
+    ))}
+  </nav>
+  <slot />
+</Page>

@@ -1,0 +1,8 @@
+dist/
+.astro/
+package-lock.json
+# Ported drawings, kept as in the design prototype
+src/scripts/machines/mesh.js
+src/scripts/machines/models.js
+src/scripts/machines/room-model.js
+src/scripts/machines/drawings.js

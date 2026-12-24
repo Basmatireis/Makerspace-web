@@ -1,3 +1,60 @@
 # Makerspace Web
 
-The public website of the HTU Makerspace Graz. Content and visitor accounts come from [Makerspace Core](https://github.com/Basmatireis/Makerspace-Core).
+The public website of the HTU Makerspace Graz, in German and English: calendar, devices, material, news and the account of visitors.
+
+It has no database. Everything it shows comes from the public API of [Makerspace Core](https://github.com/Basmatireis/Makerspace-Core), and visitors sign in with their account from there. Any other website can take its place by using the same API.
+
+## Run it
+
+You need Node 22.23.4 or later.
+
+```sh
+npm ci
+npm run dev:example   # http://localhost:4321 with invented content, no Core needed
+```
+
+In the example, open <http://localhost:4321/account/sign-in#token=example-token> to sign in as the invented visitor. The time stands still at 23 December 2026.
+
+To use a real Core, copy `.env.example`, set the values in your shell or container, and run `npm run dev`:
+
+| Variable          | Meaning                                                                                   |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `CORE_URL`        | Where this server reaches Core, without `/api/v1`                                         |
+| `CORE_APP_URL`    | Where people open Core                                                                    |
+| `WEBSITE_URL`     | Public address of this website, the same as in Core under **Website > Connection**        |
+| `WEBSITE_KEY`     | Key from Core, **Website > Connection**. Without it nobody can sign in                    |
+| `TRUSTED_PROXIES` | How many proxies in front add to `X-Forwarded-For` (default 0). Needed for the mail limit |
+| `HOST`, `PORT`    | Where the server listens                                                                  |
+
+## Check it
+
+```sh
+npm run format:check && npm run check && npm test
+npm run build && npm run test:e2e
+```
+
+The browser tests need Chromium once: `npx playwright install chromium`.
+
+## Put it online
+
+A tag `v1.2.3`, or `v1.2.3-rc.1` for staging, publishes `ghcr.io/basmatireis/makerspace-web`. The container listens on port 4321, needs no volume and runs with a read-only file system. `/health` answers without asking Core.
+
+Put it behind a proxy that ends HTTPS. The website keeps content in memory and goes on showing it while Core restarts.
+
+## How it works
+
+- **Languages:** German addresses such as `/geraete` are the real pages in `src/pages`. `src/middleware.ts` maps `/en/equipment` to them. Texts stand next to each other: `<T de="…" en="…" />`.
+- **Without JavaScript** every page works. `src/scripts/site.ts` only makes it smoother: links and forms with `data-soft` exchange the content instead of loading the page.
+- **Account:** the browser never talks to Core. The session of Core is kept encrypted in a cookie that scripts cannot read. A link from a mail signs in only after a button is pressed, so mail scanners cannot use it up.
+- **Images** pass through this website, so browsers contact no other server.
+
+### What Core content must look like
+
+Some things on the website follow from names in Core:
+
+- An event with "Sitzung" in its title is the team meeting on the page "Mitmachen".
+- A device whose kind contains "Mit Termin" gets a button to ask for an appointment instead of the next Open Day.
+- The slug of a device links it to its place in the 3D room (`src/scripts/machines/places.js`) and its drawing (`src/lib/site.ts`). Other devices still appear in the list with their photo.
+- The name of a competency chooses its icon (`src/lib/site.ts`).
+
+Contact, partners and legal links are in `src/lib/site.ts`.

@@ -1,0 +1,71 @@
+---
+import JobList from '../../../components/JobList.astro';
+import T from '../../../components/T.astro';
+import AccountPage from '../../../layouts/AccountPage.astro';
+import { forVisitor } from '../../../lib/account/client';
+import { processOf } from '../../../lib/account/view';
+import { href } from '../../../lib/routes';
+import { slugify } from '../../../lib/text';
+
+const { lang } = Astro.locals;
+const query = Astro.url.searchParams;
+const SIZE = 100;
+const page = Math.min(100, Math.max(1, Number.parseInt(query.get('seite') ?? '1', 10) || 1));
+const loaded = await forVisitor(Astro, (account) =>
+  Promise.all([account.profile(), account.jobs(SIZE, (page - 1) * SIZE)]),
+);
+if (loaded instanceof Response) return loaded;
+const [profile, jobs] = loaded;
+const kinds = [...new Map(jobs.items.map((job) => [slugify(job.process), processOf(job)])).entries()];
+const wanted = query.get('art') ?? '';
+const kind = kinds.some(([slug]) => slug === wanted) ? wanted : '';
+const shown = jobs.items.filter((job) => !kind || slugify(job.process) === kind);
+const to = (art: string, seite = page) => {
+  const search = [art && `art=${art}`, seite > 1 && `seite=${seite}`].filter(Boolean).join('&');
+  return href(lang, '/konto/jobs' + (search && `?${search}`));
+};
+---
+
+<AccountPage profile={profile} title={{ de: 'Deine Jobs', en: 'Your jobs' }} tab="/konto/jobs">
+  <section class="section">
+    <h2 class="display">
+      <T de="Deine Jobs" en="Your jobs" />
+    </h2>
+    {kinds.length > 1 && (
+      <div class="kfilter" role="group" aria-label={lang === 'en' ? 'Filter jobs' : 'Jobs filtern'}>
+        <a data-soft href={to('')} aria-current={kind ? undefined : 'true'}>
+          <T de="Alle" en="All" />
+        </a>
+        {kinds.map(([slug, name]) => (
+          <a data-soft href={to(slug)} aria-current={kind === slug ? 'true' : undefined}>
+            <T {...name} />
+          </a>
+        ))}
+      </div>
+    )}
+    {shown.length ? (
+      <JobList jobs={shown} />
+    ) : (
+      <p class="lead">
+        <T
+          de="Hier stehen deine Jobs, sobald du das erste Mal etwas gemacht hast."
+          en="Your jobs will show up here once you've made something."
+        />
+      </p>
+    )}
+    {jobs.total > SIZE && (
+      <nav class="seiten" aria-label={lang === 'en' ? 'Pages' : 'Seiten'}>
+        {page > 1 && (
+          <a class="link" href={to('', page - 1)}>
+            <T de="Neuere Jobs" en="Newer jobs" />
+          </a>
+        )}
+        {jobs.total > page * SIZE && (
+          <a class="link" href={to('', page + 1)}>
+            <T de="Ältere Jobs" en="Older jobs" />
+          </a>
+        )}
+      </nav>
+    )}
+  </section>
+</AccountPage>

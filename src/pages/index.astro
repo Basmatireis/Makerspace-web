@@ -1,0 +1,325 @@
+---
+import Arrow from '../components/Arrow.astro';
+import Live from '../components/Live.astro';
+import MaterialMark from '../components/MaterialMark.astro';
+import T from '../components/T.astro';
+import Page from '../layouts/Page.astro';
+import { onColor } from '../lib/color';
+import { now } from '../lib/config';
+import { loadDevices, loadMachines, loadMaterial, loadNews, loadOpenDays, orNull } from '../lib/core/public';
+import type { MaterialGroup } from '../lib/core/types';
+import { dayNumber, dayOf, fullDate, monthName, timeSpan, weekdayLong } from '../lib/dates';
+import { openingAt } from '../lib/opening';
+import { href } from '../lib/routes';
+import { areasOf } from '../lib/site';
+import { inner, join, known, slugify } from '../lib/text';
+
+const [news, openDays, machines, devices, material] = await Promise.all([
+  orNull(loadNews()),
+  orNull(loadOpenDays()),
+  orNull(loadMachines()),
+  orNull(loadDevices()),
+  orNull(loadMaterial()),
+]);
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+const opening = openDays && openingAt(openDays, now());
+const next = (openDays ?? []).filter((day) => new Date(day.endsAt) > now()).slice(0, 4);
+const notice = news?.notice;
+
+const say = (de: string, en: string) => (lang === 'en' ? en : de);
+const tiles = [
+  {
+    model: 'drucker',
+    find: /3d/,
+    de: '3D-Druck',
+    en: '3D printing',
+    textDe: 'Mehrere Drucker, PLA bis Carbon',
+    textEn: 'Several printers, PLA to carbon',
+  },
+  {
+    model: 'laser',
+    find: /schneid|laser/,
+    de: 'Laser',
+    en: 'Laser',
+    textDe: 'Holz, Acryl und Leder bis A3',
+    textEn: 'Wood, acrylic and leather up to A3',
+  },
+  {
+    model: 'sticken',
+    find: /textil|stick/,
+    de: 'Textil',
+    en: 'Textiles',
+    textDe: 'Sticken, Siebdruck, Folien',
+    textEn: 'Embroidery, screen printing, vinyl',
+  },
+  {
+    model: 'messgeraet',
+    find: /elektronik|reparier/,
+    de: 'Elektronik',
+    en: 'Electronics',
+    textDe: 'Löten, messen, reparieren',
+    textEn: 'Solder, measure, repair',
+  },
+  {
+    model: 'fahrrad',
+    find: /fahrrad|reparier/,
+    de: 'Fahrrad',
+    en: 'Bikes',
+    textDe: 'Montageständer und Ersatzteile',
+    textEn: 'Repair stand and spare parts',
+  },
+  {
+    model: 'bohrer',
+    find: /werkzeug|reparier/,
+    de: 'Werkzeug',
+    en: 'Tools',
+    textDe: 'Sägen, bohren, schleifen',
+    textEn: 'Saw, drill, sand',
+  },
+];
+const categories = [...new Set((devices ?? []).map((device) => slugify(device.category.de)))];
+const tileHref = (find: RegExp) => {
+  const category = categories.find((slug) => find.test(slug));
+  return l('/geraete' + (category ? `?bereich=${category}` : ''));
+};
+// A few examples spread over everything that is there now.
+const sample = (group: MaterialGroup) => {
+  const count = group.shape === 'thread' ? 8 : 4;
+  const there = group.items.filter((item) => item.available);
+  const step = Math.max(1, Math.floor(there.length / count));
+  return there.filter((_, index) => index % step === 0).slice(0, count);
+};
+---
+
+<Page
+  title={{ de: 'Einfach mal machen', en: 'Just start making' }}
+  description={{
+    de: 'Die offene Werkstatt der HTU Graz: 3D-Druck, Laser, Sticken, Elektronik, Fahrrad. Komm ohne Anmeldung zu einem Open Day.',
+    en: 'The open workshop of HTU Graz: 3D printing, laser, embroidery, electronics, bikes. Come to an Open Day, no sign-up needed.',
+  }}
+>
+  {notice && (
+    <a class="hinweis farbig" href={l('/aktuelles')} style={onColor(notice.color)}>
+      <strong>
+        <T {...notice.title} />
+      </strong>
+      <span>
+        <T {...notice.description} />
+      </span>
+    </a>
+  )}
+  <section class="start">
+    <div>
+      {opening && (
+        <p class="status">
+          <i class:list={{ offen: opening.open }} />
+          <strong>
+            <T {...opening.label} />
+          </strong>{' '}
+          {opening.detail && (
+            <span>
+              <T {...opening.detail} />
+            </span>
+          )}
+        </p>
+      )}
+      <h1 class="display">
+        <T de="Einfach mal" en="Just start" />
+        <T de="machen." en="making." />
+      </h1>
+      <p class="claim">
+        <T de="Die offene Werkstatt der HTU Graz" en="The open workshop of HTU Graz" />
+      </p>
+      <p class="lead">
+        <T
+          de="Du brauchst keine Anmeldung und keine Einschulung. Komm zu einem Open Day, bring deine Idee oder etwas zum Reparieren mit, und wir helfen dir an den Maschinen."
+          en="You don't need to sign up or do any training first. Come to an Open Day, bring your idea or something to repair, and we'll help you at the machines."
+        />
+      </p>
+      <div class="reihe">
+        <a class="button" href={l('/kalender')}>
+          <T {...(opening?.action ?? { de: 'Zum Kalender', en: 'Go to calendar' })} /> <Arrow />
+        </a>
+        <a class="link" href={l('/geraete')}>
+          <T de="Was steht in der Werkstatt?" en="What's in the workshop?" />
+        </a>
+      </div>
+    </div>
+    <div class="buehne">
+      <canvas
+        id="buehne"
+        role="button"
+        tabindex="0"
+        aria-label={say(
+          'Animation der Maschinen in der Werkstatt, anhalten oder abspielen',
+          'Animation of the workshop machines, pause or play',
+        )}
+      ></canvas>
+      <svg class="pausiert" aria-hidden="true" width="44" height="44" viewBox="0 0 44 44">
+        <path d="M14 11h6v22h-6zM24 11h6v22h-6z"></path>
+      </svg>
+      <p class="ort">
+        <strong>Inffeldgasse 11</strong> <br />
+        <T de="Erdgeschoß" en="Ground floor" free /> <br />
+        <T de="Raum FSEG050" en="Room FSEG050" free />
+      </p>
+    </div>
+  </section>
+  {next.length > 0 && (
+    <section class="section">
+      <div class="kopfzeile">
+        <div>
+          <p class="path">
+            <T de="/kalender" en="/calendar" />
+          </p>
+          <h2 class="display">
+            <T de="Die nächsten Open Days" en="The next Open Days" />
+          </h2>
+        </div>
+        <a class="link" href={l('/kalender')}>
+          <T de="Ganzer Kalender" en="Full calendar" />
+        </a>
+      </div>
+      <div class="termine">
+        {next.map((item) => {
+          const day = dayOf(item.startsAt);
+          const areas = areasOf(item).map((area) => known(area.label));
+          return (
+            <a class="karte" href={l(`/kalender?tag=${day}#t-${day}`)}>
+              <p class="mono">
+                <T {...weekdayLong(day)} />
+              </p>
+              <p class="display">
+                <T {...dayNumber(day)} free />{' '}
+                <small>
+                  <T {...monthName(day)} free />
+                </small>
+              </p>
+              <p class="zeit">
+                <T {...timeSpan(item.startsAt, item.endsAt)} />
+              </p>
+              {areas.length > 0 && (
+                <p class="mit">
+                  <T {...join([{ de: 'Mit Betreuung für ', en: 'Support for ' }, join(areas.map(inner), ', ')])} />
+                </p>
+              )}
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="kopfzeile">
+      <div>
+        <p class="path">
+          <T de="/geräte" en="/equipment" />
+        </p>
+        <h2 class="display">
+          {machines?.length ? (
+            <T de="Was läuft gerade" en="What's running now" />
+          ) : (
+            <T de="Was steht da" en="What we have" />
+          )}
+        </h2>
+      </div>
+      <a class="link" href={l('/geraete')}>
+        <T de="Alle Geräte" en="All equipment" />
+      </a>
+    </div>
+    {machines?.length ? (
+      <div data-part={`/teile/live?lang=${lang}`} data-every="30">
+        <Live machines={machines} devices={devices ?? []} />
+      </div>
+    ) : null}
+    <div class="arten">
+      {tiles.map((tile) => (
+        <a class="karte" href={tileHref(tile.find)}>
+          <canvas data-m={tile.model} aria-hidden="true" />
+          <div>
+            <h3 class="display">
+              <T de={tile.de} en={tile.en} />
+            </h3>
+            <p>
+              <T de={tile.textDe} en={tile.textEn} />
+            </p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+  {material && material.length > 0 && (
+    <section class="section">
+      <div class="kopfzeile">
+        <div>
+          <p class="path">
+            <T de="/material" en="/materials" />
+          </p>
+          <h2 class="display">
+            <T de="Material, das wir dahaben" en="Materials we have here" />
+          </h2>
+        </div>
+        <a class="link" href={l('/material')}>
+          <T de="Alle Materialien" en="All materials" />
+        </a>
+      </div>
+      <div class="kacheln">
+        {material.map((group) => (
+          <a class:list={['karte', 'matk', { garn: group.shape === 'thread' }]} href={l(`/material?art=${group.slug}`)}>
+            <h3 class="display">
+              <T {...group.name} />
+            </h3>
+            <div class="mini">
+              {sample(group).map((item) => (
+                <MaterialMark shape={group.shape} item={item} />
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+  <section class="zwei">
+    <div>
+      <p class="path">
+        <T de="/aktuelles" en="/news" />
+      </p>
+      <h2 class="display">
+        <T de="Neues aus der Werkstatt" en="News from the workshop" />
+      </h2>
+      <div class="meldungen">
+        {news?.posts.slice(0, 3).map((post) => (
+          <a href={l(`/aktuelles/${post.slug}`)}>
+            <time datetime={post.publishedAt}>
+              <T {...fullDate(post.publishedAt)} />
+            </time>
+            <span>
+              <T {...post.title} />
+            </span>
+          </a>
+        ))}
+      </div>
+      <a class="link" href={l('/aktuelles')}>
+        <T de="Alle Neuigkeiten" en="All news" />
+      </a>
+    </div>
+    <div>
+      <p class="path">
+        <T de="/mitmachen" en="/join" />
+      </p>
+      <h2 class="display">
+        <T de="Werd Teil vom Team" en="Be part of the team" />
+      </h2>
+      <p class="lead">
+        <T
+          de="Komm zu unserer monatlichen Sitzung. Nach der Einschulung in Laborordnung und Geräte öffnet dein Studierendenausweis die Tür. Dafür betreust du mehrere Schichten bei den Open Days."
+          en="Come to our monthly meeting. After training on the lab rules and machines, your student ID opens the door. In return, you look after several Open Day shifts."
+        />
+      </p>
+      <a class="button" href={l('/mitmachen')}>
+        <T de="So machst du mit" en="How to join" /> <Arrow />
+      </a>
+    </div>
+  </section>
+</Page>

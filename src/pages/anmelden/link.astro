@@ -1,0 +1,84 @@
+---
+// Where the link in the mail ends. The token is behind the #, so it never reaches a server log. It is used only
+// when the visitor presses the button: mail scanners open links too and would use it up.
+import Arrow from '../../components/Arrow.astro';
+import T from '../../components/T.astro';
+import Page from '../../layouts/Page.astro';
+import { createSession } from '../../lib/account/client';
+import { takeReturn, writeSession } from '../../lib/account/cookie';
+import { config } from '../../lib/config';
+import { href } from '../../lib/routes';
+
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+let state: 'ask' | 'used' | 'away' = 'ask';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  const token = String(form.get('token') ?? '');
+  try {
+    const session = token && token.length <= 200 && config.websiteKey ? await createSession(token) : null;
+    if (session) {
+      writeSession(Astro.cookies, session.token, session.expiresAt);
+      return Astro.redirect(l(takeReturn(Astro.cookies)), 303);
+    }
+    state = 'used';
+    Astro.response.status = 400;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    state = 'away';
+    Astro.response.status = 503;
+  }
+}
+---
+
+<Page title={{ de: 'Anmelden', en: 'Sign in' }} hidden>
+  <section class="section">
+    {state === 'ask' && (
+      <form class="stufe an" method="post" action={l('/anmelden/link')} data-token hidden>
+        <h1 class="display gross-titel">
+          <T de="Fast geschafft" en="Almost there" />
+        </h1>
+        <p class="lead">
+          <T de="Drück den Knopf, dann bist du angemeldet." en="Press the button and you're signed in." />
+        </p>
+        <input type="hidden" name="token" />
+        <button type="submit" class="button">
+          <T de="Jetzt anmelden" en="Sign in now" /> <Arrow />
+        </button>
+      </form>
+    )}
+    <div class="stufe an" data-no-token>
+      <h1 class="display gross-titel">
+        {state === 'away' ? (
+          <T de="Das klappt gerade nicht" en="That doesn't work right now" />
+        ) : (
+          <T de="Dieser Link geht nicht" en="This link doesn't work" />
+        )}
+      </h1>
+      <p class="lead">
+        {state === 'away' ? (
+          <T
+            de="Öffne den Link aus der E-Mail bitte in ein paar Minuten noch einmal."
+            en="Please open the link from the email again in a few minutes."
+          />
+        ) : (
+          <T
+            de="Er gilt nur einmal und 15 Minuten lang. Hol dir einfach einen neuen."
+            en="It works once and for 15 minutes. Just get a new one."
+          />
+        )}
+      </p>
+      <noscript>
+        <p class="lead">
+          <T
+            de="Zum Anmelden muss JavaScript in deinem Browser eingeschaltet sein."
+            en="To sign in, JavaScript has to be turned on in your browser."
+          />
+        </p>
+      </noscript>
+      <a class="button" href={l('/anmelden')}>
+        <T de="Neuen Link holen" en="Get a new link" /> <Arrow />
+      </a>
+    </div>
+  </section>
+</Page>

@@ -1,0 +1,41 @@
+---
+// An image from Core, with credit if it has one.
+import { imagePath } from '../lib/core/public';
+import type { CoreImage } from '../lib/core/types';
+import { pick } from '../lib/text';
+
+interface Props {
+  image: CoreImage;
+  credit?: boolean;
+  decorative?: boolean;
+  eager?: boolean;
+}
+const { image, credit = false, decorative = false, eager = false } = Astro.props;
+const src = imagePath(image.url);
+const alt = decorative || !image.alt ? '' : pick(image.alt, Astro.locals.lang);
+---
+
+{src && <img src={src} width={image.width} height={image.height} alt={alt} loading={eager ? 'eager' : 'lazy'} />}
+{src && credit && image.credit && (
+  <figcaption>
+    {image.creditUrl ? (
+      <a href={image.creditUrl} rel="noopener">
+        {image.credit}
+      </a>
+    ) : (
+      image.credit
+    )}
+    {image.license && (
+      <>
+        {', '}
+        {image.licenseUrl ? (
+          <a href={image.licenseUrl} rel="noopener">
+            {image.license}
+          </a>
+        ) : (
+          image.license
+        )}
+      </>
+    )}
+  </figcaption>
+)}

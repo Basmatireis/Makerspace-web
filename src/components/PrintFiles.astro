@@ -1,0 +1,77 @@
+---
+// A recorded print: timelapse, pictures of the model and the printed file.
+import type { Print } from '../lib/account/types';
+import { timelapseNote } from '../lib/account/view';
+import { fullDate } from '../lib/dates';
+import T from './T.astro';
+
+interface Props {
+  print: Print;
+}
+const { print } = Astro.props;
+const { lang } = Astro.locals;
+const base = `/konto/drucke/${print.runId}`;
+const note = timelapseNote(print);
+const previews = [...print.previews].sort((a, b) => +b.primary - +a.primary).slice(0, 6);
+const poster = previews[0] && `${base}/vorschau/${previews[0].id}`;
+---
+
+{print.timelapse && (
+  <div class="film">
+    <video
+      controls
+      preload="metadata"
+      playsinline
+      poster={poster}
+      aria-label={lang === 'en' ? 'Timelapse' : 'Zeitraffer'}
+    >
+      <source src={`${base}/zeitraffer`} type="video/mp4" />
+    </video>
+    {print.timelapse.expiresAt && (
+      <p class="note">
+        <T
+          de={`Der Zeitraffer wird am ${fullDate(print.timelapse.expiresAt).de} gelöscht.`}
+          en={`The timelapse will be deleted on ${fullDate(print.timelapse.expiresAt).en}.`}
+        />
+      </p>
+    )}
+  </div>
+)}
+{note && (
+  <p>
+    <T {...note} />
+  </p>
+)}
+{previews.length > 0 && (
+  <ul class="vorschau">
+    {previews.map((preview) => (
+      <li>
+        <img
+          src={`${base}/vorschau/${preview.id}`}
+          alt={
+            preview.plateNumber
+              ? `${lang === 'en' ? 'Print plate' : 'Druckplatte'} ${preview.plateNumber}`
+              : lang === 'en'
+                ? 'Picture of the model'
+                : 'Bild des Modells'
+          }
+          loading="lazy"
+        />
+      </li>
+    ))}
+  </ul>
+)}
+{(print.timelapse || print.artifact) && (
+  <div class="kdat">
+    {print.timelapse && (
+      <a class="button" href={`${base}/zeitraffer`} download={`${print.displayId}.mp4`}>
+        <T de="Zeitraffer herunterladen" en="Download timelapse" />
+      </a>
+    )}
+    {print.artifact && (
+      <a class="button hell" href={`${base}/datei`} download={print.artifact.originalFileName}>
+        <T de="Datei herunterladen" en="Download file" />
+      </a>
+    )}
+  </div>
+)}

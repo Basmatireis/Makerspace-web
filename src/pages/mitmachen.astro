@@ -1,0 +1,164 @@
+---
+import Arrow from '../components/Arrow.astro';
+import T from '../components/T.astro';
+import Page from '../layouts/Page.astro';
+import { now } from '../lib/config';
+import { loadCalendar, orNull } from '../lib/core/public';
+import { dayDate, dayOf, daysBetween, timeOf } from '../lib/dates';
+import { href } from '../lib/routes';
+import { isMeeting, site } from '../lib/site';
+
+const { lang } = Astro.locals;
+const calendar = await orNull(loadCalendar());
+const meeting = calendar?.events
+  .filter((event) => isMeeting(event.title) && new Date(event.endsAt) > now())
+  .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+const day = meeting && dayOf(meeting.startsAt);
+const days = day ? daysBetween(dayOf(now()), day) : 0;
+const steps = [
+  {
+    model: 'werkbank',
+    de: 'Zur Sitzung kommen',
+    en: 'Come to a meeting',
+    textDe: 'Einmal im Monat erzählen wir, was ansteht, und du lernst Team und Werkstatt kennen.',
+    textEn: "Once a month we share what's coming up, and you get to know the team and the workshop.",
+  },
+  {
+    model: 'muse',
+    de: 'Einschulung machen',
+    en: 'Do the training',
+    textDe: 'Wir gehen mit dir die Laborordnung und die Geräte durch. Danach öffnet dein Studierendenausweis die Tür.',
+    textEn: 'We go through the lab rules and the machines with you. After that, your student ID opens the door.',
+  },
+  {
+    model: 'h2d',
+    de: 'Erste Schicht machen',
+    en: 'Run your first shift',
+    textDe: 'Du betreust einen Open Day mit und gehörst damit fix zum Team.',
+    textEn: "You help run an Open Day, and then you're part of the team.",
+  },
+];
+---
+
+<Page
+  title={{ de: 'Mitmachen', en: 'Join' }}
+  description={{
+    de: 'Den Makerspace betreiben Studierende. So wirst du Teil vom Team.',
+    en: 'The makerspace is run by students. This is how you become part of the team.',
+  }}
+>
+  <section class="mkopf">
+    <div>
+      <p class="path">
+        <T de="/mitmachen" en="/join" />
+      </p>
+      <h1 class="display">
+        <T de="Werd Teil vom Team" en="Be part of the team" />
+      </h1>
+      <p class="lead">
+        <T
+          de="Den Makerspace betreiben Studierende. Wenn du gern druckst, stickst, reparierst oder bastelst und anderen hilfst, bist du bei uns richtig."
+          en="The makerspace is run by students. If you like printing, embroidering, repairing or tinkering, and helping others, you'll fit right in."
+        />
+      </p>
+    </div>
+    <div class="msitz">
+      <p>
+        <T de="Nächste Sitzung" en="Next meeting" />
+      </p>
+      {meeting && day ? (
+        <>
+          <p class="mdat display">
+            <span>
+              <T {...dayDate(day)} />
+            </span>
+            <span>
+              <T de={`${timeOf(meeting.startsAt)} Uhr`} en={timeOf(meeting.startsAt)} />
+            </span>
+          </p>
+          {meeting.location && <p>{meeting.location}</p>}
+          <p>
+            {days === 0 ? (
+              <T de="Heute" en="Today" />
+            ) : days === 1 ? (
+              <T de="Morgen" en="Tomorrow" />
+            ) : (
+              <T de={`In ${days} Tagen`} en={`In ${days} days`} />
+            )}
+          </p>
+        </>
+      ) : (
+        <>
+          <p class="mdat display">
+            <span>
+              <T de="Termin folgt" en="Date to come" />
+            </span>
+          </p>
+          <p>
+            <T
+              de="Die Sitzung ist einmal im Monat. Sobald der Termin fix ist, steht er hier."
+              en="The meeting is once a month. As soon as the date is fixed, you'll find it here."
+            />
+          </p>
+        </>
+      )}
+      <p class="mfrei">
+        <T de="Komm einfach dazu, ohne Anmeldung." en="Just come along, no sign-up needed." />
+      </p>
+    </div>
+  </section>
+  <section>
+    <ol class="mstufen">
+      {steps.map((step, index) => (
+        <li>
+          <div class="mbild">
+            <span class="display" aria-hidden="true">
+              {index + 1}
+            </span>
+            <canvas data-m={step.model} data-gross="" data-farbe="#171131" aria-hidden="true" />
+          </div>
+          <h2 class="display">
+            <T de={step.de} en={step.en} />
+          </h2>
+          <p>
+            <T de={step.textDe} en={step.textEn} />
+          </p>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="section spalten">
+    <div>
+      <h2 class="display">
+        <T de="Was wir uns erwarten" en="What we expect of you" />
+      </h2>
+      <ul>
+        <li>
+          <T de="Du gehst mit Raum und Geräten sorgsam um." en="You take good care of the room and equipment." />
+        </li>
+        <li>
+          <T de="Du spezialisierst dich auf ein Gerät." en="You specialise in one machine." />
+        </li>
+        <li>
+          <T de="Du betreust mehrere Schichten bei den Open Days." en="You look after several Open Day shifts." />
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="display">
+        <T de="Schreib uns" en="Write to us" />
+      </h2>
+      <p class="lead">
+        <T
+          de="Fragen zum Mitmachen beantworten wir dir gern:"
+          en="We're happy to answer your questions about joining:"
+          free
+        />{' '}
+        <a href={`mailto:${site.mail}`}>{site.mail}</a>
+      </p>
+      <a class="button" href={href(lang, '/kalender')}>
+        <T de="Oder komm zum Open Day" en="Or come to an Open Day" /> <Arrow />
+      </a>
+    </div>
+  </section>
+</Page>

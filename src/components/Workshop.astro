@@ -1,0 +1,313 @@
+---
+// The equipment page: the room in 3D next to the list of devices or one chosen device.
+import Arrow from './Arrow.astro';
+import Picture from './Picture.astro';
+import T from './T.astro';
+import { now } from '../lib/config';
+import { loadMachines, loadOpenDays, orNull } from '../lib/core/public';
+import type { Device } from '../lib/core/types';
+import { deviceState, viewMachine } from '../lib/machines';
+import { openingAt } from '../lib/opening';
+import { href } from '../lib/routes';
+import { needsAppointment, site } from '../lib/site';
+import { join, slugify, untranslated } from '../lib/text';
+
+interface Props {
+  devices: Device[];
+  /** The chosen device; without it the list is shown */
+  device?: Device;
+  /** Slug of a category to filter the list */
+  category?: string;
+}
+const { devices, device, category = '' } = Astro.props;
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+const say = (de: string, en: string) => (lang === 'en' ? en : de);
+
+const [machines, openDays] = await Promise.all([orNull(loadMachines()), device ? orNull(loadOpenDays()) : null]);
+const machinesOf = (item: Device) => (machines ?? []).filter((machine) => machine.device === item.slug);
+const categoryOf = (item: Device) => slugify(item.category.de);
+const categories = [...new Map(devices.map((item) => [categoryOf(item), item.category])).entries()].map(
+  ([slug, name]) => ({ slug, name, devices: devices.filter((item) => categoryOf(item) === slug) }),
+);
+const byAppointment = devices.filter((item) => needsAppointment(item.kind));
+
+// Background, text and class of the heading, by the place of the category in the list.
+const COLORS = [
+  ['var(--vio)', '#ffffff', 'hell'],
+  ['var(--gelb)', 'var(--ink)', ''],
+  ['var(--orafl)', 'var(--ink)', ''],
+  ['var(--lila2)', 'var(--ink)', ''],
+  ['var(--band)', '#ffffff', 'hell'],
+] as const;
+const some = {
+  de: 'Wähl ein Gerät im Raum oder in der Liste. Bei den Open Days kannst du alle Maschinen nutzen',
+  en: 'Choose a machine in the room or in the list. You can use all of them at the Open Days',
+};
+const names = byAppointment.map((item) => item.name).join(', ');
+const intro = names
+  ? join([some, { de: ', nur mit Termin geht: ', en: ', but by appointment only: ' }, names, '.'])
+  : join([some, '.']);
+const at = device ? devices.indexOf(device) : 0;
+const chosen = device && {
+  device,
+  color: COLORS[categories.findIndex((item) => item.slug === categoryOf(device)) % COLORS.length]!,
+  machines: machinesOf(device).map(viewMachine),
+  photo: device.sceneImage ?? device.image,
+  previous: devices[(at + devices.length - 1) % devices.length]!,
+  next: devices[(at + 1) % devices.length]!,
+  action: needsAppointment(device.kind)
+    ? {
+        href: `mailto:${site.mail}?subject=${encodeURIComponent(device.name)}`,
+        text: { de: 'Termin anfragen', en: 'Ask for a date' },
+      }
+    : {
+        href: l('/kalender'),
+        text: openDays ? openingAt(openDays, now()).action : { de: 'Zum Kalender', en: 'Go to calendar' },
+      },
+};
+const isMaterial = (label: string) => label.toLowerCase() === 'material';
+const materialLink = device?.materialGroup && l(`/material?art=${device.materialGroup}`);
+const tabs = chosen && [
+  ...(device!.ideas.length ? [{ id: 'ideen', name: { de: 'Das geht hier', en: 'What you can do' } }] : []),
+  ...(device!.steps.length ? [{ id: 'ablauf', name: { de: 'So läuft es ab', en: 'How it works' } }] : []),
+  ...(chosen.photo ? [{ id: 'foto', name: { de: 'Foto', en: 'Photo' } }] : []),
+];
+const room = JSON.stringify(devices.map((item) => ({ slug: item.slug, category: categoryOf(item) })));
+---
+
+<div
+  class:list={['wr', { wdet: device }]}
+  data-room-state
+  data-slug={device?.slug ?? ''}
+  data-category={category}
+  data-list={l('/geraete')}
+>
+  <section class="wraum" aria-label={say('Der Raum in 3D', 'The room in 3D')} data-keep data-room={room}>
+    <canvas aria-hidden="true"></canvas>
+    <div class="wschilder" aria-hidden="true"></div>
+    <button type="button" class="wganz" hidden>
+      {say('Ganzer Raum', 'Whole room')}
+    </button>
+    <div class="wwerk">
+      <button type="button" data-w="in" aria-label={say('Näher', 'Closer')}>
+        +
+      </button>
+      <button type="button" data-w="out" aria-label={say('Weiter weg', 'Further away')}>
+        −
+      </button>
+      <button type="button" data-w="left" aria-label={say('Raum nach links drehen', 'Turn the room left')}>
+        ↺
+      </button>
+      <button type="button" data-w="right" aria-label={say('Raum nach rechts drehen', 'Turn the room right')}>
+        ↻
+      </button>
+    </div>
+    <p class="whinweis" hidden>
+      <T
+        de="Die Montageständer hängen an der Wand. Zum Reparieren stellen wir einen auf."
+        en="The repair stands hang on the wall. We set one up when you want to fix your bike."
+      />
+    </p>
+    <p class="wfehler" hidden>
+      <T
+        de="Dein Browser zeigt hier kein 3D an. In der Liste findest du trotzdem alle Geräte."
+        en="Your browser can’t show 3D here. You can still find all the equipment in the list."
+      />
+    </p>
+  </section>
+  <section class="wtafel" aria-label={say('Geräte', 'Equipment')} data-view={device?.slug ?? `list-${category}`}>
+    {!chosen ? (
+      <>
+        <div class="wlkopf">
+          <p class="wpfad">
+            <T de="/geraete" en="/equipment" />
+          </p>
+          <h1 tabindex="-1" class="display">
+            <T de="Alle Geräte" en="All equipment" />
+          </h1>
+          <p>
+            <T {...intro} />
+          </p>
+          {categories.length > 1 && (
+            <div class="wfilter" role="group" aria-label={say('Geräte filtern', 'Filter equipment')}>
+              <a data-soft href={l('/geraete')} aria-current={category ? undefined : 'true'}>
+                <T de="Alles" en="All" />
+              </a>
+              {categories.map((item) => (
+                <a
+                  data-soft
+                  href={l(`/geraete?bereich=${item.slug}`)}
+                  aria-current={category === item.slug ? 'true' : undefined}
+                >
+                  <T {...item.name} />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+        {categories
+          .filter((item) => !category || item.slug === category)
+          .map((group) => (
+            <div class="wgruppe">
+              <h2>
+                <T {...group.name} />
+              </h2>
+              <ul>
+                {group.devices.map((item) => {
+                  const state = deviceState(machinesOf(item));
+                  const appointment = needsAppointment(item.kind);
+                  return (
+                    <li>
+                      <a data-soft data-device={item.slug} href={l(`/geraete/${item.slug}`)}>
+                        <strong>{item.name}</strong>
+                        <span>
+                          <T {...((appointment && item.specs[0]?.value) || item.kind)} />
+                        </span>
+                        {state ? (
+                          <em class={state.tone}>
+                            <T {...state.label} />
+                          </em>
+                        ) : (
+                          appointment && (
+                            <em>
+                              <T {...item.kind} />
+                            </em>
+                          )
+                        )}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+      </>
+    ) : (
+      <article class="wdetail">
+        <div class={`wdkopf ${chosen.color[2]}`} style={`background:${chosen.color[0]};color:${chosen.color[1]}`}>
+          <div class="wzeile">
+            <a class="wzurueck" data-soft href={l('/geraete')}>
+              <T de="Alle Geräte" en="All equipment" />
+            </a>
+            <p class="wart">
+              <T {...chosen.device.kind} />
+            </p>
+          </div>
+          <h1 tabindex="-1" class="display">
+            {chosen.device.name}
+          </h1>
+          <p>
+            <T {...chosen.device.summary} />
+          </p>
+          <a class="wknopf" href={chosen.action.href}>
+            <span>
+              <T {...chosen.action.text} />
+            </span>
+            <Arrow />
+          </a>
+        </div>
+        <dl class="wwerte">
+          {chosen.device.specs.map((spec) => (
+            <div>
+              <dt>
+                <T {...spec.label} />
+              </dt>
+              <dd>
+                {materialLink && isMaterial(spec.label.de) ? (
+                  <a href={materialLink}>
+                    <T {...spec.value} />
+                  </a>
+                ) : (
+                  <T {...spec.value} />
+                )}
+              </dd>
+            </div>
+          ))}
+          {chosen.machines.map((machine) => (
+            <div>
+              <dt>
+                <T {...(chosen.machines.length > 1 ? untranslated(machine.name) : { de: 'Gerade', en: 'Right now' })} />
+              </dt>
+              <dd>
+                <T {...join(machine.progress ? [machine.state, machine.progress] : [machine.state], ', ')} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {tabs!.length > 0 && (
+          <div class="wreiter" role="tablist" aria-label={say('Mehr zum Gerät', 'More about this machine')}>
+            {tabs!.map((tab, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${tab.id}`}
+                aria-controls={`panel-${tab.id}`}
+                aria-selected={index ? 'false' : 'true'}
+                data-tab={tab.id}
+              >
+                <T {...tab.name} />
+              </button>
+            ))}
+          </div>
+        )}
+        {tabs!.map((tab, index) => (
+          <div
+            class:list={['wblatt', { an: !index }]}
+            role="tabpanel"
+            id={`panel-${tab.id}`}
+            aria-labelledby={`tab-${tab.id}`}
+          >
+            {tab.id === 'ideen' && (
+              <ul class="wideen">
+                {chosen.device.ideas.map((idea) => (
+                  <li>
+                    <T {...idea} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {tab.id === 'ablauf' && (
+              <>
+                <ol class="wwege">
+                  {chosen.device.steps.map((step, number) => (
+                    <li>
+                      <b aria-hidden="true">{number + 1}</b>
+                      <p>
+                        <T {...step} />
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+                {materialLink && !chosen.device.specs.some((spec) => isMaterial(spec.label.de)) && (
+                  <a class="wmat" href={materialLink}>
+                    <T de="Welches Material ist da?" en="Which materials are here?" />
+                  </a>
+                )}
+              </>
+            )}
+            {tab.id === 'foto' && (
+              <figure>
+                <Picture image={chosen.photo!} credit />
+              </figure>
+            )}
+          </div>
+        ))}
+        <nav class="wweiter" aria-label={say('Weitere Geräte', 'More equipment')}>
+          <a data-soft href={l(`/geraete/${chosen.previous.slug}`)}>
+            <span>
+              <T de="Zurück" en="Previous" />
+            </span>
+            <b>{chosen.previous.name}</b>
+          </a>
+          <a data-soft href={l(`/geraete/${chosen.next.slug}`)}>
+            <span>
+              <T de="Weiter" en="Next" />
+            </span>
+            <b>{chosen.next.name}</b>
+          </a>
+        </nav>
+      </article>
+    )}
+  </section>
+</div>

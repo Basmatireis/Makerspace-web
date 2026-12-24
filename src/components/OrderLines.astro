@@ -1,0 +1,45 @@
+---
+import type { Order } from '../lib/account/types';
+import { amountOf, euro, orderState } from '../lib/account/view';
+import { href } from '../lib/routes';
+import { untranslated } from '../lib/text';
+import T from './T.astro';
+
+interface Props {
+  order: Order;
+  /** Where the lines are not already links to their job */
+  links?: boolean;
+}
+const { order, links = false } = Astro.props;
+---
+
+<dl class="ksumme">
+  {order.items.map((item) => (
+    <div>
+      <dt>
+        {links && item.jobId ? (
+          <a href={href(Astro.locals.lang, `/konto/jobs/${item.jobId}`)}>
+            <T {...untranslated(item.description)} />
+          </a>
+        ) : (
+          item.description
+        )}{' '}
+        <br />
+        <small>
+          <T {...amountOf(item.quantity, item.unit)} free />
+        </small>
+      </dt>
+      <dd>
+        <T {...euro(item.amount)} />
+      </dd>
+    </div>
+  ))}
+  <div class="ges">
+    <dt>
+      <T {...orderState(order)} />
+    </dt>
+    <dd>
+      <T {...euro(order.total)} />
+    </dd>
+  </div>
+</dl>

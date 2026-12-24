@@ -105,7 +105,12 @@ const AREAS = {
   folie: 'Folienschnitt',
   scan: '3D-Scan',
   bohren: 'Bohren',
+  // Nobody is planned for this one.
+  sieb: 'Siebdruck',
+  // Staff do not show this one on the website.
+  hilfe: 'Erste Hilfe',
 };
+const competency = (word) => ({ id: id(2000 + Object.keys(AREAS).indexOf(word)), label: AREAS[word] });
 const PLAN = {
   '2026-12-15': '',
   '2026-12-16': 'am',
@@ -113,7 +118,7 @@ const PLAN = {
   '2026-12-22': '',
   '2026-12-23': 'am',
   '2027-01-07': 'druck laser',
-  '2027-01-12': 'sticken',
+  '2027-01-12': 'sticken hilfe',
   '2027-01-13': 'am druck laser sticken fraesen drehen fahrrad loeten uv subli folie scan bohren',
   '2027-01-14': 'druck sticken fraesen fahrrad uv subli',
   '2027-01-19': 'druck fahrrad loeten',
@@ -137,12 +142,13 @@ const openDays = Object.entries(PLAN).map(([day, plan], n) => {
     ...slot,
     timeslots: [slot],
     status: 'scheduled',
-    competencies: words
-      .filter((word) => AREAS[word])
-      .map((word) => ({ id: id(2000 + Object.keys(AREAS).indexOf(word)), label: AREAS[word] })),
+    competencies: words.filter((word) => AREAS[word]).map(competency),
   };
 });
 const calendar = {
+  competencies: Object.keys(AREAS)
+    .filter((word) => word !== 'hilfe')
+    .map(competency),
   breaks: [
     { name: 'Weihnachtspause', startsOn: '2026-12-24', endsOn: '2027-01-06' },
     { name: 'Semesterferien', startsOn: '2027-02-01', endsOn: '2027-02-28' },

@@ -175,7 +175,7 @@ const feed = `${config.appUrl}/api/v1/public/open-days/calendar.ics`;
                     <T {...chosen.name} />
                   </b>{' '}
                   <span>
-                    <T {...view.answer.count!} />
+                    <T {...(view.answer.count ?? view.answer.date)} />
                   </span>
                 </p>
                 <a data-soft href={to({ area: '', day: '' })}>

@@ -1,0 +1,131 @@
+---
+import T from '../../components/T.astro';
+import AccountPage from '../../layouts/AccountPage.astro';
+import { forVisitor } from '../../lib/account/client';
+import { href } from '../../lib/routes';
+
+const { lang } = Astro.locals;
+const say = (de: string, en: string) => (lang === 'en' ? en : de);
+const form = Astro.request.method === 'POST' ? await Astro.request.formData().catch(() => null) : null;
+
+const loaded = await forVisitor(Astro, async (account) => {
+  const settings = await account.settings();
+  if (form) {
+    // Only what differs is sent, so one switch does not store an answer for all the others.
+    const answers = settings.consents
+      .filter((item) => item.basis === 'consent' && (item.granted ?? false) !== form.has(`consent-${item.categoryId}`))
+      .map((item) => ({ categoryId: item.categoryId, granted: form.has(`consent-${item.categoryId}`) }));
+    if (answers.length) await account.setConsents(answers);
+    for (const rule of settings.rules) {
+      const email = form.has(`rule-${rule.ruleId}`);
+      if (rule.mandatory || rule.blockedByConsent || email === rule.effectiveChannels.includes('email')) continue;
+      await account.setRule(rule.ruleId, { inApp: rule.effectiveChannels.includes('in_app'), email });
+    }
+  }
+  return [await account.profile(), settings] as const;
+});
+if (loaded instanceof Response) return loaded;
+if (form) return Astro.redirect(href(lang, '/konto/benachrichtigungen?gespeichert'), 303);
+const [profile, settings] = loaded;
+
+const optional = settings.consents.filter((item) => item.basis === 'consent');
+const groups = [
+  {
+    title: { de: 'Deine Nachrichten', en: 'Your messages' },
+    text: { de: 'Such dir aus, was du per E-Mail bekommst.', en: 'Choose what you get by email.' },
+    rows: settings.rules
+      .filter((rule) => !rule.mandatory && !rule.blockedByConsent)
+      .map((rule) => ({
+        id: `rule-${rule.ruleId}`,
+        name: rule.name,
+        on: rule.effectiveChannels.includes('email'),
+        fixed: false,
+      })),
+  },
+  {
+    title: { de: 'Immer dabei', en: 'Always sent' },
+    text: { de: 'Diese Nachrichten bekommst du immer.', en: 'You always get these messages.' },
+    rows: settings.rules
+      .filter((rule) => rule.mandatory)
+      .map((rule) => ({
+        id: `rule-${rule.ruleId}`,
+        name: rule.name,
+        on: rule.effectiveChannels.includes('email'),
+        fixed: true,
+      })),
+  },
+  {
+    title: { de: 'Freiwillig', en: 'Optional' },
+    text: { de: 'Kommt nur, wenn du es einschaltest.', en: 'Only sent if you turn it on.' },
+    rows: optional.map((item) => ({
+      id: `consent-${item.categoryId}`,
+      name: item.name,
+      detail: item.description,
+      on: item.granted === true,
+      fixed: false,
+    })),
+  },
+].filter((group) => group.rows.length);
+---
+
+<AccountPage
+  profile={profile}
+  title={{ de: 'Benachrichtigungen', en: 'Notifications' }}
+  tab="/konto/benachrichtigungen"
+>
+  <form
+    class="section meldeform"
+    method="post"
+    action={href(lang, '/konto/benachrichtigungen')}
+    data-autosave
+    data-saved={say('Gespeichert', 'Saved')}
+    data-failed={say('Das wurde nicht gespeichert. Versuch es noch einmal.', 'That was not saved. Please try again.')}
+  >
+    <h2 class="display klang">
+      <T de="Benachrichtigungen" en="Notifications" />
+    </h2>
+    {groups.map((group) => (
+      <div class="kmeld">
+        <div>
+          <h3 class="display">
+            <T {...group.title} />
+          </h3>
+          <p>
+            <T {...group.text} />
+          </p>
+        </div>
+        <div>
+          <div class="kmk" aria-hidden="true">
+            <span />
+            <span>
+              <T de="E-Mail" en="Email" />
+            </span>
+          </div>
+          {group.rows.map((row) => (
+            <label class="kmz">
+              <span lang={lang === 'en' ? 'de' : undefined}>
+                {row.name}
+                {'detail' in row && <small>{row.detail}</small>}
+              </span>
+              <span class="schalter">
+                <input type="checkbox" role="switch" name={row.id} checked={row.on} disabled={row.fixed} />
+                <i aria-hidden="true" />
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+    ))}
+    {groups.length === 0 && (
+      <p class="lead">
+        <T de="Hier gibt es gerade nichts einzustellen." en="There is nothing to set here right now." />
+      </p>
+    )}
+    <button type="submit" class="button nur-ohne-js">
+      <T de="Speichern" en="Save" />
+    </button>
+    <p role="status" class="mono">
+      {Astro.url.searchParams.has('gespeichert') && <T de="Gespeichert" en="Saved" />}
+    </p>
+  </form>
+</AccountPage>

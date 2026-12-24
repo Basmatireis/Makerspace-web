@@ -1,0 +1,193 @@
+---
+import Arrow from '../../components/Arrow.astro';
+import T from '../../components/T.astro';
+import AccountPage from '../../layouts/AccountPage.astro';
+import { forVisitor } from '../../lib/account/client';
+import { euro, history, isZero, lengthOf } from '../../lib/account/view';
+import { now } from '../../lib/config';
+import { loadOpenDays, orNull } from '../../lib/core/public';
+import { duration, monthYear } from '../../lib/dates';
+import { openingAt } from '../../lib/opening';
+import { href } from '../../lib/routes';
+import { modelFor, site } from '../../lib/site';
+
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+const loaded = await forVisitor(Astro, async (account) => {
+  const [profile, jobs, costs] = await Promise.all([account.profile(), account.jobs(20), account.costs()]);
+  const running = jobs.items.find((job) => job.status === 'running');
+  return { profile, jobs, costs, running: running && (await account.job(running.id)) };
+});
+if (loaded instanceof Response) return loaded;
+const { profile, jobs, costs, running } = loaded;
+
+const past = history(jobs.items, costs.finishedOrders).slice(0, 10);
+const end = running?.expectedEndAt ? new Date(running.expectedEndAt).getTime() : 0;
+const start = running?.job.startedAt ? new Date(running.job.startedAt).getTime() : 0;
+const time = now().getTime();
+const percent =
+  end > start && start ? Math.round(Math.min(1, Math.max(0, (time - start) / (end - start))) * 100) : null;
+const left = end > time ? duration(Math.ceil((end - time) / 60_000)) : '';
+const openDays = jobs.total ? null : await orNull(loadOpenDays());
+const action = openDays ? openingAt(openDays, now()).action : { de: 'Zum Kalender', en: 'Go to calendar' };
+const nothingOpen = isZero(costs.openAmount);
+---
+
+<AccountPage profile={profile} title={{ de: 'Dein Konto', en: 'Your account' }} tab="/konto">
+  <section class="kob">
+    <a class="karte kgeld" href={l('/konto/kosten')}>
+      <p class="mono">
+        <T de="Offen" en="To pay" />
+      </p>
+      <p class="display betrag">
+        <T {...euro(costs.openAmount)} />
+      </p>
+      <p>
+        {nothingOpen ? (
+          <T de="Du hast alles bezahlt." en="Everything is paid." />
+        ) : (
+          <T de="Bezahlen kannst du bei deinem nächsten Besuch." en="You can pay on your next visit." />
+        )}
+      </p>
+    </a>
+    {running ? (
+      <a class="karte kjetzt" href={l(`/konto/jobs/${running.job.id}`)}>
+        <div class="kj">
+          <p class="mono">
+            <T de="Läuft gerade" en="Running now" />
+          </p>
+          <h2 class="display">{running.job.title}</h2>
+          <p>{running.job.machineName}</p>
+          {percent !== null && (
+            <>
+              <div class="kbalken" aria-hidden="true">
+                <i style={`width:${percent}%`} />
+              </div>
+              <p class="mono">
+                <T
+                  de={left ? `${percent} %, noch etwa ${left}` : `${percent} %`}
+                  en={left ? `${percent}%, about ${left} left` : `${percent}%`}
+                />
+              </p>
+            </>
+          )}
+        </div>
+        <canvas
+          data-m={modelFor(running.job.machineName, running.job.process)}
+          data-gross=""
+          data-farbe="#534ea6"
+          aria-hidden="true"
+        />
+      </a>
+    ) : !jobs.total ? (
+      <div class="kleer">
+        <h2 class="display">
+          <T de="Noch keine Jobs" en="No jobs yet" />
+        </h2>
+        <p class="lead">
+          <T
+            de="Komm zu einem Open Day und probier etwas aus. Danach siehst du hier, was du gemacht hast."
+            en="Come to an Open Day and try something out. After that you'll see here what you've made."
+          />
+        </p>
+        <a class="button" href={l('/kalender')}>
+          <T {...action} /> <Arrow />
+        </a>
+      </div>
+    ) : (
+      <a class="karte kjetzt" href={l(`/konto/jobs/${jobs.items[0]!.id}`)}>
+        <div class="kj">
+          <p class="mono">
+            <T de="Dein letzter Job" en="Your latest job" />
+          </p>
+          <h2 class="display">{jobs.items[0]!.title}</h2>
+          <p>{jobs.items[0]!.machineName}</p>
+        </div>
+        <canvas
+          data-m={modelFor(jobs.items[0]!.machineName, jobs.items[0]!.process)}
+          data-gross=""
+          data-farbe="#534ea6"
+          aria-hidden="true"
+        />
+      </a>
+    )}
+  </section>
+  {jobs.total > 0 && (
+    <>
+      <section class="gwerte">
+        <dl>
+          <dt class="mono">
+            <T de="Dabei seit" en="Member since" />
+          </dt>
+          <dd class="kurz">
+            <T {...monthYear(`${profile.memberSince}T12:00:00Z`)} />
+          </dd>
+        </dl>
+        <dl>
+          <dt class="mono">Jobs</dt>
+          <dd class="kurz">{profile.jobs}</dd>
+        </dl>
+        <dl>
+          <dt class="mono">
+            <T de="Maschinenzeit" en="Machine time" />
+          </dt>
+          <dd class="kurz einheit">
+            <T {...lengthOf(profile.machineSeconds)} />
+          </dd>
+        </dl>
+      </section>
+      <section class="section">
+        <h2 class="display">
+          <T de="Dein Verlauf" en="Your history" />
+        </h2>
+        <ol class="kverlauf">
+          {past.map((item) => (
+            <li>
+              <time class="mono" datetime={item.at}>
+                <T {...item.date} />
+              </time>
+              <i class={item.kind} />
+              <div>
+                <a href={l(item.path)}>{item.title}</a>
+                <p>
+                  <T {...item.detail} />
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
+  )}
+  <section class="section">
+    <h2 class="display">
+      <T de="Deine Daten" en="Your details" />
+    </h2>
+    <dl class="kdaten">
+      <div>
+        <dt>Name</dt>
+        <dd>
+          {profile.firstName} {profile.lastName}
+        </dd>
+      </div>
+      {profile.email && (
+        <div>
+          <dt>
+            <T de="E-Mail" en="Email" />
+          </dt>
+          <dd>{profile.email}</dd>
+        </div>
+      )}
+    </dl>
+    <p class="lead">
+      <T
+        de="Willst du etwas ändern, eine Kopie deiner Daten oder dein Konto löschen?"
+        en="Do you want to change something, get a copy of your data or delete your account?"
+        free
+      />{' '}
+      <a href={`mailto:${site.mail}`}>
+        <T de="Schreib uns" en="Write to us" free />
+      </a>
+    </p>
+  </section>
+</AccountPage>

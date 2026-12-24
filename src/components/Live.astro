@@ -1,0 +1,49 @@
+---
+import type { Device, Machine } from '../lib/core/types';
+import { timeOf } from '../lib/dates';
+import { viewMachine } from '../lib/machines';
+import { now } from '../lib/config';
+import T from './T.astro';
+
+interface Props {
+  machines: Machine[];
+  devices: Device[];
+}
+const { machines, devices } = Astro.props;
+const time = timeOf(now());
+---
+
+<p class="note stand">
+  <T de={`Stand: ${time} Uhr`} en={`As of ${time}`} />
+</p>
+<div class="live">
+  {machines.map((machine) => {
+    const view = viewMachine(machine);
+    const device = devices.find((item) => item.slug === machine.device);
+    return (
+      <div>
+        <div>
+          <h3>{view.name}</h3>
+          {device && (
+            <p class="note">
+              <T {...(device.specs[0]?.value ?? device.kind)} />
+            </p>
+          )}
+        </div>
+        <div class="fortschritt" aria-hidden="true">
+          <i style={`width:${view.percent}%`} />
+        </div>
+        <div class="zustand">
+          <span class={`marke ${view.tone}`}>
+            <T {...view.state} />
+          </span>
+          {view.progress && (
+            <span>
+              <T {...view.progress} />
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  })}
+</div>

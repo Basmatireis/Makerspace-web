@@ -1,0 +1,24 @@
+---
+// A text in the language of the page. The other language reserves its space, so nothing moves when switching.
+import { pick, type Text } from '../lib/text';
+
+interface Props extends Text {
+  /** Only for texts inside a sentence: do not reserve space */
+  free?: boolean;
+}
+const { de, en, free } = Astro.props;
+const { lang } = Astro.locals;
+const current = pick({ de, en }, lang);
+const other = lang === 'en' ? de : en;
+const german = lang === 'en' && !en;
+---
+
+{german ? (
+  <span lang="de">{current}</span>
+) : other && other !== current && !free ? (
+  <span class="zs" data-o={other}>
+    <span>{current}</span>
+  </span>
+) : (
+  current
+)}

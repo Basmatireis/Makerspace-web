@@ -1,0 +1,25 @@
+---
+import T from '../components/T.astro';
+import Page from '../layouts/Page.astro';
+import { href } from '../lib/routes';
+
+Astro.locals.lang = Astro.locals.asked ?? 'de';
+Astro.locals.path = '/';
+Astro.response.status = 500;
+const title = { de: 'Da ist etwas schiefgegangen', en: 'Something went wrong' };
+---
+
+<Page title={title} hidden>
+  <section class="section">
+    <p class="path">500</p>
+    <h1 class="display gross-titel">
+      <T {...title} />
+    </h1>
+    <p class="lead">
+      <T de="Versuch es bitte in ein paar Minuten noch einmal." en="Please try again in a few minutes." />
+    </p>
+    <a class="link" href={href(Astro.locals.lang, '/')}>
+      <T de="Zur Startseite" en="Go to home page" />
+    </a>
+  </section>
+</Page>

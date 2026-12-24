@@ -1,0 +1,143 @@
+---
+import MaterialMark from '../components/MaterialMark.astro';
+import T from '../components/T.astro';
+import Unavailable from '../components/Unavailable.astro';
+import Page from '../layouts/Page.astro';
+import { loadMaterial, orNull } from '../lib/core/public';
+import type { MaterialGroup, MaterialItem } from '../lib/core/types';
+import { href } from '../lib/routes';
+import { known, untranslated } from '../lib/text';
+
+const { lang } = Astro.locals;
+const groups = await orNull(loadMaterial());
+if (!groups) Astro.response.status = 503;
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const type = groups?.some((group) => group.slug === Astro.url.searchParams.get('art'))
+  ? Astro.url.searchParams.get('art')!
+  : '';
+
+const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+function matches(group: MaterialGroup, item: MaterialItem): boolean {
+  const text = [group.name.de, group.name.en, item.name.de, item.name.en, item.type, item.variant];
+  const all = text.filter(Boolean).join(' ').toLowerCase();
+  return words.every((word) => all.includes(word));
+}
+const shown = (groups ?? [])
+  .filter((group) => !type || group.slug === type)
+  .map((group) => ({ ...group, items: group.items.filter((item) => matches(group, item)) }))
+  .filter((group) => group.items.length);
+
+const to = (art: string) => {
+  const search = [art && `art=${art}`, query && `q=${encodeURIComponent(query)}`].filter(Boolean);
+  return href(lang, '/material' + (search.length ? `?${search.join('&')}` : ''));
+};
+const say = (de: string, en: string) => (lang === 'en' ? en : de);
+// The type adds nothing where the name already says it.
+const detail = (item: MaterialItem) =>
+  [item.type, item.variant].filter((part): part is string => !!part && part !== item.name.de);
+---
+
+<Page
+  title={{ de: 'Material', en: 'Materials' }}
+  description={{
+    de: 'Welche Filamente, Garne, Platten, Folien und Ersatzteile gerade in der Werkstatt da sind.',
+    en: 'Which filaments, threads, sheets, vinyl and spare parts are in the workshop right now.',
+  }}
+>
+  {!groups ? (
+    <Unavailable title={{ de: 'Material', en: 'Materials' }} />
+  ) : (
+    <>
+      <section class="section">
+        <p class="path">
+          <T de="/material" en="/materials" />
+        </p>
+        <h1 class="display gross-titel">
+          <T de="Was ist da?" en="What's here?" />
+        </h1>
+        <p class="lead">
+          <T
+            de="Schau vor dem Weg nach, ob wir dein Material haben. Was nicht hier steht, kannst du auch selbst mitbringen."
+            en="Check before you come whether we have your material. You can also bring anything that isn't listed."
+          />
+        </p>
+      </section>
+      <section class="section matwahl">
+        <div class="kfilter" role="group" aria-label={say('Material filtern', 'Filter materials')}>
+          <a data-soft href={to('')} aria-current={type ? undefined : 'true'}>
+            <T de="Alles" en="All" />
+          </a>
+          {groups.map((group) => (
+            <a data-soft href={to(group.slug)} aria-current={type === group.slug ? 'true' : undefined}>
+              <T {...group.name} />
+            </a>
+          ))}
+        </div>
+        <form method="get" data-soft role="search">
+          {type && <input type="hidden" name="art" value={type} />}
+          <label for="suche">
+            <T de="Suchen" en="Search" />
+          </label>
+          <input
+            id="suche"
+            name="q"
+            type="search"
+            value={query}
+            autocomplete="off"
+            placeholder={say('z. B. Garn blau oder Schlauch', 'e.g. thread blue or inner tube')}
+          />
+        </form>
+      </section>
+      <section class="section matliste">
+        {shown.map((group) => (
+          <div>
+            <div>
+              <h2 class="display">
+                <T {...group.name} />
+              </h2>
+              {group.description && (
+                <p>
+                  <T {...group.description} />
+                </p>
+              )}
+            </div>
+            <ul class:list={['raster', { garn: group.shape === 'thread' }]}>
+              {group.items.map((item) => (
+                <li>
+                  <MaterialMark shape={group.shape} item={item} />
+                  <p>
+                    <strong>
+                      <T {...(item.name.en ? item.name : known(item.name.de))} />
+                    </strong>
+                    {detail(item).map((part) => (
+                      <>
+                        <br />
+                        <T {...untranslated(part)} />
+                      </>
+                    ))}
+                    {!item.available && (
+                      <>
+                        <br />
+                        <span class="fehlt">
+                          <T de="gerade aus" en="currently out" />
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {shown.length === 0 && (
+          <p class="lead" role="status">
+            <T
+              de="Das haben wir gerade nicht. Schreib uns oder bring dein eigenes Material mit."
+              en="We don't have that right now. Write to us or bring your own material."
+            />
+          </p>
+        )}
+      </section>
+    </>
+  )}
+</Page>

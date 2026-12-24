@@ -1,0 +1,161 @@
+---
+import OrderLines from '../../../components/OrderLines.astro';
+import PrintFiles from '../../../components/PrintFiles.astro';
+import T from '../../../components/T.astro';
+import AccountPage from '../../../layouts/AccountPage.astro';
+import { forVisitor, isId } from '../../../lib/account/client';
+import { amountOf, clock, euro, isZero, lengthOf, processOf, statusOf } from '../../../lib/account/view';
+import { fullDate } from '../../../lib/dates';
+import { href } from '../../../lib/routes';
+import { modelFor } from '../../../lib/site';
+import { untranslated } from '../../../lib/text';
+
+const { lang } = Astro.locals;
+const { id } = Astro.params;
+if (!isId(id)) return Astro.rewrite('/404');
+const loaded = await forVisitor(Astro, (account) => Promise.all([account.profile(), account.job(id)]));
+if (loaded instanceof Response) return loaded;
+const [profile, detail] = loaded;
+const { job, order, prints } = detail;
+const status = statusOf(job.status);
+const material = detail.materials.map((item) => ({ name: item.name, amount: amountOf(item.quantity, item.unit) }));
+---
+
+<AccountPage profile={profile} title={untranslated(job.title)} tab="/konto/jobs">
+  <section class="kjob">
+    <div class="kjbild">
+      <canvas
+        data-m={modelFor(job.machineName, job.process)}
+        data-gross=""
+        data-farbe="#171131"
+        role="img"
+        aria-label={job.machineName}
+      ></canvas>
+    </div>
+    <div class="kjinfo">
+      <a class="link" href={href(lang, '/konto/jobs')}>
+        <T de="Zurück zu allen Jobs" en="Back to all jobs" />
+      </a>
+      <h2 class="display">{job.title}</h2>
+      <span class={`kz ${status.tone}`}>
+        <T {...status.text} />
+      </span>
+      <dl class="kdaten">
+        <div>
+          <dt>
+            <T de="Gerät" en="Machine" />
+          </dt>
+          <dd>
+            {job.machineName}, <T {...processOf(job)} free />
+          </dd>
+        </div>
+        {job.startedAt && (
+          <>
+            <div>
+              <dt>
+                <T de="Datum" en="Date" />
+              </dt>
+              <dd>
+                <T {...fullDate(job.startedAt)} />
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <T de="Beginn" en="Start" />
+              </dt>
+              <dd>
+                <T {...clock(job.startedAt)} />
+              </dd>
+            </div>
+          </>
+        )}
+        {job.status === 'running' && detail.expectedEndAt && (
+          <div>
+            <dt>
+              <T de="Fertig etwa" en="Done around" />
+            </dt>
+            <dd>
+              <T {...clock(detail.expectedEndAt)} />
+            </dd>
+          </div>
+        )}
+        {detail.durationSeconds > 0 && (
+          <div>
+            <dt>
+              <T de="Dauer" en="Duration" />
+            </dt>
+            <dd>
+              <T {...lengthOf(detail.durationSeconds)} />
+            </dd>
+          </div>
+        )}
+        {material.length > 0 && (
+          <div>
+            <dt>Material</dt>
+            <dd>
+              {material.map((item) => (
+                <div>
+                  {item.name}, <T {...item.amount} free />
+                </div>
+              ))}
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>
+            <T de="Nummer" en="Number" />
+          </dt>
+          <dd>{job.displayId}</dd>
+        </div>
+      </dl>
+      {prints.length === 1 && <PrintFiles print={prints[0]!} />}
+    </div>
+  </section>
+  {prints.length > 1 && (
+    <section class="section">
+      <h2 class="display">
+        <T de="Drucke" en="Prints" />
+      </h2>
+      <div class="drucke">
+        {prints.map((print) => (
+          <div>
+            <h3>
+              {print.title} <span class="note">{print.displayId}</span>
+            </h3>
+            <PrintFiles print={print} />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+  {(order || job.price !== null) && (
+    <section class="section">
+      <h2 class="display">
+        <T de="Kosten" en="Costs" />
+      </h2>
+      {order ? (
+        <>
+          <p class="lead">
+            <T de={`Verrechnet mit ${order.reference}.`} en={`Billed with ${order.reference}.`} />
+          </p>
+          <OrderLines order={order} />
+        </>
+      ) : (
+        <dl class="ksumme">
+          <div class="ges">
+            <dt>
+              {isZero(job.price!) ? (
+                <T de="Kostenlos" en="Free" />
+              ) : (
+                <T de="Noch nicht abgerechnet" en="Not billed yet" />
+              )}
+            </dt>
+            <dd>
+              <T {...euro(job.price!)} />
+            </dd>
+          </div>
+        </dl>
+      )}
+    </section>
+  )}
+</AccountPage>

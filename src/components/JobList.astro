@@ -1,0 +1,32 @@
+---
+import type { Job } from '../lib/account/types';
+import { euro, statusOf } from '../lib/account/view';
+import { fullDate } from '../lib/dates';
+import { href } from '../lib/routes';
+import { modelFor } from '../lib/site';
+import T from './T.astro';
+
+interface Props {
+  jobs: Job[];
+}
+---
+
+<div class="kjobs">
+  {Astro.props.jobs.map((job) => {
+    const status = statusOf(job.status);
+    return (
+      <a class="karte" href={href(Astro.locals.lang, `/konto/jobs/${job.id}`)}>
+        <canvas data-m={modelFor(job.machineName, job.process)} aria-hidden="true" />
+        <div class="kjt">
+          <h3 class="display">{job.title}</h3>
+          <p>{job.machineName}</p>
+        </div>
+        <p class="kjd mono">{job.startedAt && <T {...fullDate(job.startedAt)} />}</p>
+        <span class={`kz ${status.tone}`}>
+          <T {...status.text} />
+        </span>
+        <p class="kjp display">{job.price !== null && <T {...euro(job.price)} />}</p>
+      </a>
+    );
+  })}
+</div>

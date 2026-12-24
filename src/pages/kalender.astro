@@ -1,0 +1,378 @@
+---
+import Arrow from '../components/Arrow.astro';
+import Icon from '../components/Icon.astro';
+import T from '../components/T.astro';
+import Unavailable from '../components/Unavailable.astro';
+import Page from '../layouts/Page.astro';
+import { buildCalendar, type AreaView, type CalendarChoice } from '../lib/calendar';
+import { config, now } from '../lib/config';
+import { loadCalendar, loadOpenDays, orNull } from '../lib/core/public';
+import { href } from '../lib/routes';
+import { pick } from '../lib/text';
+
+const { lang } = Astro.locals;
+const query = Astro.url.searchParams;
+const [openDays, calendar] = await Promise.all([orNull(loadOpenDays()), orNull(loadCalendar())]);
+
+const day = query.get('tag') ?? '';
+const choice: CalendarChoice = {
+  area: query.get('was') ?? '',
+  day: /^\d{4}-\d\d-\d\d$/.test(day) ? day : '',
+  past: query.has('vergangene'),
+  all: query.has('alle'),
+};
+const view = openDays && buildCalendar(openDays, calendar ?? { breaks: [], holidays: [], events: [] }, now(), choice);
+if (!view) Astro.response.status = 503;
+
+/** The address of this page with some choices changed. */
+function to(change: Partial<CalendarChoice>, hash = ''): string {
+  const next = { ...choice, ...change };
+  const search = [
+    next.area && `was=${encodeURIComponent(next.area)}`,
+    next.day && `tag=${next.day}`,
+    next.past && 'vergangene',
+    next.all && 'alle',
+  ].filter(Boolean);
+  return href(lang, '/kalender' + (search.length ? `?${search.join('&')}` : '') + hash);
+}
+const chosen = view?.chosen ?? null;
+const icon = (area: AreaView) => ({ name: area.icon });
+const allDays = { de: 'Alle Open Days', en: 'All Open Days' };
+const say = (de: string, en: string) => (lang === 'en' ? en : de);
+const feed = `${config.appUrl}/api/v1/public/open-days/calendar.ics`;
+---
+
+<Page
+  title={{ de: 'Kalender', en: 'Calendar' }}
+  description={{
+    de: 'Alle Open Days der offenen Werkstatt mit Betreuung, Events und Pausen.',
+    en: 'All Open Days of the open workshop with support, events and breaks.',
+  }}
+>
+  {!view ? (
+    <Unavailable title={{ de: 'Kalender', en: 'Calendar' }} />
+  ) : (
+    <div class="kteil">
+      <section class="kvor">
+        <div class="kfest">
+          <p class="path">
+            <T de="/kalender" en="/calendar" />
+          </p>
+          <h1 class="display">
+            <T de="Was hast du vor?" en="What are your plans?" />
+          </h1>
+          <p class="khin">
+            <T
+              de="Such dir etwas aus, und du siehst, an welchem Open Day dir jemand dabei hilft."
+              en="Pick something and see which Open Day has someone there to help you."
+            />
+          </p>
+          {view.areas.length > 0 && (
+            <>
+              <button type="button" class="kauf" aria-expanded="false" aria-controls="areas">
+                <T {...(chosen?.name ?? allDays)} />
+              </button>
+              <div class="kchips" id="areas" role="group" aria-label={say('Was hast du vor?', 'What are your plans?')}>
+                <a data-soft href={to({ area: '', day: '' })} aria-current={chosen ? undefined : 'true'}>
+                  <T {...allDays} />
+                </a>
+                {view.areas.map((area) => (
+                  <a
+                    data-soft
+                    href={to({ area: area.chosen ? '' : area.slug, day: '' })}
+                    aria-current={area.chosen ? 'true' : undefined}
+                  >
+                    <Icon {...icon(area)} />
+                    <T {...area.name} />
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+      <div class="kreihe">
+        <section class="khero">
+          <div class="kantw">
+            <div aria-live="polite">
+              <h2 class="display">
+                <span class="kfr">
+                  <T {...view.answer.question} />
+                </span>
+                <span class="kwann">
+                  <span>
+                    <T {...view.answer.date} free />
+                  </span>{' '}
+                  {view.answer.time && (
+                    <span class="uhr">
+                      <T {...view.answer.time} free />
+                    </span>
+                  )}
+                </span>
+              </h2>
+              <p>
+                <span>
+                  <T {...view.answer.detail} />
+                </span>
+                {view.answer.count && (
+                  <span>
+                    <T {...view.answer.count} />
+                  </span>
+                )}
+              </p>
+            </div>
+            {view.answer.day && (
+              <div class="kdann">
+                <a class="voll" data-soft href={to({ day: view.answer.day }, `#t-${view.answer.day}`)}>
+                  <T de="Im Kalender zeigen" en="Show in calendar" />
+                </a>
+                {view.answer.then.length > 0 && (
+                  <p>
+                    <T de="Danach:" en="Then:" />
+                  </p>
+                )}
+                {view.answer.then.map((item) => (
+                  <a data-soft href={to({ day: item.day }, `#t-${item.day}`)}>
+                    <T {...item.label} />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+          <div class="kbild">
+            <canvas
+              data-m={chosen?.model ?? 'x1c'}
+              data-reihe={
+                chosen
+                  ? ''
+                  : 'x1c,muse,pr1055x,minimill,einscan,uv,montage,drehbank,h2d,folie,werkbank,subli,bohrmaschine,core,sieb'
+              }
+              data-gross=""
+              data-farbe="#171131"
+              aria-hidden="true"
+            />
+          </div>
+        </section>
+        <section class="kplan">
+          <div class="kspr">
+            <div role="group" aria-label={say('Zum Monat springen', 'Jump to a month')}>
+              {view.months.map((item) => (
+                <a
+                  data-soft
+                  data-month-link={item.month}
+                  href={to({ all: choice.all || item.hidden }, `#m-${item.month}`)}
+                  aria-label={pick(item.name, lang)}
+                >
+                  <T {...item.short} />
+                </a>
+              ))}
+            </div>
+            {chosen && (
+              <div class="kfil">
+                <p>
+                  <Icon {...icon(chosen)} />
+                  <b>
+                    <T {...chosen.name} />
+                  </b>{' '}
+                  <span>
+                    <T {...view.answer.count!} />
+                  </span>
+                </p>
+                <a data-soft href={to({ area: '', day: '' })}>
+                  <T de="Auswahl aufheben" en="Clear selection" />
+                </a>
+              </div>
+            )}
+          </div>
+          <div class="kw">
+            {view.hasPast && (
+              <a class="kalt" data-soft href={to({ past: !choice.past })}>
+                {choice.past ? (
+                  <T de="Vergangene ausblenden" en="Hide past weeks" />
+                ) : (
+                  <T de="Vergangene Wochen" en="Past weeks" />
+                )}
+              </a>
+            )}
+            {view.weeks.map((week) => (
+              <>
+                {week.monthHeading && (
+                  <div class="kwk" id={`m-${week.month}`} data-month={week.month}>
+                    <h2 class="display">
+                      <T {...week.monthHeading} />
+                    </h2>
+                    {view.columns.map((column) => (
+                      <p>
+                        <T {...column} />
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <div class:list={['kwz', { ganz: week.breakName }]}>
+                  <div class="kwl">
+                    {week.name && (
+                      <strong>
+                        <T {...week.name} />
+                      </strong>
+                    )}
+                    <span>
+                      <T {...week.range} />
+                    </span>
+                  </div>
+                  {week.breakName && (
+                    <div class="kwp display">
+                      <span>
+                        <T {...week.breakName} />
+                      </span>
+                    </div>
+                  )}
+                  {week.days.map((item, column) => (
+                    <div
+                      id={`t-${item.day}`}
+                      class:list={[
+                        'kwt',
+                        `o${column}`,
+                        { open: 'od', break: 'pa', closed: 'zu' }[item.kind],
+                        { alt: item.past, matt: item.faded, auf: week.open?.column === column },
+                      ]}
+                    >
+                      <span class="kwg">
+                        <T {...item.weekday} />
+                      </span>
+                      <span class="kwn display">
+                        <T {...item.number} free />
+                      </span>
+                      <span class="kwu">
+                        {item.time && (
+                          <span>
+                            <T {...item.time} />
+                          </span>
+                        )}
+                        {item.note && (
+                          <span>
+                            <T {...item.note} />
+                          </span>
+                        )}
+                      </span>
+                      {item.areas.length > 0 && (
+                        <span class:list={['kwi', { eins: item.single }]}>
+                          {item.areas.map((area) => (
+                            <Icon {...icon(area)} class={area.chosen ? 'an' : ''} />
+                          ))}
+                          {item.single && (
+                            <span>
+                              <T {...item.single} />
+                            </span>
+                          )}
+                        </span>
+                      )}
+                      {item.hint && (
+                        <span class="kwi leer">
+                          <T {...item.hint} />
+                        </span>
+                      )}
+                      {item.selectable && (
+                        <a
+                          class="kwb"
+                          data-soft
+                          href={to({ day: week.open?.column === column ? '' : item.day })}
+                          aria-label={pick(item.label, lang)}
+                          aria-expanded={week.open?.column === column ? 'true' : 'false'}
+                        />
+                      )}
+                    </div>
+                  ))}
+                  {week.open && (
+                    <div class={`kwo p${week.open.column}`}>
+                      <div>
+                        <p class="display">
+                          <T {...week.open.title} />
+                        </p>
+                        <p class="mono">
+                          <T {...week.open.time} />
+                        </p>
+                      </div>
+                      <div>
+                        <h3>
+                          {week.open.areas.length ? (
+                            <T de="Betreuung vor Ort" en="On-site support" />
+                          ) : (
+                            <T de="Betreuung noch offen" en="Support not set yet" />
+                          )}
+                        </h3>
+                        {week.open.areas.length > 0 && (
+                          <ul>
+                            {week.open.areas.map((area) => (
+                              <li>
+                                <Icon {...icon(area)} class={area.chosen ? 'an' : ''} />
+                                <span>
+                                  <T {...area.name} />
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <p>
+                          {week.open.areas.length ? (
+                            <T de="Komm einfach vorbei, ohne Anmeldung." en="Just drop by, no sign-up needed." />
+                          ) : (
+                            <T
+                              de="Wer betreut, wird noch eingetragen. Vorbeikommen kannst du trotzdem."
+                              en="We haven't entered the supervisors yet. You can still drop by."
+                            />
+                          )}
+                        </p>
+                      </div>
+                      <a class="kzu" data-soft href={to({ day: '' })}>
+                        <T de="Schließen" en="Close" />
+                      </a>
+                    </div>
+                  )}
+                  {week.extras.map((extra) => (
+                    <div class="kwd">
+                      <strong>
+                        <T {...extra.day} />
+                      </strong>
+                      <p>
+                        <b>
+                          <T {...extra.title} />
+                        </b>
+                        <span>
+                          <T {...extra.detail} />
+                        </span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ))}
+            {(view.hasMore || choice.all) && (
+              <a class="kalt kmehr" data-soft href={to({ all: !choice.all, day: '' })}>
+                {choice.all ? <T de="Weniger anzeigen" en="Show less" /> : <T de="Mehr anzeigen" en="Show more" />}
+              </a>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  )}
+  <section class="kabo">
+    <h2 class="display">
+      <T de="Nichts verpassen" en="Never miss a date" />
+    </h2>
+    <div>
+      <p class="lead">
+        <T
+          de="Hol dir die Open Days in deinen eigenen Kalender. Änderungen und Absagen kommen automatisch mit."
+          en="Add the Open Days to your own calendar. Changes and cancellations update automatically."
+        />
+      </p>
+      <a class="button" href={feed.replace(/^https?:/, 'webcal:')}>
+        <T de="Kalender abonnieren" en="Subscribe to calendar" /> <Arrow />
+      </a>
+      <a class="link" href={feed}>
+        <T de="Adresse zum Kopieren (iCal)" en="Address to copy (iCal)" />
+      </a>
+    </div>
+  </section>
+</Page>

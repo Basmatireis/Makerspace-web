@@ -1,0 +1,76 @@
+---
+// A single print. Mails about a finished print lead here.
+import PrintFiles from '../../../../components/PrintFiles.astro';
+import T from '../../../../components/T.astro';
+import AccountPage from '../../../../layouts/AccountPage.astro';
+import { forVisitor, isId } from '../../../../lib/account/client';
+import { clock, lengthOf, printStatus } from '../../../../lib/account/view';
+import { fullDate } from '../../../../lib/dates';
+import { href } from '../../../../lib/routes';
+import { modelFor } from '../../../../lib/site';
+import { untranslated } from '../../../../lib/text';
+
+const { lang } = Astro.locals;
+const { id } = Astro.params;
+if (!isId(id)) return Astro.rewrite('/404');
+const loaded = await forVisitor(Astro, (account) => Promise.all([account.profile(), account.print(id)]));
+if (loaded instanceof Response) return loaded;
+const [profile, print] = loaded;
+const status = printStatus(print);
+---
+
+<AccountPage profile={profile} title={untranslated(print.title)} tab="/konto/jobs">
+  <section class="kjob">
+    <div class="kjbild">
+      <canvas
+        data-m={modelFor(print.machineName, '3D-Druck')}
+        data-gross=""
+        data-farbe="#171131"
+        role="img"
+        aria-label={print.machineName}
+      ></canvas>
+    </div>
+    <div class="kjinfo">
+      <a class="link" href={href(lang, '/konto/jobs')}>
+        <T de="Zu allen Jobs" en="To all jobs" />
+      </a>
+      <h2 class="display">{print.title}</h2>
+      <span class={`kz ${status.tone}`}>
+        <T {...status.text} />
+      </span>
+      <dl class="kdaten">
+        <div>
+          <dt>
+            <T de="Gerät" en="Machine" />
+          </dt>
+          <dd>{print.machineName}</dd>
+        </div>
+        <div>
+          <dt>
+            <T de="Datum" en="Date" />
+          </dt>
+          <dd>
+            <T {...fullDate(print.startedAt)} free />, <T {...clock(print.startedAt)} free />
+          </dd>
+        </div>
+        {print.durationSeconds !== null && (
+          <div>
+            <dt>
+              <T de="Dauer" en="Duration" />
+            </dt>
+            <dd>
+              <T {...lengthOf(print.durationSeconds)} />
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>
+            <T de="Nummer" en="Number" />
+          </dt>
+          <dd>{print.displayId}</dd>
+        </div>
+      </dl>
+      <PrintFiles print={print} />
+    </div>
+  </section>
+</AccountPage>

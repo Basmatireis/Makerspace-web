@@ -1,0 +1,53 @@
+---
+import Arrow from '../../components/Arrow.astro';
+import Picture from '../../components/Picture.astro';
+import T from '../../components/T.astro';
+import Page from '../../layouts/Page.astro';
+import { onColor } from '../../lib/color';
+import { loadPost } from '../../lib/core/public';
+import { fullDate } from '../../lib/dates';
+import { renderMarkdown, safeLink } from '../../lib/markdown';
+import { href } from '../../lib/routes';
+import { pick } from '../../lib/text';
+
+const { lang } = Astro.locals;
+const post = await loadPost(Astro.params.slug ?? '');
+if (!post) return Astro.rewrite('/404');
+const link = post.linkUrl && post.linkLabel ? safeLink(post.linkUrl, lang) : null;
+---
+
+<Page title={post.title} description={post.summary} image={post.coverImage ?? post.bannerImage} section="/aktuelles">
+  <article>
+    <header class:list={['banner', 'farbig', { bild: post.bannerImage }]} style={onColor(post.color)}>
+      {post.bannerImage && (
+        <figure>
+          <Picture image={post.bannerImage} credit eager />
+        </figure>
+      )}
+      <div>
+        <a class="link" href={href(lang, '/aktuelles')}>
+          <T de="Zurück zu Aktuelles" en="Back to news" />
+        </a>
+        <p class="mono">
+          <time datetime={post.publishedAt}>
+            <T {...fullDate(post.publishedAt)} />
+          </time>
+        </p>
+        <h1 class="display">
+          <T {...post.title} />
+        </h1>
+      </div>
+    </header>
+    <div class="section text">
+      <div
+        lang={lang === 'en' && !post.body.en ? 'de' : undefined}
+        set:html={renderMarkdown(pick(post.body, lang), lang)}
+      />
+      {link && (
+        <a class="button" href={link}>
+          <T {...post.linkLabel!} /> <Arrow />
+        </a>
+      )}
+    </div>
+  </article>
+</Page>

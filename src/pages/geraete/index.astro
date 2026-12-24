@@ -1,0 +1,26 @@
+---
+import Unavailable from '../../components/Unavailable.astro';
+import Workshop from '../../components/Workshop.astro';
+import Page from '../../layouts/Page.astro';
+import { loadDevices, orNull } from '../../lib/core/public';
+import { slugify } from '../../lib/text';
+
+const devices = await orNull(loadDevices());
+if (!devices) Astro.response.status = 503;
+const wanted = Astro.url.searchParams.get('bereich');
+const category = devices?.some((device) => slugify(device.category.de) === wanted) ? wanted! : '';
+---
+
+<Page
+  title={{ de: 'Geräte', en: 'Equipment' }}
+  description={{
+    de: 'Alle Geräte der offenen Werkstatt: 3D-Drucker, Lasercutter, Fräse, Stickmaschine, Elektronik- und Fahrradplatz.',
+    en: 'All the equipment of the open workshop: 3D printers, laser cutter, mill, embroidery machine, electronics and bike corner.',
+  }}
+>
+  {devices ? (
+    <Workshop devices={devices} category={category} />
+  ) : (
+    <Unavailable title={{ de: 'Geräte', en: 'Equipment' }} />
+  )}
+</Page>

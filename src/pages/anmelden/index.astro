@@ -1,0 +1,197 @@
+---
+import Arrow from '../../components/Arrow.astro';
+import T from '../../components/T.astro';
+import Page from '../../layouts/Page.astro';
+import { requestLink } from '../../lib/account/client';
+import { readSession } from '../../lib/account/cookie';
+import { clientOf, Limit } from '../../lib/account/limit';
+import { config, now } from '../../lib/config';
+import { loadOpenDays, orNull } from '../../lib/core/public';
+import { openingAt } from '../../lib/opening';
+import { href } from '../../lib/routes';
+import { ALL_MODELS } from '../../lib/site';
+import type { Text } from '../../lib/text';
+
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+const query = Astro.url.searchParams;
+let problem: Text | null = query.has('abgelaufen') ? { de: 'Melde dich bitte an.', en: 'Please sign in.' } : null;
+let email = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  email = String(form.get('email') ?? '')
+    .trim()
+    .slice(0, 254);
+  // One limit for this page, kept as long as the server runs.
+  const limit = ((globalThis as { signInLimit?: Limit }).signInLimit ??= new Limit(6, 15 * 60_000));
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) {
+    Astro.response.status = 400;
+    problem = { de: 'Diese E-Mail-Adresse stimmt nicht ganz.', en: 'That email address doesn’t look right.' };
+  } else if (!config.websiteKey) {
+    Astro.response.status = 503;
+    problem = { de: 'Die Anmeldung ist noch nicht eingerichtet.', en: 'Signing in is not set up yet.' };
+  } else if (!limit.allow(clientOf(Astro.request, Astro.clientAddress))) {
+    Astro.response.status = 429;
+    problem = {
+      de: 'Das waren viele Versuche. Warte bitte eine Viertelstunde.',
+      en: 'That was a lot of tries. Please wait a quarter of an hour.',
+    };
+  } else {
+    try {
+      await requestLink(email);
+      return Astro.redirect(l('/anmelden?gesendet'), 303);
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : error);
+      Astro.response.status = 503;
+      problem = {
+        de: 'Das hat gerade nicht geklappt. Versuch es bitte in ein paar Minuten noch einmal.',
+        en: 'That didn’t work just now. Please try again in a few minutes.',
+      };
+    }
+  }
+} else if (readSession(Astro.cookies) && !query.has('abgelaufen')) return Astro.redirect(l('/konto'), 303);
+
+const sent = query.has('gesendet') && !problem;
+const isNew = query.has('neu') && !problem;
+const openDays = isNew ? await orNull(loadOpenDays()) : null;
+const action = openDays ? openingAt(openDays, now()).action : { de: 'Zum Kalender', en: 'Go to calendar' };
+const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
+---
+
+<Page title={{ de: 'Anmelden', en: 'Sign in' }} hidden>
+  <section class="login">
+    <div class="lform">
+      <nav class="lwahl" aria-label={lang === 'en' ? 'Sign in or new here' : 'Anmelden oder neu hier'}>
+        <a data-soft href={l('/anmelden')} aria-current={isNew ? undefined : 'true'}>
+          <T de="Anmelden" en="Sign in" />
+        </a>
+        <a data-soft href={l('/anmelden?neu')} aria-current={isNew ? 'true' : undefined}>
+          <T de="Neu hier" en="New here" />
+        </a>
+      </nav>
+      {isNew ? (
+        <div class="stufe an">
+          <h1 class="display">
+            <T de="Neu hier?" en="New here?" />
+          </h1>
+          <p class="lead">
+            <T
+              de="Dein Konto bekommst du beim ersten Besuch im Makerspace."
+              en="You get your account on your first visit to the makerspace."
+            />
+          </p>
+          <ol class="kneu">
+            <li>
+              <span aria-hidden="true">1</span>
+              <p>
+                <strong>
+                  <T de="Komm vorbei" en="Drop by" />
+                </strong>
+                <br />
+                <T
+                  de="Am besten zu einem Open Day. Anmelden musst du dich dafür nicht."
+                  en="Best on an Open Day. You don't need to sign up for that."
+                />
+              </p>
+            </li>
+            <li>
+              <span aria-hidden="true">2</span>
+              <p>
+                <strong>
+                  <T de="Check ein" en="Check in" />
+                </strong>
+                <br />
+                <T
+                  de="Beim ersten Check-in im Makerspace legst du dein Konto mit deiner E-Mail-Adresse an."
+                  en="At your first check-in at the makerspace you create your account with your email address."
+                />
+              </p>
+            </li>
+            <li>
+              <span aria-hidden="true">3</span>
+              <p>
+                <strong>
+                  <T de="Melde dich hier an" en="Sign in here" />
+                </strong>
+                <br />
+                <T
+                  de="Mit derselben Adresse siehst du dann deine Jobs und Kosten."
+                  en="With the same address you'll then see your jobs and costs."
+                />
+              </p>
+            </li>
+          </ol>
+          <a class="button gross" href={l('/kalender')}>
+            <T {...action} /> <Arrow />
+          </a>
+        </div>
+      ) : sent ? (
+        <div class="stufe an">
+          <h1 class="display" role="status">
+            <T de="Schau in deine Mails" en="Check your email" />
+          </h1>
+          <p class="lead">
+            <T
+              de="Wenn es zu dieser Adresse ein Konto gibt, haben wir dir einen Link geschickt. Er gilt 15 Minuten und nur einmal."
+              en="If there is an account for this address, we've sent you a link. It works once and for 15 minutes."
+            />
+          </p>
+          <p class="lead">
+            <T
+              de="Nichts bekommen? Schau auch in den Spam-Ordner."
+              en="Nothing there? Have a look in your spam folder too."
+            />
+          </p>
+          <a class="link" href={l('/anmelden')}>
+            <T de="Andere E-Mail-Adresse" en="Different email address" />
+          </a>
+        </div>
+      ) : (
+        <form class="stufe an" method="post" action={l('/anmelden')}>
+          <h1 class="display">
+            <T de="Anmelden" en="Sign in" />
+          </h1>
+          <p class="lead">
+            <T
+              de="Du bekommst einen Link per E-Mail und brauchst kein Passwort."
+              en="We'll email you a link, so you don't need a password."
+            />
+          </p>
+          {problem && (
+            <p class="fehler" role="alert" id="problem">
+              <T {...problem} />
+            </p>
+          )}
+          <div class="feld">
+            <label for="email">
+              <T de="E-Mail" en="Email" />
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              maxlength="254"
+              autocomplete="email"
+              value={email}
+              aria-describedby={problem ? 'problem' : undefined}
+            />
+          </div>
+          <button type="submit" class="button gross">
+            <T de="Link schicken" en="Send link" /> <Arrow />
+          </button>
+        </form>
+      )}
+    </div>
+    <div class="lteam">
+      <canvas data-m={model} data-gross="" data-farbe="#ffffff" aria-hidden="true" data-keep></canvas>
+      <h2 class="display">
+        <T de="Du gehörst zum Team?" en="Are you on the team?" />
+      </h2>
+      <a class="button gelb" href={config.appUrl}>
+        <T de="Zu Makerspace Core" en="Go to Makerspace Core" /> <Arrow />
+      </a>
+    </div>
+  </section>
+</Page>

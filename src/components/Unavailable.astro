@@ -1,0 +1,21 @@
+---
+// Shown in place of content while Core cannot be reached and nothing was loaded before.
+import type { Text } from '../lib/text';
+import T from './T.astro';
+
+interface Props {
+  title: Text;
+}
+---
+
+<section class="section">
+  <h1 class="display gross-titel">
+    <T {...Astro.props.title} />
+  </h1>
+  <p class="lead">
+    <T
+      de="Das können wir gerade nicht laden. Versuch es bitte in ein paar Minuten noch einmal."
+      en="We can't load this right now. Please try again in a few minutes."
+    />
+  </p>
+</section>

@@ -1,0 +1,94 @@
+---
+import OrderLines from '../../components/OrderLines.astro';
+import T from '../../components/T.astro';
+import AccountPage from '../../layouts/AccountPage.astro';
+import { forVisitor } from '../../lib/account/client';
+import { euro, isZero, orderState } from '../../lib/account/view';
+import { fullDate } from '../../lib/dates';
+import { href } from '../../lib/routes';
+
+const { lang } = Astro.locals;
+const loaded = await forVisitor(Astro, (account) => Promise.all([account.profile(), account.costs()]));
+if (loaded instanceof Response) return loaded;
+const [profile, costs] = loaded;
+const nothingOpen = isZero(costs.openAmount);
+---
+
+<AccountPage profile={profile} title={{ de: 'Deine Kosten', en: 'Your costs' }} tab="/konto/kosten">
+  <section class="kkopf">
+    <div>
+      <p class="mono">
+        <T de="Offen" en="To pay" />
+      </p>
+      <p class="display">
+        <T {...euro(costs.openAmount)} />
+      </p>
+    </div>
+    <p>
+      {nothingOpen ? (
+        <T de="Du hast alles bezahlt." en="Everything is paid." />
+      ) : (
+        <T
+          de="Bezahlen kannst du im Makerspace, zum Beispiel beim nächsten Open Day."
+          en="You can pay at the makerspace, for example at the next Open Day."
+        />
+      )}
+    </p>
+  </section>
+  {(costs.openJobs.length > 0 || costs.openOrders.length > 0) && (
+    <section class="section">
+      <h2 class="display">
+        <T de="Noch zu bezahlen" en="Still to pay" />
+      </h2>
+      {costs.openJobs.length > 0 && (
+        <dl class="ksumme">
+          {costs.openJobs.map((job) => (
+            <div>
+              <dt>
+                <a href={href(lang, `/konto/jobs/${job.id}`)}>{job.title}</a> <br />
+                <small>{job.startedAt && <T {...fullDate(job.startedAt)} free />}</small>
+              </dt>
+              <dd>{job.price !== null && <T {...euro(job.price)} />}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {costs.openOrders.map((order) => (
+        <div>
+          <h3>
+            {order.reference}, <T {...fullDate(order.createdAt)} free />
+          </h3>
+          <OrderLines order={order} links />
+        </div>
+      ))}
+    </section>
+  )}
+  {costs.finishedOrders.length > 0 && (
+    <section class="section">
+      <h2 class="display">
+        <T de="Erledigt" en="Settled" />
+      </h2>
+      <div class="kbelege">
+        {costs.finishedOrders.map((order) => (
+          <div>
+            <details>
+              <summary>
+                <span class="mono">
+                  <T {...fullDate(order.createdAt)} />
+                </span>
+                <span class="bnr">
+                  {order.reference}, <T {...orderState(order)} free />
+                </span>
+                <span class="display">
+                  <T {...euro(order.total)} />
+                </span>
+                <i aria-hidden="true" />
+              </summary>
+              <OrderLines order={order} links />
+            </details>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</AccountPage>

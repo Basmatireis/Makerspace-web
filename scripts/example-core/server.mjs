@@ -163,23 +163,20 @@ const calendar = {
     },
   ],
 };
+const machine = (name, device, status, state = 'unknown', progressPercent = null, remainingMinutes = null) => ({
+  name,
+  device,
+  status,
+  availableFrom: null,
+  state,
+  progressPercent,
+  remainingMinutes,
+});
 const machines = [
-  { name: 'Bambu Lab H2D', device: 'bambu-lab-h2d', state: 'paused', progressPercent: 46, remainingMinutes: 185 },
-  {
-    name: 'Bambu Lab X1C 01',
-    device: 'bambu-lab-x1-carbon',
-    state: 'failed',
-    progressPercent: null,
-    remainingMinutes: null,
-  },
-  {
-    name: 'Bambu Lab X1C 02',
-    device: 'bambu-lab-x1-carbon',
-    state: 'idle',
-    progressPercent: null,
-    remainingMinutes: null,
-  },
-  { name: 'Prusa Core One', device: 'prusa-core-one', state: 'printing', progressPercent: 40, remainingMinutes: 90 },
+  machine('Bambu Lab H2D', 'bambu-lab-h2d', 'in_use', 'paused', 46, 185),
+  { ...machine('Bambu Lab X1C 01', 'bambu-lab-x1-carbon', 'out_of_order', 'idle'), availableFrom: '2027-01-11' },
+  machine('Bambu Lab X1C 02', 'bambu-lab-x1-carbon', 'available', 'idle'),
+  machine('Prusa Core One', 'prusa-core-one', 'in_use', 'printing', 40, 90),
 ];
 
 // ---------- One visitor

@@ -31,3 +31,29 @@ test('the menu opens on a phone', async ({ page, isMobile }) => {
   await page.getByRole('link', { name: 'Kalender', exact: true }).click();
   await expect(page).toHaveURL('/kalender');
 });
+
+test('boxes fill every row, whatever their number', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [390, 900, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const gaps = await page.evaluate(() => {
+      const found: string[] = [];
+      for (const name of ['termine', 'live', 'arten', 'kacheln']) {
+        const box = document.querySelector<HTMLElement>(`.${name}`)!;
+        const first = box.firstElementChild!;
+        for (let count = 1; count <= 10; count++) {
+          box.replaceChildren(...Array.from({ length: count }, () => first.cloneNode(true)));
+          const free = new Map<number, number>();
+          for (const item of box.children) {
+            const { top, right } = item.getBoundingClientRect();
+            free.set(top, box.getBoundingClientRect().right - right);
+          }
+          if ([...free.values()].some((space) => space > 3)) found.push(`${count} in .${name}`);
+        }
+      }
+      return found;
+    });
+    expect(gaps, `at ${width} px`).toEqual([]);
+    await page.reload();
+  }
+});

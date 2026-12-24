@@ -315,16 +315,59 @@ main a.hinweis:not([data-soft]):hover {
   color: var(--tinte);
   pointer-events: none;
 }
+/* Boxes with lines between them. At most --n stand side by side, and the last row fills the width whatever their number. */
+.termine,
+.live,
+.arten,
+.kacheln {
+  --n: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+}
+.termine > *,
+.live > *,
+.arten > *,
+.kacheln > * {
+  flex: 1 1 calc(100% / var(--n) - 1px);
+  min-width: 0;
+}
 .termine,
 .live,
 .arten {
-  display: grid;
-  gap: 1px;
   background: var(--rand);
   border: 1px solid var(--rand);
 }
-.termine {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+.arten {
+  --n: 6;
+}
+@media (min-width: 1101px) {
+  /* Three in a row instead of one left over */
+  .live:has(> :nth-child(5):last-child),
+  .live:has(> :nth-child(6):last-child),
+  .live:has(> :nth-child(9):last-child) {
+    --n: 3;
+  }
+}
+@media (max-width: 1100px) {
+  .termine,
+  .live,
+  .kacheln {
+    --n: 2;
+  }
+  .arten {
+    --n: 3;
+  }
+}
+@media (max-width: 560px) {
+  .termine,
+  .live,
+  .kacheln {
+    --n: 1;
+  }
+  .arten {
+    --n: 2;
+  }
 }
 .termine a {
   color: var(--ink);
@@ -413,9 +456,6 @@ main a.hinweis:not([data-soft]):hover {
 .marke.aus,
 .wgruppe em.aus {
   background: var(--pause);
-}
-.arten {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
 }
 .arten a {
   background: var(--grund);

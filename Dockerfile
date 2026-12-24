@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1
 
 # The build result is plain JavaScript, so it is made once on the build platform.
-FROM --platform=$BUILDPLATFORM node:26.13.1-alpine3.24 AS build
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine3.24 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
 RUN npm run build
 
-FROM node:26.13.1-alpine3.24
+FROM node:26.15.1-alpine3.24
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321
 COPY --from=build /app/package.json ./

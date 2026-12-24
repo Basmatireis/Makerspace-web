@@ -3,6 +3,7 @@ import type { Device, Machine } from '../lib/core/types';
 import { timeOf } from '../lib/dates';
 import { viewMachine } from '../lib/machines';
 import { now } from '../lib/config';
+import StatusSign from './StatusSign.astro';
 import T from './T.astro';
 
 interface Props {
@@ -34,7 +35,8 @@ const time = timeOf(now());
           <i style={`width:${view.percent}%`} />
         </div>
         <div class="zustand">
-          <span class={`marke ${view.tone}`}>
+          <span class={`wst ${view.tone}`}>
+            <StatusSign tone={view.tone} percent={view.percent} />
             <T {...view.state} />
           </span>
           {view.progress && (

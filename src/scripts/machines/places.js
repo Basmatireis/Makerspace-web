@@ -2,6 +2,7 @@
 // name: label, model: its key in Raum.GERAETE, part: a function of room-model.js with its box [x0,y0,z0,x1,y1,z1]
 // point: what the label points to (default: top centre)
 // view: centre x, y, z, turn, tilt, visible width in cm
+/** @type {Record<string, { name: string[] } & Record<string, unknown>>} */
 export const PLACES = {
   'bambu-lab-h2d': { name: ['Bambu Lab H2D'], model: 'h2d', view: [156, 812, 88, -0.04, 0.24, 170] },
   'bambu-lab-x1-carbon': { name: ['X1 Carbon'], model: 'x1c', view: [50, 812, 78, 0.3, 0.3, 170] },
@@ -14,7 +15,7 @@ export const PLACES = {
   },
   'muse-a3': { name: ['Lasercutter', 'Laser cutter'], model: 'muse', view: [50, 182, 92, 1.2, 0.5, 230] },
   vinylcutter: { name: ['Vinylcutter', 'Vinyl cutter'], model: 'folie', view: [226, 464, 84, 2.5, 0.5, 190] },
-  minimill: { name: ['CNC-Fräse', 'CNC mill'], model: 'minimill', view: [57, 410, 115, 1.45, 0.36, 215] },
+  'minimill-pro': { name: ['CNC-Fräse', 'CNC mill'], model: 'minimill', view: [57, 410, 115, 1.45, 0.36, 215] },
   drehbank: { name: ['Drehbank', 'Lathe'], model: 'drehbank', view: [398, 32, 95, 0.25, 0.4, 230] },
   'eufymake-e1': { name: ['UV-Drucker', 'UV printer'], model: 'uv', view: [226, 529, 92, 1.15, 0.45, 190] },
   'epson-sc-f100': {
@@ -55,6 +56,9 @@ export const PLACES = {
   },
 };
 
+// The same mill under the name it had before
+PLACES.minimill = PLACES['minimill-pro'];
+
 // A phone has no room for all names at once: it shows areas, and a tap moves closer.
 export const ZONES = [
   {
@@ -67,7 +71,7 @@ export const ZONES = [
     name: ['Laser und Fräse', 'Laser and mill'],
     point: [55, 290, 125],
     view: [55, 300, 105, 1.2, 0.5, 330],
-    devices: ['muse-a3', 'minimill'],
+    devices: ['muse-a3', 'minimill', 'minimill-pro'],
   },
   {
     name: ['Textil', 'Textiles'],

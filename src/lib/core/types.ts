@@ -94,7 +94,88 @@ export interface OpenDay {
 export interface Calendar {
   breaks: { name: string; startsOn: string; endsOn: string }[];
   holidays: { date: string; name: string }[];
-  events: { title: string; startsAt: string; endsAt: string; location: string }[];
+  events: CalendarEvent[];
   /** Every competency this website may show, planned or not. Older versions of Core do not send it. */
   competencies?: OpenDay['competencies'];
+}
+/** A public event, or one entry of its programme. The optional parts are missing in older versions of Core. */
+export interface CalendarEvent {
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  location: string;
+  publicId?: string;
+  titleEn?: string | null;
+  locationEn?: string | null;
+  color?: string;
+}
+
+export type EventStatus = 'draft' | 'confirmed' | 'completed' | 'cancelled';
+export interface EventSummary {
+  publicId: string;
+  title: Text;
+  description: Text | null;
+  location: Text | null;
+  color: string;
+  status: EventStatus;
+  startsAt: string;
+  endsAt: string;
+  registration: { state: 'open' | 'full' | 'members_only' | 'closed'; freePlaces: number | null } | null;
+}
+export type PublicSignup = 'none' | 'verified' | 'anonymous';
+export interface EventSession {
+  id: string;
+  name: string;
+  nameEn: string | null;
+  location: string | null;
+  locationEn: string | null;
+  description: string | null;
+  descriptionEn: string | null;
+  startsAt: string;
+  endsAt: string;
+}
+export interface EventRequirement {
+  id: string;
+  name: string;
+  description: string | null;
+  requiredCount: number;
+  filledCount: number;
+  remainingCount: number;
+  availability: 'available' | 'full' | 'not_open' | 'closed' | 'authenticated_only';
+  publicSignup: PublicSignup;
+}
+export interface EventShift {
+  id: string;
+  sessionId: string | null;
+  name: string;
+  description: string | null;
+  startsAt: string;
+  endsAt: string;
+  requirements: EventRequirement[];
+}
+/** Places for visitors: of the whole event, or of one entry of the programme or one shift. */
+export interface EventAttendance {
+  id: string;
+  sessionId: string | null;
+  shiftId: string | null;
+  capacity: number | null;
+  freePlaces: number | null;
+  publicSignup: PublicSignup;
+  open: boolean;
+}
+export interface PublicEvent {
+  title: string;
+  titleEn: string | null;
+  description: string | null;
+  descriptionEn: string | null;
+  location: string | null;
+  locationEn: string | null;
+  color: string;
+  status: EventStatus;
+  publicSignupEnabled: boolean;
+  hasBanner: boolean;
+  sessions: EventSession[];
+  shifts: EventShift[];
+  files: { id: string; description: string | null; originalFilename: string; contentType: string; sizeBytes: number }[];
+  attendance: EventAttendance[];
 }

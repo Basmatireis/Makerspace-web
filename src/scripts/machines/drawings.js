@@ -509,7 +509,7 @@ const REIHE=5,BLENDE=.3;
 // Kein Modell dreht sich von selbst oder unter der Maus. Große (data-gross) arbeiten und lassen sich ziehen.
 function kacheln(wurzel){for(const el of wurzel.querySelectorAll('canvas[data-m]')){if(el._los){el._los();continue}
  const gross=el.hasAttribute('data-gross');let ist=0,soll=0,roh=0,t=null,letzt=0,zieh=null,nr=0,rt=0,war='';
- const lauf=z=>{roh=0;if(!el.isConnected)return;const dt=Math.min(.05,(z-letzt)/1000||0);letzt=z;ist+=(soll-ist)*.13;if(Math.abs(soll-ist)<.003)ist=soll;const lebt=gross&&!ruhig.matches;
+ const lauf=z=>{roh=0;if(!el.isConnected)return;const dt=Math.min(.05,(z-letzt)/1000||0);letzt=z;ist+=(soll-ist)*.13;if(Math.abs(soll-ist)<.003)ist=soll;const lebt=gross&&!ruhig.matches&&el.dataset.still!=='ja';
   const reihe=(el.dataset.reihe||'').split(',').filter(Boolean);
   if(reihe.length&&lebt&&el._sicht!==false&&zieh===null&&!ist){rt+=dt;if(rt>REIHE){rt=0;nr++}}
   el._nun=reihe.length?reihe[nr%reihe.length]:'';const nun=el._nun||el.dataset.m;if(nun!==war){war=nun;t=null;rt=0}

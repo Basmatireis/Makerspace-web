@@ -1,25 +1,11 @@
 import type { APIContext, AstroGlobal } from 'astro';
-import { config } from '../config';
+import { call } from '../core/call';
 import { CoreError } from '../core/public';
 import { href } from '../routes';
 import { dropSession, isAccountPath, readSession, rememberReturn } from './cookie';
 import type { Costs, JobDetail, JobList, NotificationSettings, Print, Profile, WebsiteSession } from './types';
 
 type Context = APIContext | AstroGlobal;
-
-/** Calls Core for the visitor accounts. The key and the session stay on this server. */
-async function call(path: string, init: RequestInit & { session?: string } = {}): Promise<Response> {
-  const headers = new Headers(init.headers);
-  headers.set('x-website-key', config.websiteKey);
-  if (init.session) headers.set('authorization', `Bearer ${init.session}`);
-  if (init.body) headers.set('content-type', 'application/json');
-  return fetch(`${config.coreUrl}/api/v1${path}`, {
-    ...init,
-    headers,
-    redirect: 'error',
-    signal: init.signal ?? AbortSignal.timeout(10_000),
-  });
-}
 
 /** Asks Core to mail a link. Core answers the same whether there is an account or not. */
 export async function requestLink(email: string): Promise<void> {

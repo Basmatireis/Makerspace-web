@@ -21,10 +21,12 @@ export const needsAppointment = (kind: { de: string }) => kind.de.toLowerCase().
 interface Area {
   icon: string;
   model: string;
+  /** All drawn machines it can be done with, if there are several */
+  models?: string[];
 }
 // Competencies of Core, by the slug of their name: icon in public/images/icons.svg and drawn machine.
 const AREAS: [RegExp, Area][] = [
-  [/3d-?druck/, { icon: 'druck', model: 'x1c' }],
+  [/3d-?druck/, { icon: 'druck', model: 'x1c', models: ['x1c', 'h2d', 'core'] }],
   [/laser/, { icon: 'laser', model: 'muse' }],
   [/stick/, { icon: 'sticken', model: 'pr1055x' }],
   [/fraes|cnc/, { icon: 'fraesen', model: 'minimill' }],
@@ -38,7 +40,7 @@ const AREAS: [RegExp, Area][] = [
   [/scan/, { icon: 'scan', model: 'einscan' }],
   [/bohr|werkzeug|holz/, { icon: 'bohren', model: 'bohrmaschine' }],
 ];
-const OTHER: Area = { icon: 'bohren', model: 'werkbank' };
+const OTHER: Area = { icon: 'bohren', model: 'werkbank', models: [] };
 
 /** Icon, drawn machine and place in the list for a competency. */
 export function areaOf(label: string): Area & { slug: string; order: number } {
@@ -73,11 +75,20 @@ const MODELS: Record<string, string> = {
 };
 export const ALL_MODELS = Object.values(MODELS);
 
+/** The drawn machine of a device in Core, if this website has one. */
+const drawnDevice = (slug: string) => Object.entries(MODELS).find(([device]) => slug.includes(device))?.[1];
+
+/** Whether something can be done with a device, by the label of the competency and the slug of the device. */
+export function usesDevice(label: string, device: string): boolean {
+  const { model, models = [model] } = areaOf(label);
+  return models.includes(drawnDevice(device) ?? '');
+}
+
 /** The drawn machine for a machine name or process, for example of a job. */
 export function modelFor(name: string, process = ''): string {
   const slug = slugify(name);
-  const exact = Object.entries(MODELS).find(([device]) => slug.includes(device));
-  if (exact) return exact[1];
+  const exact = drawnDevice(slug);
+  if (exact) return exact;
   if (/h2d/.test(slug)) return 'h2d';
   if (/x1-?c/.test(slug)) return 'x1c';
   if (/prusa|core-one/.test(slug)) return 'core';

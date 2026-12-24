@@ -133,7 +133,13 @@ const PLAN = {
   '2027-04-06': 'fahrrad',
   '2027-04-07': 'am druck fraesen drehen bohren',
 };
-const openDays = Object.entries(PLAN).map(([day, plan], n) => {
+// One day has two Open Days, and one is on a Saturday.
+const MORE = [
+  ['2027-03-10', 'am laser sticken'],
+  ['2027-03-10', 'druck fraesen loeten'],
+  ['2027-03-13', 'am fahrrad drehen bohren'],
+];
+const openDays = [...Object.entries(PLAN), ...MORE].map(([day, plan], n) => {
   const words = plan.split(' ').filter(Boolean);
   const [from, to] = words[0] === 'am' ? ['09:00', '12:00'] : ['16:00', '19:00'];
   const slot = { startsAt: vienna(day, from), endsAt: vienna(day, to) };
@@ -160,15 +166,223 @@ const calendar = {
     { date: '2027-01-01', name: 'Neujahr' },
     { date: '2027-01-06', name: 'Heilige Drei Könige' },
   ],
-  events: [
-    {
-      title: 'Monatliche Sitzung',
-      startsAt: vienna('2027-01-14', '19:00'),
-      endsAt: vienna('2027-01-14', '20:30'),
-      location: 'Makerspace, Inffeldgasse 11',
-    },
-  ],
+  events: [],
 };
+// ---------- Events. Their ids stand for the long random ones of Core.
+const publicId = (n) => String(n).padStart(43, 'E');
+const session = (n, name, nameEn, day, from, to, description = null) => ({
+  id: id(n),
+  name,
+  nameEn,
+  location: null,
+  locationEn: null,
+  description,
+  descriptionEn: null,
+  startsAt: vienna(day, from),
+  endsAt: vienna(day, to),
+});
+const requirement = (n, name, requiredCount, filledCount, availability = 'available', publicSignup = 'verified') => ({
+  id: id(n),
+  name,
+  description: null,
+  requiredCount,
+  filledCount,
+  remainingCount: requiredCount - filledCount,
+  availability,
+  publicSignup,
+});
+const places = (n, sessionId, capacity, freePlaces, publicSignup) => ({
+  id: id(n),
+  sessionId,
+  shiftId: null,
+  capacity,
+  freePlaces,
+  publicSignup,
+  open: true,
+});
+const event = (n, title, titleEn, color, values) => ({
+  publicId: publicId(n),
+  title,
+  titleEn,
+  description: null,
+  descriptionEn: null,
+  location: 'Makerspace',
+  locationEn: null,
+  color,
+  status: 'confirmed',
+  timeZone: 'Europe/Vienna',
+  publicSignupEnabled: true,
+  hasBanner: false,
+  sessions: [],
+  shifts: [],
+  files: [],
+  attendance: [],
+  ...values,
+});
+const shift = (n, name, day, from, to, description, requirements) => ({
+  id: id(n),
+  sessionId: null,
+  name,
+  description,
+  startsAt: vienna(day, from),
+  endsAt: vienna(day, to),
+  requirements,
+});
+const events = [
+  event(1, 'Last Minute: Weihnachtsgeschenke', 'Last minute: Christmas presents', '#6929c4', {
+    status: 'completed',
+    location: 'Inffeld 16b',
+    description: 'Eine Woche vor Weihnachten haben wir bis in die Nacht Geschenke gemacht.',
+    descriptionEn: 'One week before Christmas we made presents until late at night.',
+    sessions: [session(3001, 'Geschenke machen', 'Making presents', '2026-12-17', '17:00', '23:00')],
+  }),
+  event(2, 'Repair-Café', 'Repair café', '#198038', {
+    description:
+      'Bring mit, was nicht mehr geht. Wir reparieren es gemeinsam.\n\nErsatzteile haben wir nur für die häufigsten Fälle. Wenn du schon weißt, was kaputt ist, bring das Teil am besten gleich mit.',
+    descriptionEn:
+      'Bring what no longer works. We’ll fix it together.\n\nWe only have spare parts for the most common cases. If you already know what is broken, it’s best to bring the part with you.',
+    sessions: [
+      session(3002, 'Ankommen und anschauen', 'Arrive and take a look', '2027-01-13', '17:00', '17:30'),
+      session(3003, 'Gemeinsam reparieren', 'Repair together', '2027-01-13', '17:30', '20:00'),
+    ],
+    shifts: [
+      shift(3101, 'Reparieren', '2027-01-13', '17:00', '20:00', 'Du hilfst Gästen an einem Platz.', [
+        requirement(3201, 'Elektronik', 3, 2),
+        requirement(3202, 'Fahrrad', 2, 2, 'full'),
+        requirement(3203, 'Lötplatz betreuen', 1, 0, 'authenticated_only', 'none'),
+      ]),
+      shift(3102, 'Vor dem Start', '2027-01-13', '16:30', '18:00', null, [
+        requirement(3204, 'Empfang', 2, 1, 'available', 'anonymous'),
+      ]),
+    ],
+  }),
+  event(3, 'Stick-Workshop', 'Embroidery workshop', '#9f1853', {
+    description:
+      'Du bringst ein einfaches Bild mit und gehst mit einem bestickten T-Shirt nach Hause. Vorwissen brauchst du keines.\n\nNimm ein T-Shirt aus fester Baumwolle mit. Garn ist da.',
+    descriptionEn:
+      'You bring a simple picture and go home wearing an embroidered T-shirt. You don’t need any experience.\n\nBring a T-shirt made of sturdy cotton. We have the thread.',
+    sessions: [
+      session(3004, 'Bild wird Stickmuster', 'From picture to pattern', '2027-01-15', '16:30', '17:15'),
+      session(3005, 'Sticken', 'Embroidery', '2027-01-15', '17:15', '19:00'),
+    ],
+    attendance: [places(3301, null, 8, 3, 'verified')],
+    files: [
+      {
+        id: id(3401),
+        description: null,
+        originalFilename: 'so-bereitest-du-dein-motiv-vor.pdf',
+        contentType: 'application/pdf',
+        sizeBytes: 240_000,
+      },
+    ],
+  }),
+  event(4, 'Monatliche Sitzung', 'Monthly meeting', '#1192e8', {
+    location: 'Makerspace, Inffeldgasse 11',
+    sessions: [
+      session(3006, 'Sitzung im Jänner', null, '2027-01-14', '19:00', '20:30'),
+      session(3007, 'Sitzung im März', null, '2027-03-11', '19:00', '20:30'),
+    ],
+  }),
+  event(5, 'Löt-Workshop', 'Soldering workshop', '#ee538b', {
+    description: 'Zwei Kurse, ein Blinker: Du nimmst ihn fertig mit.',
+    descriptionEn: 'Two courses, one blinking light: you take it home with you.',
+    hasBanner: true,
+    sessions: [
+      session(3008, 'Zum ersten Mal löten', 'Soldering for the first time', '2027-03-12', '16:00', '17:00'),
+      session(3009, 'Kleine Bauteile löten', 'Soldering small parts', '2027-03-12', '17:00', '18:00'),
+    ],
+    attendance: [places(3302, id(3008), 8, 0, 'anonymous'), places(3303, id(3009), 8, 5, 'anonymous')],
+  }),
+  event(6, 'Siebdruck-Abend', 'Screen printing evening', '#002d9c', {
+    status: 'cancelled',
+    description: 'Wir suchen einen neuen Termin. Sobald er fix ist, steht er hier.',
+    sessions: [session(3010, 'Drucken', 'Printing', '2027-05-26', '17:00', '20:00')],
+  }),
+];
+const textOf = (de, en) => (de === null ? null : { de, en });
+function eventSummary(item) {
+  const free = item.attendance.map((place) => place.freePlaces);
+  const freePlaces = free.reduce((sum, count) => sum + count, 0);
+  return {
+    publicId: item.publicId,
+    title: textOf(item.title, item.titleEn),
+    description: textOf(item.description, item.descriptionEn),
+    location: textOf(item.location, item.locationEn),
+    color: item.color,
+    status: item.status,
+    startsAt: item.sessions[0].startsAt,
+    endsAt: item.sessions.at(-1).endsAt,
+    registration: free.length ? { state: freePlaces ? 'open' : 'full', freePlaces } : null,
+  };
+}
+calendar.events = events
+  .filter((item) => item.status !== 'cancelled')
+  .flatMap((item) => {
+    const { publicId, title, titleEn, color, location, locationEn } = item;
+    const { startsAt, endsAt } = eventSummary(item);
+    // Each date of the meeting is an entry of its own.
+    const dates = item.title.includes('Sitzung') ? item.sessions : [{ startsAt, endsAt }];
+    return dates.map((date) => ({
+      publicId,
+      title,
+      titleEn,
+      color,
+      location,
+      locationEn,
+      startsAt: date.startsAt,
+      endsAt: date.endsAt,
+    }));
+  });
+export const EVENT_CODE = '123456';
+const EVENT_TOKEN = 'T'.repeat(43);
+/** Sign-ups made since the start, by the kind of link they got. */
+const signups = { helper: null, guest: null };
+
+/** Everything visitors may send about events. Null if the path is something else. */
+async function eventRequest(path, request) {
+  const [, eventId, action, placeId] =
+    path.match(/^\/public\/events\/([\w-]{43})\/(email-codes|signups|attendance)(?:\/([0-9a-f-]+)\/registrations)?$/) ??
+    [];
+  const current = path.match(/^\/public\/event-(signups|registrations)\/current(\/cancel)?$/);
+  if (current) {
+    if (request.headers['x-event-signup-token'] !== EVENT_TOKEN) return [401, { code: 'unauthorized' }];
+    const kind = current[1] === 'signups' ? 'helper' : 'guest';
+    const giveBack = signups[kind];
+    if (!giveBack) return [404, { code: 'not_found' }];
+    if (!current[2]) return [200, { status: 'active', version: 1 }];
+    await bodyOf(request);
+    giveBack();
+    signups[kind] = null;
+    return kind === 'helper' ? [200, { status: 'cancelled', version: 2 }] : [204];
+  }
+  if (request.method !== 'POST' || !action) return null;
+  const body = await bodyOf(request);
+  const item = events.find((entry) => entry.publicId === eventId);
+  if (!item) return [404, { code: 'not_found' }];
+  if (action === 'email-codes') {
+    console.log(`Example mail to ${body.email}: ${EVENT_CODE}`);
+    return [204];
+  }
+  const helps = item.shifts.flatMap((entry) => entry.requirements).find((entry) => entry.id === body.requirementId);
+  const place = item.attendance.find((entry) => entry.id === placeId);
+  const mode = (helps ?? place)?.publicSignup;
+  if (!mode) return [404, { code: 'not_found' }];
+  if (body.anonymous ? mode !== 'anonymous' : body.emailCode !== EVENT_CODE)
+    return [422, { code: 'email_code_invalid' }];
+  if ((helps ? helps.remainingCount : place.freePlaces) < 1) return [409, { code: 'signup_unavailable' }];
+  const take = (count) => {
+    if (helps) {
+      helps.remainingCount -= count;
+      helps.filledCount += count;
+    } else place.freePlaces -= count;
+  };
+  take(1);
+  if (body.anonymous) return [201, { managementUrl: null }];
+  signups[helps ? 'helper' : 'guest'] = () => take(-1);
+  const page = helps ? 'signup' : 'registration';
+  return [201, { managementUrl: `https://website.example/events/${page}/manage#token=${EVENT_TOKEN}` }];
+}
+
 const machine = (name, device, status, state = 'unknown', progressPercent = null, remainingMinutes = null) => ({
   name,
   device,
@@ -183,6 +397,14 @@ const machines = [
   { ...machine('Bambu Lab X1C 01', 'bambu-lab-x1-carbon', 'out_of_order', 'idle'), availableFrom: '2027-01-11' },
   machine('Bambu Lab X1C 02', 'bambu-lab-x1-carbon', 'available', 'idle'),
   machine('Prusa Core One', 'prusa-core-one', 'in_use', 'printing', 40, 90),
+  machine('EinScan-SP V2', 'einscan-sp-v2', 'available'),
+  machine('Muse A3', 'muse-a3', 'in_use'),
+  { ...machine('Vinylcutter', 'vinylcutter', 'maintenance'), availableFrom: '2027-01-12' },
+  { ...machine('MINImill PRO', 'minimill-pro', 'out_of_order'), availableFrom: '2027-01-20' },
+  machine('Drehbank', 'drehbank', 'available'),
+  machine('eufyMake E1', 'eufymake-e1', 'available'),
+  machine('Epson SC-F100', 'epson-sc-f100', 'available'),
+  machine('Brother PR1055X', 'brother-pr1055x', 'available'),
 ];
 
 // ---------- One visitor
@@ -358,6 +580,16 @@ function publicAnswer(path, url) {
     const limit = Number(url.searchParams.get('limit') ?? 12);
     return { notice, posts: posts.slice(offset, offset + limit), total: posts.length };
   }
+  if (path === '/public/website/events') {
+    const past = url.searchParams.get('scope') === 'past';
+    const items = events
+      .map(eventSummary)
+      .filter((item) => item.endsAt <= NOW === past)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt) * (past ? -1 : 1));
+    return { items, hasMore: false };
+  }
+  const wanted = path.match(/^\/public\/events\/([\w-]{43})$/)?.[1];
+  if (wanted) return events.find((item) => item.publicId === wanted);
   const slug = path.match(/^\/public\/website\/posts\/([a-z0-9-]+)$/)?.[1];
   if (slug) {
     const post = posts.find((item) => item.slug === slug);
@@ -411,6 +643,19 @@ export function startExampleCore(port = 4400) {
         response.writeHead(200, { 'content-type': 'image/png' });
         return response.end(png(450, 300, Number(picture)));
       }
+      if (/^\/public\/events\/[\w-]{43}\/banner$/.test(path)) {
+        response.writeHead(200, { 'content-type': 'image/png' });
+        return response.end(png(900, 600, 2));
+      }
+      if (/^\/public\/events\/[\w-]{43}\/files\//.test(path)) {
+        response.writeHead(200, {
+          'content-type': 'application/pdf',
+          'content-disposition': 'attachment; filename="so-bereitest-du-dein-motiv-vor.pdf"',
+        });
+        return response.end('Example file content');
+      }
+      const sent = await eventRequest(path, request);
+      if (sent) return json(...sent);
       const answer = publicAnswer(path, url);
       return json(answer ? 200 : 404, answer);
     }

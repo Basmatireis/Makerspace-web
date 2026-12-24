@@ -1,0 +1,25 @@
+---
+// The sign in front of the state of a machine. Every state has its own shape, so nobody needs to see the colour.
+import { SIGNS, progressSign } from '../scripts/machines/signs.js';
+import type { MachineView } from '../lib/machines';
+
+interface Props {
+  tone: MachineView['tone'];
+  percent?: number;
+  class?: string;
+}
+const { tone, percent = 0, class: name = 'wz' } = Astro.props;
+---
+
+<svg
+  class={name}
+  aria-hidden="true"
+  width="16"
+  height="16"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.7"
+  stroke-linejoin="round"
+  set:html={tone === 'lauf' ? progressSign(percent) : SIGNS[tone]}
+/>

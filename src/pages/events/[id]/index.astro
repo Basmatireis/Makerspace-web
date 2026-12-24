@@ -1,0 +1,248 @@
+---
+import PlaceButton from '../../../components/PlaceButton.astro';
+import PlaceForm from '../../../components/PlaceForm.astro';
+import T from '../../../components/T.astro';
+import Unavailable from '../../../components/Unavailable.astro';
+import Page from '../../../layouts/Page.astro';
+import { eventColors, eventStyle } from '../../../lib/color';
+import { now } from '../../../lib/config';
+import { loadEvent, orNull } from '../../../lib/core/public';
+import type { PublicEvent } from '../../../lib/core/types';
+import { signUp } from '../../../lib/event-signup';
+import { allPlaces, longestWord, modelOf, paragraphs, shortText, viewEvent } from '../../../lib/events';
+import { href } from '../../../lib/routes';
+import type { Text } from '../../../lib/text';
+
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+const id = Astro.params.id!;
+let event: PublicEvent | null = null;
+let away = false;
+try {
+  event = await loadEvent(id);
+  if (!event) return Astro.rewrite('/404');
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  away = true;
+  Astro.response.status = 503;
+}
+let view = event && viewEvent(event, now());
+const wanted = Astro.url.searchParams.get('platz');
+const place = view && wanted ? allPlaces(view).find((item) => item.id === wanted) : undefined;
+const signup = place?.free ? await signUp(Astro, id, place) : null;
+// The number of free places has changed.
+if (signup?.step === 'done') {
+  const fresh = await orNull(loadEvent(id));
+  if (fresh) view = viewEvent(fresh, now());
+}
+const formFor = (placeId: string | undefined) => (signup && signup.place.id === placeId ? signup : null);
+
+const colors = event && eventColors(event.color);
+const size = (bytes: number) =>
+  bytes < 1e6
+    ? `${Math.max(1, Math.round(bytes / 1000))} kB`
+    : `${(bytes / 1e6).toLocaleString(lang === 'en' ? 'en' : 'de', { maximumFractionDigits: 1 })} MB`;
+const texts = (text: Text) => {
+  const [de, en] = [paragraphs(text.de), text.en ? paragraphs(text.en) : null];
+  return Array.from({ length: Math.max(de.length, en?.length ?? 0) }, (_, i) => ({
+    de: de[i] ?? '',
+    en: en ? (en[i] ?? '') : null,
+  }));
+};
+---
+
+{away || !view || !event ? (
+  <Page title={{ de: 'Events', en: 'Events' }} section="/events">
+    <Unavailable title={{ de: 'Events', en: 'Events' }} />
+  </Page>
+) : (
+  <Page
+    title={view.title}
+    description={shortText(view.text) ?? undefined}
+    section="/events"
+    hidden={Astro.url.search !== ''}
+  >
+    <article>
+      <header class="evf evhero" style={eventStyle(event.color)}>
+        <div>
+          <a href={l('/events')} class="evzur">
+            <T de="Zurück zu allen Events" en="Back to all events" />
+          </a>
+          <h1 class="display" style={`--wort:${longestWord(view.title)}`}>
+            <T {...view.title} />
+          </h1>
+          <dl>
+            {view.when && (
+              <div>
+                <dt>
+                  <T de="Wann" en="When" />
+                </dt>
+                <dd>
+                  <T {...view.when.date} />
+                </dd>
+                <dd>
+                  <T {...view.when.time} />
+                </dd>
+              </div>
+            )}
+            {view.location && (
+              <div>
+                <dt>
+                  <T de="Wo" en="Where" />
+                </dt>
+                <dd>
+                  <T {...view.location} />
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+        {event.hasBanner ? (
+          <img src={`/events/${id}/banner`} alt="" />
+        ) : (
+          <canvas data-m={modelOf(event.title, id)} data-gross="" data-farbe={colors!.text} aria-hidden="true" />
+        )}
+      </header>
+      <div class="evband">
+        <div>
+          <strong>
+            <T {...view.headline} />
+          </strong>
+          {view.detail && (
+            <span>
+              <T {...view.detail} />
+            </span>
+          )}
+        </div>
+        {view.over && (
+          <a class="link" href={l('/events')}>
+            <T de="Kommende Events ansehen" en="See upcoming events" />
+          </a>
+        )}
+        {view.whole && <PlaceButton place={view.whole} signup={signup} />}
+      </div>
+      {formFor(view.whole?.id) && <PlaceForm signup={signup!} />}
+      {(view.text || event.files.length > 0 || (view.day && !view.cancelled)) && (
+        <section class="evtext">
+          <div>
+            {view.text &&
+              texts(view.text).map((text) => (
+                <p>
+                  <T {...text} />
+                </p>
+              ))}
+            {view.day && !view.over && (
+              <a class="link" href={l(`/kalender?tag=${view.day}#t-${view.day}`)}>
+                <T de="Im Kalender zeigen" en="Show in calendar" />
+              </a>
+            )}
+          </div>
+          {event.files.length > 0 && (
+            <div>
+              <h2 class="display">
+                <T de="Zum Herunterladen" en="Downloads" />
+              </h2>
+              <ul>
+                {event.files.map((file) => (
+                  <li>
+                    <a href={`/events/${id}/dateien/${file.id}`} download={file.originalFilename}>
+                      {file.description || file.originalFilename}
+                    </a>
+                    <span>{size(file.sizeBytes)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+      {view.programme.length > 0 && (
+        <section class="evprog">
+          <h2 class="display">
+            <T de="Programm" en="Programme" />
+          </h2>
+          <ol>
+            {view.programme.map((entry) => (
+              <li>
+                <div class="evz">
+                  <span class="evuhr">
+                    <T {...entry.time} />
+                  </span>
+                  <div>
+                    <h3>
+                      <T {...entry.title} />
+                    </h3>
+                    {entry.text && (
+                      <p>
+                        <T {...entry.text} />
+                      </p>
+                    )}
+                    {entry.location && (
+                      <p>
+                        <T {...entry.location} />
+                      </p>
+                    )}
+                  </div>
+                  {entry.place && <PlaceButton place={entry.place} signup={signup} />}
+                </div>
+                {formFor(entry.place?.id) && <PlaceForm signup={signup!} />}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {view.help.length > 0 && (
+        <section class="evhilf">
+          <div>
+            <h2 class="display">
+              <T de="Hilf mit" en="Lend a hand" />
+            </h2>
+            <p class="lead">
+              {view.help.some((shift) => shift.places.some((item) => item.free)) ? (
+                <T
+                  de="Du musst dafür nicht im Team sein. Such dir eine Schicht aus."
+                  en="You don’t have to be on the team. Pick a shift."
+                />
+              ) : (
+                <T
+                  de="Gerade kannst du dich hier für keine Schicht eintragen."
+                  en="You can’t sign up for a shift here right now."
+                />
+              )}
+            </p>
+          </div>
+          <div>
+            {view.help.map((shift) => (
+              <div class="evsch">
+                <p class="evuhr">
+                  <T {...shift.time} />
+                </p>
+                <h3 class="display">
+                  <T {...shift.title} />
+                </h3>
+                {shift.text && (
+                  <p>
+                    <T {...shift.text} />
+                  </p>
+                )}
+                <ul>
+                  {shift.places.map((item) => (
+                    <li>
+                      <div class="evz">
+                        <strong>
+                          <T {...item.name} />
+                        </strong>
+                        <PlaceButton place={item} signup={signup} />
+                      </div>
+                      {formFor(item.id) && <PlaceForm signup={signup!} />}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+  </Page>
+)}

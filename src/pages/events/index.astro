@@ -1,0 +1,89 @@
+---
+import EventCard from '../../components/EventCard.astro';
+import T from '../../components/T.astro';
+import Unavailable from '../../components/Unavailable.astro';
+import Page from '../../layouts/Page.astro';
+import { loadEvents, orNull } from '../../lib/core/public';
+import { cardOf } from '../../lib/events';
+import { href } from '../../lib/routes';
+import { isMeeting } from '../../lib/site';
+
+const { lang } = Astro.locals;
+const l = (path: string) => href(lang, path);
+const [upcoming, past] = await Promise.all([orNull(loadEvents('upcoming')), orNull(loadEvents('past'))]);
+if (!upcoming) Astro.response.status = 503;
+// Meetings of the team have their place on the page "Mitmachen".
+const cards = (events: typeof upcoming) => (events ?? []).filter((event) => !isMeeting(event.title.de)).map(cardOf);
+const [first, ...others] = cards(upcoming);
+const over = cards(past);
+---
+
+<Page
+  title={{ de: 'Events', en: 'Events' }}
+  description={{
+    de: 'Workshops, Repair-Cafés und andere Events in der offenen Werkstatt der HTU Graz.',
+    en: 'Workshops, repair cafés and other events at the open workshop of HTU Graz.',
+  }}
+>
+  {!upcoming ? (
+    <Unavailable title={{ de: 'Events', en: 'Events' }} />
+  ) : (
+    <>
+      <section class="evkopf">
+        <p class="path">/events</p>
+        <h1 class="display">
+          <T de="Das steht an" en="What’s coming up" />
+        </h1>
+        {!first && (
+          <p class="lead">
+            <T
+              de="Gerade ist kein Event geplant. Zu den Open Days kannst du jederzeit kommen."
+              en="No event is planned right now. You can always come to the Open Days."
+            />{' '}
+            <a href={l('/kalender')}>
+              <T de="Zum Kalender" en="Go to calendar" free />
+            </a>
+          </p>
+        )}
+      </section>
+      {first && <EventCard event={first} size="first" />}
+      {others.length > 0 && (
+        <div class="evliste">
+          {others.map((event) => (
+            <EventCard event={event} size="list" />
+          ))}
+        </div>
+      )}
+      {over.length > 0 && (
+        <section class="section">
+          <h2 class="display">
+            <T de="Schon vorbei" en="Already over" />
+          </h2>
+          <div class="evalt">
+            {over.map((event) => (
+              <a href={l(`/events/${event.id}`)}>
+                <span>
+                  <T {...event.date} />
+                </span>
+                <strong>
+                  <T {...event.title} />
+                </strong>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      <section class="evsitz">
+        <p>
+          <T
+            de="Einmal im Monat ist Sitzung. Dort planen wir auch die nächsten Events."
+            en="We hold a meeting once a month. That is also where we plan the next events."
+          />
+        </p>
+        <a class="link" href={l('/mitmachen')}>
+          <T de="Mehr zur Sitzung" en="More about the meeting" />
+        </a>
+      </section>
+    </>
+  )}
+</Page>

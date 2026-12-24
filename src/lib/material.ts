@@ -1,0 +1,100 @@
+// Materials sorted by kind, the way people choose them: first what it is, then the colour.
+import type { Device, MaterialGroup, MaterialItem } from './core/types';
+import { both } from './events';
+import { join, untranslated, type Text } from './text';
+
+// Kinds in the order they are shown, with their English name and a hint where it helps to choose.
+// Others follow by name. In Core this is the field "type" of a material; details such as "3 mm" belong into "variant".
+const KINDS: Record<string, { en?: string; hint?: Text }> = {
+  PLA: { hint: { de: 'Für den Anfang und fast alles', en: 'To get started and for almost anything' } },
+  PETG: { hint: { de: 'Hält mehr aus', en: 'Stands up to more' } },
+  ABS: { hint: { de: 'Für Teile, die warm werden', en: 'For parts that get warm' } },
+  ASA: { hint: { de: 'Für draußen', en: 'For outdoors' } },
+  TPU: { hint: { de: 'Biegsam wie Gummi', en: 'Flexible like rubber' } },
+  PA6: { hint: { de: 'Sehr zäh', en: 'Very tough' } },
+  Holz: { en: 'Wood' },
+  Acryl: { en: 'Acrylic' },
+  'Karton und Filz': { en: 'Card and felt' },
+  Vinyl: { hint: { de: 'Für glatte Flächen', en: 'For smooth surfaces' } },
+  Textilfolie: { en: 'Fabric vinyl', hint: { de: 'Für Stoff', en: 'For fabric' } },
+  Textilien: { en: 'Textiles' },
+  Keramik: { en: 'Ceramics' },
+  Reifen: { en: 'Tyres' },
+  Bremsen: { en: 'Brakes' },
+  Antrieb: { en: 'Drivetrain' },
+  Löten: { en: 'Soldering' },
+  Bauteile: { en: 'Components' },
+  Kabel: { en: 'Cables' },
+};
+const ORDER = Object.keys(KINDS);
+
+/** "PLA Matte" is PLA with a detail; a size such as "3 mm" is no kind at all. */
+export function kindOf(item: Pick<MaterialItem, 'type' | 'variant'>): { kind: string; detail: string } {
+  const type = item.type.trim();
+  const variant = item.variant?.trim() ?? '';
+  const known = ORDER.find((kind) => type.toLowerCase().split(/[\s-]/)[0] === kind.toLowerCase() || type === kind);
+  const kind = known ?? (/^\d/.test(type) ? '' : type);
+  const rest = type.slice(kind.length).replace(/^[\s-]+/, '');
+  return { kind, detail: [rest, variant].filter(Boolean).join(', ') };
+}
+
+export interface KindView {
+  name: Text | null;
+  hint: Text | null;
+  /** Few items take only as many columns, so several kinds stand side by side */
+  columns: number | null;
+  items: MaterialItem[];
+}
+
+/** The items by kind. `all` is everything of the group, `items` what a search left of it. */
+export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[], all = items): KindView[] {
+  const kinds = all.map((item) => kindOf(item).kind);
+  // Headings say nothing if every kind has only one item.
+  if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, columns: null, items }];
+  const rank = (kind: string) => (ORDER.includes(kind) ? ORDER.indexOf(kind) : ORDER.length + (kind ? 0 : 1));
+  return [...Map.groupBy(items, (item) => kindOf(item).kind)]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b, 'de'))
+    .map(([kind, list]) => ({
+      name: kind ? both(kind, KINDS[kind]?.en ?? kind) : null,
+      hint: KINDS[kind]?.hint ?? null,
+      columns: kind && list.length < 6 ? Math.max(2, list.length) : null,
+      items: [...list].sort(
+        (a, b) =>
+          Number(b.available) - Number(a.available) ||
+          (group.shape === 'spool' ? kindOf(a).detail.localeCompare(kindOf(b).detail, 'de') : 0),
+      ),
+    }));
+}
+
+/** Kinds of which something is there, for the overview. */
+export function kindNames(group: MaterialGroup): Text | null {
+  const names = byKind(group, group.items)
+    .filter((kind) => kind.name && kind.items.some((item) => item.available))
+    .map((kind) => kind.name!);
+  return names.length ? join(names, '\u00a0· ') : null;
+}
+
+/** Every colour that is there once: white to black first, then around the colour wheel. */
+export function colorsOf(group: MaterialGroup): string[] {
+  if (group.shape === 'part') return [];
+  const order = (hex: string): [number, number, number] => {
+    const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
+    const max = Math.max(r, g, b);
+    const range = max - Math.min(r, g, b);
+    if (range < 0.13) return [0, 1 - max, 0];
+    const hue = max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
+    return [1, Math.round(hue * 2) % 12, 1 - max];
+  };
+  const there = group.items.filter((item) => item.available && /^#[0-9a-f]{6}/i.test(item.colorHex ?? ''));
+  return [...new Set(there.map((item) => item.colorHex!.slice(0, 7).toLowerCase()))]
+    .map((hex) => ({ hex, at: order(hex) }))
+    .sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1] || a.at[2] - b.at[2])
+    .map(({ hex }) => hex);
+}
+
+/** The devices a material is for. Several get their short name. */
+export function devicesFor(group: MaterialGroup, devices: Device[]): Text | null {
+  const names = devices.filter((device) => device.materialGroup === group.slug).map((device) => device.name);
+  const short = names.length > 1 ? names.map((name) => name.replace(/^(Bambu Lab|Prusa) /, '')) : names;
+  return names.length ? untranslated(short.join('\u00a0· ')) : null;
+}

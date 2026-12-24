@@ -3,6 +3,7 @@ import { Bild, Netz3 } from './machines/mesh.js';
 import { Geraete } from './machines/models.js';
 import { PLACES, ZONES } from './machines/places.js';
 import { Raum } from './machines/room-model.js';
+import { SIGNS, progressSign } from './machines/signs.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 /** Lets the page react between two heavy steps. */
@@ -15,6 +16,14 @@ let host = null;
 let room = null;
 const state = { slug: '', category: '', zone: null };
 
+const SIGN_ATTRIBUTES = Object.entries({
+  class: 'wz',
+  viewBox: '0 0 16 16',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '1.7',
+  'stroke-linejoin': 'round',
+});
 const text = (name) => (document.documentElement.lang === 'en' && name[1]) || name[0];
 const settings = () => document.querySelector('[data-room-state]').dataset;
 const base = () => settings().list;
@@ -73,6 +82,7 @@ async function build(element, devices) {
   const labelsHost = element.querySelector('.wschilder');
   const wholeButton = element.querySelector('.wganz');
   const hint = element.querySelector('.whinweis');
+  const stand = element.querySelector('.wstand');
   const picture = Bild(canvas);
   if (!picture) throw new Error('WebGL is not available');
 
@@ -278,12 +288,20 @@ async function build(element, devices) {
     labelsHost.replaceChildren();
     labels = [];
     const small = width < 560;
+    const states = JSON.parse(settings().states);
     const add = (name, point, slug, kind, zone) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.tabIndex = -1;
       button.className = `wschild ${kind}`;
-      button.textContent = text(name);
+      const [tone, percent] = (slug && !zone && states[slug]) || [];
+      if (tone) {
+        const sign = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        for (const [key, value] of SIGN_ATTRIBUTES) sign.setAttribute(key, value);
+        sign.innerHTML = tone === 'lauf' ? progressSign(percent) : SIGNS[tone];
+        button.append(sign);
+      }
+      button.append(text(name));
       button.onclick = () => {
         if (slug) return open(slug);
         state.zone = zone;
@@ -322,6 +340,7 @@ async function build(element, devices) {
     const taken = [[width - 64, 8, width, 196]];
     if (!wholeButton.hidden) taken.push([0, 8, 150, 64]);
     if (!hint.hidden) taken.push([0, height - 64, width, height]);
+    else if (stand) taken.push([0, height - 46, stand.offsetWidth + 16, height]);
     for (const label of labels) {
       const { style } = label.button;
       const [x, y] = project(view, label.point);
@@ -444,7 +463,8 @@ async function build(element, devices) {
     else more = true;
     let fresh = more || dirty;
     dirty = false;
-    if (current && !calm.matches && !document.hidden) {
+    // What is out of order or in maintenance stands still.
+    if (current && settings().still !== 'true' && !calm.matches && !document.hidden) {
       more = true;
       waiting += passed;
       if (time >= nextUpdate) {
@@ -490,6 +510,7 @@ async function build(element, devices) {
     }
     wholeButton.hidden = !state.slug && !state.zone;
     hint.hidden = state.slug !== 'fahrrad';
+    if (stand) stand.hidden = !hint.hidden;
     makeLabels();
     last = performance.now();
     run();

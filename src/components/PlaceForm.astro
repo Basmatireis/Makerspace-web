@@ -1,0 +1,166 @@
+---
+// Signing up in two steps: name and address, then the code from the mail. Works without scripts.
+import Arrow from './Arrow.astro';
+import T from './T.astro';
+import type { SignupState } from '../lib/event-signup';
+import { href } from '../lib/routes';
+
+interface Props {
+  signup: SignupState;
+}
+const { signup } = Astro.props;
+const { place, step, anonymous, visitor, problem, cancelPath } = signup;
+const { lang } = Astro.locals;
+const { pathname } = Astro.url;
+const say = (de: string, en: string) => (lang === 'en' ? en : de);
+const address = `${pathname}?platz=${place.id}`;
+const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
+---
+
+<div class="evan" id="platz" tabindex="-1">
+  <form class="evfo" method="post" action={action}>
+    {step === 'done' ? (
+      <>
+        <h3 class="display">
+          <T de="Du bist dabei" en="You’re in" />
+        </h3>
+        {cancelPath ? (
+          <>
+            <p>
+              <T
+                de="Wenn du doch keine Zeit hast, sagst du mit deinem privaten Link ab. Heb ihn gut auf, er wird nur einmal gezeigt."
+                en="If you can’t make it, use your private link to cancel. Keep it safe, it is only shown once."
+              />
+            </p>
+            <a class="link" href={href(lang, cancelPath)}>
+              <T de="Dein privater Link zum Absagen" en="Your private link to cancel" />
+            </a>
+          </>
+        ) : (
+          <p>
+            <T de="Dein Platz ist reserviert. Komm einfach vorbei." en="Your place is reserved. Just come along." />
+          </p>
+        )}
+        <a class="button" data-soft href={pathname}>
+          <T de="Fertig" en="Done" />
+        </a>
+      </>
+    ) : (
+      <>
+        <h3 class="display">
+          {step === 'code' ? <T de="Code eingeben" en="Enter the code" /> : <T {...place.title} />}
+        </h3>
+        {place.anonymous && step === 'details' && (
+          <nav class="lwahl" aria-label={say('Wie willst du dich anmelden?', 'How do you want to register?')}>
+            <a data-soft href={`${address}#platz`} aria-current={anonymous ? undefined : 'true'}>
+              <T de="Mit Name" en="With my name" />
+            </a>
+            <a data-soft href={`${address}&anonym#platz`} aria-current={anonymous ? 'true' : undefined}>
+              <T de="Anonym" en="Anonymously" />
+            </a>
+          </nav>
+        )}
+        {problem && (
+          <p class="fehler" role="alert" id="problem">
+            <T {...problem} />
+          </p>
+        )}
+        {anonymous ? (
+          <p>
+            <T
+              de="Du wirst nur mitgezählt. Absagen kannst du dann nicht mehr."
+              en="You are only counted. You can’t cancel afterwards."
+            />
+          </p>
+        ) : step === 'details' ? (
+          <>
+            <div class="evname">
+              <div class="feld">
+                <label for="vorname">
+                  <T de="Vorname" en="First name" />
+                </label>
+                <input
+                  id="vorname"
+                  name="vorname"
+                  required
+                  maxlength="100"
+                  autocomplete="given-name"
+                  value={visitor.firstName}
+                />
+              </div>
+              <div class="feld">
+                <label for="nachname">
+                  <T de="Nachname" en="Last name" />
+                </label>
+                <input
+                  id="nachname"
+                  name="nachname"
+                  required
+                  maxlength="100"
+                  autocomplete="family-name"
+                  value={visitor.lastName}
+                />
+              </div>
+            </div>
+            <div class="feld">
+              <label for="email">
+                <T de="E-Mail" en="Email" />
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+                value={visitor.email}
+              />
+            </div>
+            <p>
+              <T de="Deine Daten nutzen wir nur dafür." en="We only use your details for this." />
+            </p>
+          </>
+        ) : (
+          <>
+            <input type="hidden" name="vorname" value={visitor.firstName} />
+            <input type="hidden" name="nachname" value={visitor.lastName} />
+            <input type="hidden" name="email" value={visitor.email} />
+            <p>
+              <T
+                de={`Wir haben einen Code mit sechs Ziffern an ${visitor.email} geschickt. Er gilt 15 Minuten.`}
+                en={`We sent a six-digit code to ${visitor.email}. It is valid for 15 minutes.`}
+              />
+            </p>
+            <div class="feld evcode">
+              <label for="code">
+                <T de="Code aus der E-Mail" en="Code from the email" />
+              </label>
+              <input
+                id="code"
+                name="code"
+                required
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="7"
+                aria-describedby={problem ? 'problem' : undefined}
+              />
+            </div>
+          </>
+        )}
+        <button type="submit" class="button gross">
+          {step === 'details' && !anonymous ? (
+            <T de="Code schicken" en="Send code" />
+          ) : place.shiftId ? (
+            <T de="Mithelfen" en="Help out" />
+          ) : (
+            <T de="Platz sichern" en="Save a place" />
+          )}{' '}
+          <Arrow />
+        </button>
+        <a class="link" data-soft href={step === 'code' ? `${address}#platz` : pathname}>
+          {step === 'code' ? <T de="Zurück" en="Back" /> : <T de="Abbrechen" en="Cancel" />}
+        </a>
+      </>
+    )}
+  </form>
+</div>

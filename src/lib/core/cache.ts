@@ -16,6 +16,11 @@ export class Cache {
     private readonly clock = () => Date.now(),
   ) {}
 
+  /** Answers under this path are loaded anew, for example after this server changed something in Core. */
+  drop(path: string) {
+    for (const key of this.entries.keys()) if (key.startsWith(path)) this.entries.delete(key);
+  }
+
   /** `load` rejects when there is no answer; `isGone` marks an answer such as 404 that must replace the stored one. */
   async get<T>(key: string, maxAgeMs: number, load: () => Promise<T>, isGone = (_: unknown) => false): Promise<T> {
     const entry = this.entries.get(key);

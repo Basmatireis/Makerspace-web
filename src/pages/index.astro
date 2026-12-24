@@ -1,25 +1,37 @@
 ---
 import Arrow from '../components/Arrow.astro';
+import EventCard from '../components/EventCard.astro';
 import Live from '../components/Live.astro';
-import MaterialMark from '../components/MaterialMark.astro';
 import T from '../components/T.astro';
 import Page from '../layouts/Page.astro';
 import { onColor } from '../lib/color';
 import { now } from '../lib/config';
-import { loadDevices, loadMachines, loadMaterial, loadNews, loadOpenDays, orNull } from '../lib/core/public';
-import type { MaterialGroup } from '../lib/core/types';
-import { dayNumber, dayOf, fullDate, monthName, timeSpan, weekdayLong } from '../lib/dates';
+import {
+  loadCalendar,
+  loadDevices,
+  loadEvents,
+  loadMachines,
+  loadMaterial,
+  loadNews,
+  loadOpenDays,
+  orNull,
+} from '../lib/core/public';
+import { dayNumber, dayOf, daysBetween, fullDate, longDate, monthName, timeSpan, weekdayLong } from '../lib/dates';
+import { cardOf } from '../lib/events';
+import { colorsOf, devicesFor, kindNames } from '../lib/material';
 import { openingAt } from '../lib/opening';
 import { href } from '../lib/routes';
-import { areasOf } from '../lib/site';
+import { areasOf, isMeeting } from '../lib/site';
 import { inner, join, known, slugify } from '../lib/text';
 
-const [news, openDays, machines, devices, material] = await Promise.all([
+const [news, openDays, machines, devices, material, calendar, events] = await Promise.all([
   orNull(loadNews()),
   orNull(loadOpenDays()),
   orNull(loadMachines()),
   orNull(loadDevices()),
   orNull(loadMaterial()),
+  orNull(loadCalendar()),
+  orNull(loadEvents('upcoming')),
 ]);
 const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
@@ -83,13 +95,17 @@ const tileHref = (find: RegExp) => {
   const category = categories.find((slug) => find.test(slug));
   return l('/geraete' + (category ? `?bereich=${category}` : ''));
 };
-// A few examples spread over everything that is there now.
-const sample = (group: MaterialGroup) => {
-  const count = group.shape === 'thread' ? 8 : 4;
-  const there = group.items.filter((item) => item.available);
-  const step = Math.max(1, Math.floor(there.length / count));
-  return there.filter((_, index) => index % step === 0).slice(0, count);
-};
+// Meetings of the team have their place on the page "Mitmachen".
+const coming = (events ?? []).filter((event) => !isMeeting(event.title.de)).slice(0, 3);
+
+// A break that begins soon or is going on, unless the notice from Core is about the same one.
+const today = dayOf(now());
+const pause = [...(calendar?.breaks ?? [])]
+  .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
+  .find((item) => item.endsOn >= today && daysBetween(today, item.startsOn) < 8);
+const announced = pause && notice?.title.de.toLowerCase().includes(pause.name.toLowerCase());
+const back = pause && openDays?.find((day) => dayOf(day.startsAt) > pause.endsOn);
+const backDay = back && dayOf(back.startsAt);
 ---
 
 <Page
@@ -107,6 +123,31 @@ const sample = (group: MaterialGroup) => {
       <span>
         <T {...notice.description} />
       </span>
+    </a>
+  )}
+  {pause && !announced && (
+    <a class="hinweis" href={l(backDay ? `/kalender?tag=${backDay}#t-${backDay}` : '/kalender')}>
+      <strong>
+        {pause.startsOn === pause.endsOn ? (
+          <T
+            de={`${pause.name} am ${longDate(pause.startsOn).de}`}
+            en={`${known(pause.name).en ?? pause.name} on ${longDate(pause.startsOn).en}`}
+          />
+        ) : (
+          <T
+            de={`${pause.name} von ${longDate(pause.startsOn).de} bis ${longDate(pause.endsOn).de}`}
+            en={`${known(pause.name).en ?? pause.name} from ${longDate(pause.startsOn).en} to ${longDate(pause.endsOn).en}`}
+          />
+        )}
+      </strong>
+      {backDay && (
+        <span>
+          <T
+            de={`Der nächste Open Day danach ist am ${weekdayLong(backDay).de}, ${longDate(backDay).de}.`}
+            en={`The next Open Day after that is on ${weekdayLong(backDay).en}, ${longDate(backDay).en}.`}
+          />
+        </span>
+      )}
     </a>
   )}
   <section class="start">
@@ -210,6 +251,26 @@ const sample = (group: MaterialGroup) => {
       </div>
     </section>
   )}
+  {coming.length > 0 && (
+    <section class="section">
+      <div class="kopfzeile">
+        <div>
+          <p class="path">/events</p>
+          <h2 class="display">
+            <T de="Das steht an" en="What’s coming up" />
+          </h2>
+        </div>
+        <a class="link" href={l('/events')}>
+          <T de="Alle Events" en="All events" />
+        </a>
+      </div>
+      <div class="evheim">
+        {coming.map((event) => (
+          <EventCard event={cardOf(event)} size="home" />
+        ))}
+      </div>
+    </section>
+  )}
   <section class="section">
     <div class="kopfzeile">
       <div>
@@ -233,7 +294,7 @@ const sample = (group: MaterialGroup) => {
         <Live machines={machines} devices={devices ?? []} />
       </div>
     ) : null}
-    <div class="arten">
+    <div class="kategorien">
       {tiles.map((tile) => (
         <a class="karte" href={tileHref(tile.find)}>
           <canvas data-m={tile.model} aria-hidden="true" />
@@ -264,19 +325,43 @@ const sample = (group: MaterialGroup) => {
           <T de="Alle Materialien" en="All materials" />
         </a>
       </div>
-      <div class="kacheln">
-        {material.map((group) => (
-          <a class:list={['karte', 'matk', { garn: group.shape === 'thread' }]} href={l(`/material?art=${group.slug}`)}>
-            <h3 class="display">
-              <T {...group.name} />
-            </h3>
-            <div class="mini">
-              {sample(group).map((item) => (
-                <MaterialMark shape={group.shape} item={item} />
-              ))}
-            </div>
-          </a>
-        ))}
+      <div class="dblatt">
+        <div class="dkopf" aria-hidden="true">
+          <span>
+            <T de="Material" en="Material" />
+          </span>
+          <span>
+            <T de="Arten" en="Types" />
+          </span>
+          <span>
+            <T de="Farben" en="Colours" />
+          </span>
+          <span>
+            <T de="Gerät" en="Machine" />
+          </span>
+        </div>
+        {material.map((group) => {
+          const kinds = kindNames(group);
+          const colors = colorsOf(group);
+          const forDevices = devicesFor(group, devices ?? []);
+          return (
+            <a class="dzeile" href={l(`/material?art=${group.slug}`)}>
+              <h3 class="display">
+                <T {...group.name} />
+              </h3>
+              <p class:list={['dart', { leer: !kinds }]}>{kinds && <T {...kinds} />}</p>
+              <div class:list={['dfarb', { leer: !colors.length }]} aria-hidden="true">
+                {colors.map((color) => (
+                  <i style={`background:${color}`} />
+                ))}
+              </div>
+              <p class:list={['dger', { leer: !forDevices }]}>{forDevices && <T {...forDevices} />}</p>
+              <svg class="dpf" aria-hidden="true" viewBox="0 0 20 20">
+                <path d="M4 16 16 4M6 4h10v10" fill="none" stroke="var(--ink)" stroke-width="2" />
+              </svg>
+            </a>
+          );
+        })}
       </div>
     </section>
   )}

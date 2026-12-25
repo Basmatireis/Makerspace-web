@@ -5,14 +5,13 @@ import Page from '../layouts/Page.astro';
 import { now } from '../lib/config';
 import { loadCalendar, orNull } from '../lib/core/public';
 import { dayDate, dayOf, daysBetween, timeOf } from '../lib/dates';
+import { nextMeeting } from '../lib/events';
 import { href } from '../lib/routes';
-import { isMeeting, site } from '../lib/site';
+import { site } from '../lib/site';
 
 const { lang } = Astro.locals;
 const calendar = await orNull(loadCalendar());
-const meeting = calendar?.events
-  .filter((event) => isMeeting(event.title) && new Date(event.endsAt) > now())
-  .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+const meeting = nextMeeting(calendar?.events ?? [], now());
 const day = meeting && dayOf(meeting.startsAt);
 const days = day ? daysBetween(dayOf(now()), day) : 0;
 const steps = [

@@ -13,7 +13,7 @@ npm ci
 npm run dev:example   # http://localhost:4321 with invented content, no Core needed
 ```
 
-In the example, open <http://localhost:4321/account/sign-in#token=example-token> to sign in as the invented visitor. The time stands still at 23 December 2026.
+In the example, open <http://localhost:4321/account/sign-in#token=example-token> to sign in as the invented visitor. The time stands still at 23 December 2026. With `EXAMPLE_NO_EVENTS=1` no event is planned.
 
 To use a real Core, copy `.env.example`, set the values in your shell or container, and run `npm run dev`:
 
@@ -54,6 +54,7 @@ Put it behind a proxy that ends HTTPS. The website keeps content in memory and g
 Some things on the website follow from names in Core:
 
 - An event with "Sitzung" in its title is the team meeting. It stands on the page "Mitmachen" and in the calendar, not under "Events".
+- The page "Events" lists events of the last six months under "Schon vorbei". Older ones keep their own page.
 - An event shows the drawing or image chosen in Core, separately for the overview and for its own page. An image with a text colour (`bannerTextColor`) fills the head of the page behind the text, which can stand in a box of its own colour (`bannerBackgroundColor`). The drawings are the ones in `DRAWINGS` (`src/lib/events.ts`), which has to know the names of Core's `EventDrawing`. Without a choice, or with an older Core, the title chooses the drawing (`modelOf`).
 - A post without cover and banner gets a pattern in its colour: the machines of the makerspace with one that stands out, or a general one (machines, materials, tools, parts, community). Core can choose it per post (`pattern`). Otherwise the title decides, and a title that names no machine gets a general one (`src/lib/pattern.ts`).
 - The type of a material is its kind, such as `PLA` or `Holz`, and the variant is the detail, such as `Matte` or `3 mm`. The page groups by kind, and known kinds have an order and a hint in `src/lib/material.ts`. Both can have a German and an English name for the website in Core (Website › Material); an older Core has only the names of the inventory.

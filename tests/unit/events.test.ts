@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contrast, eventColors } from '../../src/lib/color';
 import type { EventSummary, PublicEvent } from '../../src/lib/core/types';
 import { cancelPathFrom } from '../../src/lib/event-signup';
-import { cardOf, daysOf, modelOf, shorten, viewEvent, whenOf } from '../../src/lib/events';
+import { cardOf, daysOf, modelOf, nextMeeting, recentlyOver, shorten, viewEvent, whenOf } from '../../src/lib/events';
 
 const now = new Date('2027-01-10T12:00:00Z');
 const summary: EventSummary = {
@@ -47,6 +47,23 @@ const event: PublicEvent = {
 const place = { id: 'a1', shiftId: null, capacity: 8, freePlaces: 1, publicSignup: 'verified', open: true } as const;
 
 describe('events', () => {
+  it('lists past events for six months', () => {
+    const ended = (endsAt: string) => ({ endsAt });
+    const events = [ended('2027-01-09T18:00:00Z'), ended('2026-07-11T18:00:00Z'), ended('2026-07-10T18:00:00Z')];
+    expect(recentlyOver(events, now)).toEqual(events.slice(0, 2));
+  });
+  it('finds the meeting that is on or comes next', () => {
+    const entry = (title: string, day: string) => ({
+      title,
+      startsAt: `${day}T11:00:00Z`,
+      endsAt: `${day}T13:00:00Z`,
+      location: '',
+    });
+    const [over, on, later] = ['2027-01-09', '2027-01-10', '2027-02-10'].map((day) => entry('Sitzung', day));
+    const other = entry('Workshop', '2027-01-10');
+    expect(nextMeeting([later!, other, on!, over!], now)).toBe(on);
+    expect(nextMeeting([other, over!], now)).toBeUndefined();
+  });
   it('counts a night to the evening before, and other days on their own', () => {
     expect(daysOf({ startsAt: '2027-01-15T19:00:00Z', endsAt: '2027-01-16T01:00:00Z' })).toEqual(['2027-01-15']);
     const weekend = { startsAt: '2027-01-15T15:00:00Z', endsAt: '2027-01-17T11:00:00Z' };

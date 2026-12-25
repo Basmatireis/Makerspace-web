@@ -4,13 +4,11 @@ import EventCard from '../components/EventCard.astro';
 import Live from '../components/Live.astro';
 import T from '../components/T.astro';
 import Page from '../layouts/Page.astro';
-import { onColor } from '../lib/color';
 import { now } from '../lib/config';
 import { loadEvents, loadMachines, loadMaterial, loadNews, loadOpenDays, orNull } from '../lib/core/public';
 import { dayNumber, dayOf, fullDate, monthName, timeSpan, weekdayLong } from '../lib/dates';
 import { devices } from '../lib/devices';
 import { cardOf } from '../lib/events';
-import { safeLink } from '../lib/markdown';
 import { colorsOf, devicesFor, kindNames } from '../lib/material';
 import { openingAt } from '../lib/opening';
 import { href } from '../lib/routes';
@@ -30,8 +28,6 @@ const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
 const opening = openDays && openingAt(openDays, now());
 const next = (openDays ?? []).filter((day) => new Date(day.endsAt) > now()).slice(0, 4);
-const notice = news?.notice;
-const noticeLink = notice?.linkUrl && safeLink(notice.linkUrl, lang);
 
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 const tiles = [
@@ -100,16 +96,6 @@ const coming = (events ?? []).filter((event) => !isMeeting(event.title.de)).slic
     en: 'The open workshop of HTU Graz: 3D printing, laser, embroidery, electronics, bikes. Come to an Open Day, no sign-up needed.',
   }}
 >
-  {notice && (
-    <a class="hinweis farbig" href={noticeLink || l('/aktuelles')} style={onColor(notice.color)}>
-      <strong>
-        <T {...notice.title} />
-      </strong>
-      <span>
-        <T {...notice.description} />
-      </span>
-    </a>
-  )}
   <section class="start">
     <div>
       {opening && (

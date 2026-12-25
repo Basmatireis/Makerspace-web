@@ -69,4 +69,4 @@ Some things on the website follow from names in Core:
 - With `WEBSITE_KEY` the website tells Core the names of both when it starts, and tries again until Core has answered. Staff then choose from them in the app. A slug that changes here has to be chosen anew there.
 - Contact, partners and legal links are in `src/lib/site.ts`.
 
-The banner on the start page always comes from Core, also for breaks and events. It leads where the notice does, else to "Aktuelles". An older Core sends only notices written by hand.
+The banner at the top of every page always comes from Core, also for breaks and events. It leads where the notice does, else to "Aktuelles". An older Core sends only notices written by hand.

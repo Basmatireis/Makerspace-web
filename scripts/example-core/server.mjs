@@ -79,7 +79,7 @@ const posts = [
   },
 ];
 const notice = {
-  title: { de: 'Weihnachtspause bis 6. Jänner', en: 'Christmas break until 6 January' },
+  title: { de: 'Wir machen Pause bis 6. Jänner', en: 'We are closed until 6 January' },
   description: {
     de: 'Der erste Open Day im neuen Jahr ist am Donnerstag, 7. Jänner.',
     en: 'The first Open Day of the new year is on Thursday, 7 January.',

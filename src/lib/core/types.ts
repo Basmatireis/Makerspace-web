@@ -19,7 +19,8 @@ export interface Notice {
   color: string;
   bannerImage: CoreImage | null;
   startsAt: string;
-  endsAt: string;
+  /** Null: until somebody stops it */
+  endsAt: string | null;
 }
 export interface PostSummary {
   slug: string;

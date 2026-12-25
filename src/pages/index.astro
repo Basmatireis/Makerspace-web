@@ -100,12 +100,11 @@ const tileHref = (find: RegExp) => {
 // Meetings of the team have their place on the page "Mitmachen".
 const coming = (events ?? []).filter((event) => !isMeeting(event.title.de)).slice(0, 3);
 
-// A break that begins soon or is going on, unless the notice from Core is about the same one.
+// A break that begins soon or is going on. Only one thing stands on top, so a notice from Core goes first.
 const today = dayOf(now());
 const pause = [...(calendar?.breaks ?? [])]
   .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
   .find((item) => item.endsOn >= today && daysBetween(today, item.startsOn) < 8);
-const announced = pause && notice?.title.de.toLowerCase().includes(pause.name.toLowerCase());
 const back = pause && openDays?.find((day) => dayOf(day.startsAt) > pause.endsOn);
 const backDay = back && dayOf(back.startsAt);
 ---
@@ -127,7 +126,7 @@ const backDay = back && dayOf(back.startsAt);
       </span>
     </a>
   )}
-  {pause && !announced && (
+  {!notice && pause && (
     <a class="hinweis" href={l(backDay ? `/kalender?tag=${backDay}#t-${backDay}` : '/kalender')}>
       <strong>
         {pause.startsOn === pause.endsOn ? (

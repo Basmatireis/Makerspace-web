@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 test('the start page shows what is on, in both languages', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('Wieder ab Do 7.1., 16:00')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Weihnachtspause bis 6. Jänner/ })).toHaveAttribute('href', '/aktuelles');
+  // One banner only: the break itself stands back behind the notice.
+  await expect(page.locator('.hinweis')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /Wir machen Pause bis 6. Jänner/ })).toHaveAttribute('href', '/aktuelles');
   await expect(page.locator('.live > div')).toHaveCount(4);
   expect((await (await page.request.get('/teile/live')).text()).match(/<h3>/g)).toHaveLength(4);
   await page.getByRole('link', { name: 'English' }).click();

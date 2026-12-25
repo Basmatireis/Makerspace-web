@@ -21,11 +21,12 @@ addEventListener('keydown', (event) => {
   menu.focus();
 });
 
-/** Sticky parts of the calendar and the room start below the header. */
+/** Sticky parts of the calendar and the room start below the header; the room also leaves space for the banner. */
 function measure() {
   if (nav.classList.contains('auf')) return;
   root.style.setProperty('--kopf', `${top.offsetHeight - 1}px`);
   root.style.setProperty('--wkopf', `${top.offsetHeight}px`);
+  root.style.setProperty('--whinweis', `${document.querySelector<HTMLElement>('.hinweis')?.offsetHeight ?? 0}px`);
 }
 addEventListener('resize', () => {
   measure();
@@ -152,7 +153,10 @@ function sameHeight(anew = false) {
   trial.remove();
   host.style.setProperty('--wbox', `${Math.ceil(height)}px`);
 }
-void document.fonts?.ready.then(() => sameHeight(true));
+void document.fonts?.ready.then(() => {
+  measure();
+  sameHeight(true);
+});
 
 // ---------- Places on the page, below everything that stays at the top
 const offset = () => top.offsetHeight + (document.querySelector<HTMLElement>('.kspr')?.offsetHeight ?? 0) - 1;

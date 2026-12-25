@@ -249,7 +249,7 @@ html.dunkel main img:not(.film img) {
   filter: brightness(0.92);
 }
 
-/* ---------- Start page */
+/* ---------- Banner at the top of every page */
 .hinweis {
   display: flex;
   flex-wrap: wrap;
@@ -267,10 +267,12 @@ html.dunkel main img:not(.film img) {
 main a.karte:not([data-soft]):hover {
   color: inherit;
 }
-main a.hinweis:not([data-soft]):hover {
+a.hinweis:hover {
   color: var(--tinte);
   background: var(--hover);
 }
+
+/* ---------- Start page */
 .start {
   display: flex;
   flex-wrap: wrap;

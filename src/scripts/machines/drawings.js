@@ -506,7 +506,7 @@ function kachel(cv,dreh=0,t=null){const w=cv.clientWidth,h=cv.clientHeight,d=Mat
   const v=Math.max(y0+dreh,Math.min(y0,-.6)),m=dreh?mass(v):cv._m;dreher(v);S=Math.min(m[0],cv._m[0]);X0=w/2-m[1]*S;Y0=h/2-m[2]*S;for(const q of sortiert(modell(t??ruhe).T))q.mal(0)}finally{L=null;DICK=1;neig(NICK)}}
 // Mit data-reihe="a,b,c" wechselt das Bild alle REIHE Sekunden zum nächsten Modell (nicht beim Ziehen, nicht bei reduzierter Bewegung)
 const REIHE=5,BLENDE=.3;
-// Kein Modell dreht sich von selbst oder unter der Maus. Große (data-gross) arbeiten und lassen sich ziehen.
+// Kein Modell dreht sich von selbst. Große (data-gross) arbeiten und lassen sich ziehen. Mit data-dreht folgt das Modell der Maus, solange sie auf seiner Karte ist.
 function kacheln(wurzel){for(const el of wurzel.querySelectorAll('canvas[data-m]')){if(el._los){el._los();continue}
  const gross=el.hasAttribute('data-gross');let ist=0,soll=0,roh=0,t=null,letzt=0,zieh=null,nr=0,rt=0,war='';
  const lauf=z=>{roh=0;if(!el.isConnected)return;const dt=Math.min(.05,(z-letzt)/1000||0);letzt=z;ist+=(soll-ist)*.13;if(Math.abs(soll-ist)<.003)ist=soll;const lebt=gross&&!ruhig.matches&&el.dataset.still!=='ja';
@@ -517,6 +517,7 @@ function kacheln(wurzel){for(const el of wurzel.querySelectorAll('canvas[data-m]
   if(lebt&&el._sicht!==false){t=t===null?Math.max(0,(KACHEL[nun]?.[2]||0)*JOB-(reihe.length?3.5:0)):t+dt;if(t>JOB+HALT)t=0}
   kachel(el,ist,t);if((lebt&&el._sicht!==false)||ist!==soll)roh=requestAnimationFrame(lauf)},los=()=>{roh||=requestAnimationFrame(lauf)};el._los=los;
  if(gross){new IntersectionObserver(e=>{el._sicht=e[0].isIntersecting;if(el._sicht)los()}).observe(el);el.style.touchAction='pan-y';el.onpointerdown=e=>{zieh=e.clientX;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(zieh!==null){soll=kl(soll+(zieh-e.clientX)/220,-.6,.6);zieh=e.clientX;los()}};el.onpointerup=el.onpointercancel=()=>{zieh=null;soll=0;los()}}
+ if(el.hasAttribute('data-dreht')){const karte=el.closest('a')||el;karte.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||ruhig.matches)return;const r=karte.getBoundingClientRect();soll=kl(.5-(e.clientX-r.left)/r.width,-.5,.5);los()});karte.addEventListener('pointerleave',()=>{soll=0;los()})}
  new ResizeObserver(los).observe(el)}}
 
 const M=[drucker,sticken,laser,scanner,fraese];

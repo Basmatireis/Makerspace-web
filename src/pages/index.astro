@@ -272,33 +272,46 @@ const backDay = back && dayOf(back.startsAt);
       </div>
     </section>
   )}
+  {live.length > 0 && (
+    <section class="section">
+      <div class="kopfzeile">
+        <div>
+          <p class="path">
+            <T de="/geräte" en="/equipment" />
+          </p>
+          <h2 class="display">
+            <T de="Was läuft gerade" en="What's running now" />
+          </h2>
+        </div>
+        <a class="link" href={l('/geraete')}>
+          <T de="Alle Geräte" en="All equipment" />
+        </a>
+      </div>
+      <div data-part={`/teile/live?lang=${lang}`} data-every="30">
+        <Live machines={live} devices={devices ?? []} />
+      </div>
+    </section>
+  )}
   <section class="section">
     <div class="kopfzeile">
       <div>
         <p class="path">
-          <T de="/geräte" en="/equipment" />
+          <T de="/bereiche" en="/areas" />
         </p>
         <h2 class="display">
-          {live.length ? (
-            <T de="Was läuft gerade" en="What's running now" />
-          ) : (
-            <T de="Was steht da" en="What we have" />
-          )}
+          <T de="Das kannst du hier machen" en="What you can do here" />
         </h2>
       </div>
-      <a class="link" href={l('/geraete')}>
-        <T de="Alle Geräte" en="All equipment" />
-      </a>
+      {!live.length && (
+        <a class="link" href={l('/geraete')}>
+          <T de="Alle Geräte" en="All equipment" />
+        </a>
+      )}
     </div>
-    {live.length ? (
-      <div data-part={`/teile/live?lang=${lang}`} data-every="30">
-        <Live machines={live} devices={devices ?? []} />
-      </div>
-    ) : null}
     <div class="kategorien">
       {tiles.map((tile) => (
         <a class="karte" href={tileHref(tile.find)}>
-          <canvas data-m={tile.model} aria-hidden="true" />
+          <canvas data-m={tile.model} data-dreht="" aria-hidden="true" />
           <div>
             <h3 class="display">
               <T de={tile.de} en={tile.en} />

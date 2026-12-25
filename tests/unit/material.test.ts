@@ -40,6 +40,21 @@ describe('materials', () => {
     // Without English the known name of the kind, else the German one.
     expect(kindOf(item('Wood', null, { typeName: { de: 'Holz' } })).name).toEqual({ de: 'Holz', en: 'Wood' });
   });
+  it('takes the kind from the variant where the group says so', () => {
+    const foil = (variant: string | null, de?: string) =>
+      item('Vinyl', null, { variant, variantName: de ? { de } : undefined });
+    const items = [foil('Textilfoil', 'Textilfolie'), foil('Sticker Foil', 'Klebefolie'), foil('Matt'), foil(null)];
+    const vinyl = { ...group([...items, items[0]!], 'roll'), kindFrom: 'variant' as const };
+    const kinds = byKind(vinyl, vinyl.items);
+    expect(kinds.map((kind) => [kind.name?.de, kind.items.length])).toEqual([
+      ['Vinyl', 1],
+      ['Klebefolie', 1],
+      ['Textilfolie', 2],
+      ['Matt', 1],
+    ]);
+    expect(kinds[1]!.name?.en).toBe('Sticker vinyl');
+    expect(kindOf(items[0]!, 'variant').detail).toBeNull();
+  });
   it('sorts known kinds first, others by name, and what is out last', () => {
     const items = [item('Zeta'), item('Alpha'), item('TPU'), item('PLA', null, { available: false }), item('PLA')];
     const kinds = byKind(group(items), items);

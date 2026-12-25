@@ -12,6 +12,8 @@ interface GroupTexts {
   name: Text;
   description: Text | null;
   shape: MaterialShape;
+  /** What the headings come from, if not the type: in "Folien" everything is vinyl, the variant says what it is for */
+  kindFrom?: 'variant';
 }
 export interface MaterialGroup extends GroupTexts {
   items: MaterialItem[];
@@ -47,7 +49,15 @@ const KINDS: Record<string, { en?: string; hint?: Text }> = {
   Acryl: { en: 'Acrylic' },
   'Karton und Filz': { en: 'Card and felt' },
   Vinyl: { hint: { de: 'Für glatte Flächen', en: 'For smooth surfaces' } },
-  Textilfolie: { en: 'Fabric vinyl', hint: { de: 'Für Stoff', en: 'For fabric' } },
+  Klebefolie: {
+    en: 'Sticker vinyl',
+    hint: { de: 'Für Aufkleber und Beschriftungen', en: 'For stickers and lettering' },
+  },
+  Textilfolie: { en: 'Textile vinyl', hint: { de: 'Für Stoff', en: 'For fabric' } },
+  Übertragungsfolie: {
+    en: 'Transfer foil',
+    hint: { de: 'Zum Aufbringen von Klebefolie', en: 'To apply sticker vinyl' },
+  },
   Textilien: { en: 'Textiles' },
   Keramik: { en: 'Ceramics' },
   Reifen: { en: 'Tyres' },
@@ -59,12 +69,20 @@ const KINDS: Record<string, { en?: string; hint?: Text }> = {
 };
 const ORDER = Object.keys(KINDS);
 
+type Kinded = Pick<MaterialItem, 'type' | 'variant' | 'typeName' | 'variantName'>;
+
 /** "PLA Matte" is PLA with a detail; a size such as "3 mm" is no kind at all. */
-export function kindOf(item: Pick<MaterialItem, 'type' | 'variant' | 'typeName' | 'variantName'>): {
+export function kindOf(
+  entry: Kinded,
+  from?: GroupTexts['kindFrom'],
+): {
   kind: string;
   name: Text;
   detail: Text | null;
 } {
+  const { variant: own, variantName } = entry;
+  const item: Kinded =
+    from === 'variant' && own?.trim() ? { type: own, typeName: variantName ?? undefined, variant: null } : entry;
   const type = (item.typeName?.de ?? item.type).trim();
   const variant = item.variantName ?? untranslated(item.variant?.trim() ?? '');
   const known = ORDER.find((kind) => type.toLowerCase().split(/[\s-]/)[0] === kind.toLowerCase() || type === kind);
@@ -89,18 +107,24 @@ export interface KindView {
 }
 
 /** The items by kind. `all` is everything of the group, `items` what a search left of it. */
-export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[], all = items): KindView[] {
-  const kinds = all.map((item) => kindOf(item).kind);
+export function byKind(
+  group: Pick<MaterialGroup, 'shape' | 'kindFrom'>,
+  items: MaterialItem[],
+  all = items,
+): KindView[] {
+  const kind = (item: MaterialItem) => kindOf(item, group.kindFrom);
+  const kinds = all.map((item) => kind(item).kind);
   // Headings say nothing if every kind has only one item.
   if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, columns: null, items }];
-  const rank = (kind: string) => (ORDER.includes(kind) ? ORDER.indexOf(kind) : ORDER.length + (kind ? 0 : 1));
-  const detail = (item: MaterialItem) => kindOf(item).detail?.de ?? '';
-  return [...Map.groupBy(items, (item) => kindOf(item).kind)]
+  const rank = (key: string) => (ORDER.includes(key) ? ORDER.indexOf(key) : ORDER.length + (key ? 0 : 1));
+  const detail = (item: MaterialItem) => kind(item).detail?.de ?? '';
+  return [...Map.groupBy(items, (item) => kind(item).kind)]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b, 'de'))
-    .map(([kind, list]) => ({
-      name: kind ? kindOf(list[0]!).name : null,
-      hint: KINDS[kind]?.hint ?? null,
-      columns: kind && list.length < 6 ? Math.max(2, list.length) : null,
+    .map(([key, list]) => ({
+      name: key ? kind(list[0]!).name : null,
+      hint: KINDS[key]?.hint ?? null,
+      // A long name such as "Übertragungsfolie" does not fit above two columns.
+      columns: key && list.length <= 6 ? Math.max(key.length > 15 ? 3 : 2, list.length) : null,
       items: [...list].sort(
         (a, b) =>
           Number(b.available) - Number(a.available) ||

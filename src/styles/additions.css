@@ -550,12 +550,8 @@ main a.hinweis:not([data-soft]):hover {
 .matliste > div {
   border-top: 1px solid var(--ink);
   padding-top: 22px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px 40px;
-}
-.matliste > div > div {
-  flex: 1 1 240px;
+  display: grid;
+  gap: 26px;
 }
 .matliste h2 {
   font-size: 46px;
@@ -563,9 +559,8 @@ main a.hinweis:not([data-soft]):hover {
 .matliste h2 + p {
   font-size: 17px;
   line-height: 1.45;
-  margin: 12px 0 0;
+  margin: 0;
   color: var(--grau1);
-  max-width: 34ch;
 }
 .matliste ul {
   list-style: none;

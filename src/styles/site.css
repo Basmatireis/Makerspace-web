@@ -413,8 +413,6 @@ button > .zs {
   }
 }
 .sorten {
-  flex: 3 1 480px;
-  min-width: 0;
   display: grid;
   gap: 36px 20px;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
@@ -474,13 +472,18 @@ button > .zs {
   .art.k5 .raster {
     grid-template-columns: repeat(5, 1fr);
   }
-}
-@media (min-width: 1000px) {
-  .gkopf {
-    position: sticky;
-    top: 96px;
-    align-self: flex-start;
+  .art.k6 {
+    grid-column: span 6;
   }
+  .art.k6 .raster {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+.gkopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 28px;
 }
 .raster {
   display: grid;

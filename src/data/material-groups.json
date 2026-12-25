@@ -45,7 +45,8 @@
       "de": "Klebefolie für Aufkleber und Beschriftungen, Textilfolie für Stoff.",
       "en": "Sticker vinyl for stickers and lettering, textile vinyl for fabric."
     },
-    "shape": "roll"
+    "shape": "roll",
+    "kindFrom": "variant"
   },
   {
     "slug": "sublimation",

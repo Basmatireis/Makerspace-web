@@ -58,15 +58,16 @@ const outline = { stroke: 'var(--ink)', 'stroke-width': '1.6', 'stroke-linejoin'
       <path d="M18 20h54" stroke={line} stroke-width="2" />
     </>
   )}
-  {shape === 'part' && (
-    <path
-      d={partDrawing(item.name.de, item.typeName?.de ?? item.type)}
-      fill="var(--feld)"
-      fill-rule="evenodd"
-      stroke="var(--ink)"
-      stroke-width="2.2"
-      stroke-linejoin="round"
-      stroke-linecap="round"
-    />
-  )}
+  {shape === 'part' &&
+    partDrawing(item.name.de, item.typeName?.de ?? item.type).map((d) => (
+      <path
+        d={d}
+        fill="var(--feld)"
+        fill-rule="evenodd"
+        stroke="var(--ink)"
+        stroke-width="2.2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    ))}
 </svg>

@@ -104,4 +104,12 @@ describe('materials', () => {
     ]);
     expect(groups[2]!.description).toBeNull();
   });
+  it('leaves out groups without material, but not those where everything is out', () => {
+    const core = [
+      { slug: 'filament', name: { de: 'Filament' }, items: [item('PLA', null, { available: false })] },
+      { slug: 'stickgarn', name: { de: 'Stickgarn' }, items: [] },
+      { slug: 'neu', name: { de: 'Neues' }, items: [] },
+    ];
+    expect(withTexts(core).map((entry) => entry.slug)).toEqual(['filament']);
+  });
 });

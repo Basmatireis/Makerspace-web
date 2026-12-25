@@ -235,6 +235,7 @@ const shift = (n, name, day, from, to, description, requirements) => ({
   endsAt: vienna(day, to),
   requirements,
 });
+// With EXAMPLE_NO_EVENTS=1 only the meeting is still to come.
 const events = [
   event(1, 'Last Minute: Weihnachtsgeschenke', 'Last minute: Christmas presents', '#6929c4', {
     status: 'completed',
@@ -310,7 +311,7 @@ const events = [
     description: 'Wir suchen einen neuen Termin. Sobald er fix ist, steht er hier.',
     sessions: [session(3010, 'Drucken', 'Printing', '2027-05-26', '17:00', '20:00')],
   }),
-];
+].filter((item) => !process.env.EXAMPLE_NO_EVENTS || item.status === 'completed' || item.title.includes('Sitzung'));
 const textOf = (de, en) => (de === null ? null : { de, en });
 function eventSummary(item) {
   const free = item.attendance.map((place) => place.freePlaces);
@@ -416,7 +417,7 @@ async function ownEventRequest(path, request) {
 }
 
 /** Everything visitors may send about events. Null if the path is something else. */
-async function eventRequest(path, request) {
+async function eventRequest(path, request, language) {
   const [, eventId, action, placeId] =
     path.match(/^\/public\/events\/([\w-]{43})\/(email-codes|signups|attendance)(?:\/([0-9a-f-]+)\/registrations)?$/) ??
     [];
@@ -437,7 +438,7 @@ async function eventRequest(path, request) {
   const item = events.find((entry) => entry.publicId === eventId);
   if (!item) return [404, { code: 'not_found' }];
   if (action === 'email-codes') {
-    console.log(`Example mail to ${body.email}: ${EVENT_CODE}`);
+    console.log(`Example mail to ${body.email} (${language}): ${EVENT_CODE}`);
     return [204];
   }
   const { helps, place } = placesOf(item, body.requirementId, placeId);
@@ -451,7 +452,9 @@ async function eventRequest(path, request) {
   if (body.anonymous) return [201, { managementUrl: null }];
   signups[helps ? 'helper' : 'guest'] = () => take(-1);
   const page = helps ? 'signup' : 'registration';
-  return [201, { managementUrl: `https://website.example/events/${page}/manage#token=${EVENT_TOKEN}` }];
+  const managementUrl = `https://website.example/events/${page}/manage?lang=${language}#token=${EVENT_TOKEN}`;
+  console.log(`Example mail to ${body.email} (${language}): ${managementUrl}`);
+  return [201, { managementUrl, confirmationSent: true }];
 }
 
 const machine = (name, device, status, state = 'unknown', progressPercent = null, remainingMinutes = null) => ({
@@ -724,7 +727,7 @@ export function startExampleCore(port = 4400) {
         });
         return response.end('Example file content');
       }
-      const sent = await eventRequest(path, request);
+      const sent = await eventRequest(path, request, url.searchParams.get('language'));
       if (sent) return json(...sent);
       const answer = publicAnswer(path, url);
       return json(answer ? 200 : 404, answer);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { quietUrl } from '../../playwright.config';
 
 const event = (n: number) => `/events/${String(n).padStart(43, 'E')}`;
 const CODE = '123456';
@@ -20,6 +21,16 @@ test('events lead from the overview and the calendar to their page', async ({ pa
   await expect(page.locator('.kwo')).toContainText('Stick-Workshop');
   await page.getByRole('link', { name: 'Zum Event' }).click();
   await expect(page).toHaveURL(event(3));
+});
+
+test('without a coming event the overview leads to the Open Day and the meeting', async ({ page }) => {
+  await page.goto(`${quietUrl}/events`);
+  const main = page.locator('main');
+  await expect(main.getByRole('heading', { level: 1 })).toContainText('Gerade nichts geplant');
+  await expect(main).toContainText('Do 14. Jänner, 19:00 Uhr');
+  await expect(main).toContainText('Schon vorbei');
+  await page.getByRole('link', { name: /Nächster Open Day/ }).click();
+  await expect(page).toHaveURL(/\/kalender\?tag=2027-01-07#t-2027-01-07$/);
 });
 
 test('the overview and the page of an event have their own banner', async ({ page }) => {
@@ -62,6 +73,7 @@ test('a visitor signs up with a code and cancels with the private link', async (
   await page.getByLabel('Code aus der E-Mail').fill(CODE);
   await page.getByRole('button', { name: 'Platz sichern' }).click();
   await expect(page.getByRole('heading', { name: 'Du bist dabei' })).toBeVisible();
+  await expect(page.locator('#platz')).toContainText('Wir haben dir eine E-Mail mit allen Infos geschickt.');
   const link = await page.getByRole('link', { name: 'Dein privater Link zum Absagen' }).getAttribute('href');
   await page.goto(event(3));
   await expect(page.locator('main')).toContainText('2 Plätze frei');
@@ -106,6 +118,10 @@ test('links from the mails of Core open the page for cancelling', async ({ page 
   await expect(page).toHaveURL(/\/events\/absagen\?hilfe/);
   await page.getByRole('button', { name: 'Platz absagen' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Link ungültig');
+  // The language of the mail counts, not that of the browser.
+  await page.goto(`/events/registration/manage?lang=en#token=${'x'.repeat(43)}`);
+  await expect(page).toHaveURL(/\/en\/events\/cancel$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Can’t make it?');
 });
 
 test('the file of an event comes from this website', async ({ page }) => {

@@ -13,7 +13,7 @@ npm ci
 npm run dev:example   # http://localhost:4321 with invented content, no Core needed
 ```
 
-In the example, open <http://localhost:4321/account/sign-in#token=example-token> to sign in as the invented visitor. The time stands still at 23 December 2026.
+In the example, open <http://localhost:4321/account/sign-in#token=example-token> to sign in as the invented visitor. The time stands still at 23 December 2026. With `EXAMPLE_NO_EVENTS=1` no event is planned.
 
 To use a real Core, copy `.env.example`, set the values in your shell or container, and run `npm run dev`:
 
@@ -46,7 +46,7 @@ Put it behind a proxy that ends HTTPS. The website keeps content in memory and g
 - **Languages:** German addresses such as `/geraete` are the real pages in `src/pages`. `src/middleware.ts` maps `/en/equipment` to them. Texts stand next to each other: `<T de="…" en="…" />`.
 - **Without JavaScript** every page works. `src/scripts/site.ts` only makes it smoother: links and forms with `data-soft` exchange the content instead of loading the page.
 - **Account:** the browser never talks to Core. The session of Core is kept encrypted in a cookie that scripts cannot read. A link from a mail signs in only after a button is pressed, so mail scanners cannot use it up.
-- **Events:** visitors sign up on the page of an event. Core mails a code to prove the address and gives a private link to cancel, which ends on `/events/absagen`. The website keeps none of these details. Signed-in visitors need no code and cancel on the page of the event or in their account; with a Core that cannot do this yet they get the form with the code. It needs a Core with `GET /public/website/events`; an older one leaves the page "Events" empty.
+- **Events:** visitors sign up on the page of an event. Core mails a code to prove the address and gives a private link to cancel, which ends on `/events/absagen`. It also mails this link with the time and place. Both mails come in the language of the page (`?language=`); an older Core mails only the code, in English, and the page then says that the link is shown only once. The website keeps none of these details. Signed-in visitors need no code and cancel on the page of the event or in their account; with a Core that cannot do this yet they get the form with the code. It needs a Core with `GET /public/website/events`; an older one leaves the page "Events" empty.
 - **Images** pass through this website, so browsers contact no other server.
 
 ### What Core content must look like
@@ -54,6 +54,7 @@ Put it behind a proxy that ends HTTPS. The website keeps content in memory and g
 Some things on the website follow from names in Core:
 
 - An event with "Sitzung" in its title is the team meeting. It stands on the page "Mitmachen" and in the calendar, not under "Events".
+- The page "Events" lists events of the last six months under "Schon vorbei". Older ones keep their own page.
 - An event shows the drawing or image chosen in Core, separately for the overview and for its own page. An image with a text colour (`bannerTextColor`) fills the head of the page behind the text, which can stand in a box of its own colour (`bannerBackgroundColor`). The drawings are the ones in `DRAWINGS` (`src/lib/events.ts`), which has to know the names of Core's `EventDrawing`. Without a choice, or with an older Core, the title chooses the drawing (`modelOf`).
 - A post without cover and banner gets a pattern in its colour: the machines of the makerspace with one that stands out, or a general one (machines, materials, tools, parts, community). Core can choose it per post (`pattern`). Otherwise the title decides, and a title that names no machine gets a general one (`src/lib/pattern.ts`).
 - The type of a material is its kind, such as `PLA` or `Holz`, and the variant is the detail, such as `Matte` or `3 mm`. The page groups by kind, and known kinds have an order and a hint in `src/lib/material.ts`. Both can have a German name for the website in Core (Inventory › Categories); an older Core has only the names of the inventory.

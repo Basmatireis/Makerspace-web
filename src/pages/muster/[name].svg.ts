@@ -4,8 +4,8 @@ import { patternTile } from '../../lib/pattern';
 
 /** The picture of posts without their own, such as /muster/uv-ffd76a.svg. */
 export const GET: APIRoute = ({ params, request }) => {
-  const [, model, hex] = (params.name ?? '').match(/^([a-z0-9]+)-([0-9a-f]{6})$/) ?? [];
-  const svg = model && hex && patternTile(model, `#${hex}`);
+  const [, name, hex] = (params.name ?? '').match(/^([a-z0-9]+)-([0-9a-f]{6})$/) ?? [];
+  const svg = name && hex && patternTile(name, `#${hex}`);
   if (!svg) return new Response(null, { status: 404 });
   const packed = /\bgzip\b/.test(request.headers.get('accept-encoding') ?? '');
   return new Response(packed ? new Uint8Array(gzipSync(svg)) : svg, {

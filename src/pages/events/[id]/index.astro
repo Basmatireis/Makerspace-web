@@ -53,6 +53,10 @@ const mine = mineOf();
 const formFor = (placeId: string | undefined) => (signup && signup.place.id === placeId ? signup : null);
 
 const colors = event && eventColors(event.color);
+// The image fills the head of the page behind the text when Core has a text colour for it.
+const hex = (color: string | null | undefined) => (/^#[0-9a-f]{6}$/i.test(color ?? '') ? color : null);
+const textColor = event?.hasBanner ? hex(event.bannerTextColor) : null;
+const boxColor = textColor && hex(event?.bannerBackgroundColor);
 const size = (bytes: number) =>
   bytes < 1e6
     ? `${Math.max(1, Math.round(bytes / 1000))} kB`
@@ -78,8 +82,11 @@ const texts = (text: Text) => {
     hidden={Astro.url.search !== ''}
   >
     <article>
-      <header class="evf evhero" style={eventStyle(event.color)}>
-        <div>
+      <header
+        class:list={['evf evhero', textColor && 'evvoll']}
+        style={eventStyle(event.color) + (textColor ? `;--et:${textColor}` : '')}
+      >
+        <div class:list={[boxColor && 'evfeld']} style={boxColor ? `background:${boxColor}` : undefined}>
           <a href={l('/events')} class="evzur">
             <T de="Zurück zu allen Events" en="Back to all events" />
           </a>
@@ -115,7 +122,12 @@ const texts = (text: Text) => {
         {event.hasBanner ? (
           <img src={`/events/${id}/banner`} alt="" />
         ) : (
-          <canvas data-m={modelOf(event.title, id)} data-gross="" data-farbe={colors!.text} aria-hidden="true" />
+          <canvas
+            data-m={modelOf(event.title, id, event.drawing)}
+            data-gross=""
+            data-farbe={colors!.text}
+            aria-hidden="true"
+          />
         )}
       </header>
       <div class="evband">

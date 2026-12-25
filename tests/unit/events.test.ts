@@ -53,6 +53,15 @@ describe('events', () => {
     expect(daysOf(weekend)).toHaveLength(3);
     expect(whenOf(weekend)).toMatchObject({ date: { de: 'Fr 15. Jänner bis 17. Jänner' }, time: { de: 'ab 16 Uhr' } });
   });
+  it('shows what was chosen in Core, else a drawing by the title', () => {
+    expect(cardOf(summary)).toMatchObject({ model: 'pr1055x', image: null });
+    expect(cardOf({ ...summary, drawing: 'lathe', hasBanner: false })).toMatchObject({
+      model: 'drehbank',
+      image: null,
+    });
+    expect(cardOf({ ...summary, drawing: 'a newer one' }).model).toBe('pr1055x');
+    expect(cardOf({ ...summary, hasBanner: true }).image).toBe(`/events/${summary.publicId}/banner?place=overview`);
+  });
   it('says on the card whether there are places', () => {
     const status = (values: Partial<EventSummary>) => cardOf({ ...summary, ...values }).status.de;
     expect(status({})).toBe('Einfach vorbeikommen');

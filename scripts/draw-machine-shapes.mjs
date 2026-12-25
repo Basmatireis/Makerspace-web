@@ -7,7 +7,8 @@ import { chromium } from '@playwright/test';
 import potrace from 'potrace';
 import { optimize } from 'svgo';
 
-// Model in drawings.js: its poses as [turn, second of the animation]. null is the pose at rest.
+// Model in drawings.js or pattern-things.js: its poses as [turn, second of the animation, degrees it leans over].
+// null is the pose at rest.
 // prettier-ignore
 const POSES = {
   h2d: [[0, null], [0.4, 7]],
@@ -28,6 +29,39 @@ const POSES = {
   bohrer: [[0, null], [0.4, null]],
   messgeraet: [[0, null], [-0.4, null]],
   fahrrad: [[0, null], [0.6, null]],
+  // The remaining drawings that can be chosen in Core
+  drucker: [[0, null]],
+  laser: [[0, null]],
+  sticken: [[0, null]],
+  fraese: [[0, null]],
+  scanner: [[0, null]],
+  // Things of the general patterns
+  spool: [[0, null], [0.7, null]],
+  cone: [[0, null], [0, null, 14]],
+  sheets: [[0, null], [0.6, null]],
+  roll: [[0, null], [0.6, null]],
+  shirt: [[0, null], [0.3, null, -10]],
+  mug: [[0, null], [0.2, null, 12]],
+  hammer: [[0, null, 35], [0.2, null, -30]],
+  screwdriver: [[0, null, 40], [0, null, -40]],
+  wrench: [[0, null, 38], [0.2, null, -35]],
+  square: [[0, null], [0.2, null, -20]],
+  saw: [[0, null], [0.2, null, 18]],
+  caliper: [[0, null], [0.2, null, -22]],
+  tape: [[0, null], [0.3, null]],
+  gear: [[0, null], [0.7, null]],
+  nut: [[0, null], [0.4, null, 14]],
+  bolt: [[0, null, 28], [0.3, null, -24]],
+  bearing: [[0, null], [0.6, null]],
+  spring: [[0, null, 20], [0, null, -15]],
+  bracket: [[0, null], [0.6, null]],
+  bubble: [[0, null], [0.3, null, -8]],
+  calendar: [[0, null], [0.3, null, 8]],
+  heart: [[0, null, -8], [0.3, null, 12]],
+  star: [[0, null, 10], [0.3, null, -12]],
+  bulb: [[0, null, -10], [0.3, null, 14]],
+  key: [[0, null, 35], [0.2, null, -30]],
+  gift: [[0, null], [0.6, null]],
 };
 const SIZE = 130; // size of a shape
 const SCALE = 8; // pixels traced per unit
@@ -37,13 +71,18 @@ const GAP = 12; // pixels between a surface and a line that ends at it
 const root = new URL('../', import.meta.url);
 const limit = 'Math.min(3,devicePixelRatio||1)';
 const drawings = readFileSync(new URL('src/scripts/machines/drawings.js', root), 'utf8');
-if (!drawings.includes(limit)) throw new Error('drawings.js no longer limits its resolution as expected');
+const things = readFileSync(new URL('scripts/pattern-things.js', root), 'utf8');
+const end = 'return{kacheln,';
+if (!drawings.includes(limit) || !drawings.includes(end)) throw new Error('drawings.js has changed, see its uses here');
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.route('http://shapes.test/**', (route) =>
   route.request().url().endsWith('.js')
-    ? route.fulfill({ contentType: 'text/javascript', body: drawings.replace(limit, String(SCALE)) })
+    ? route.fulfill({
+        contentType: 'text/javascript',
+        body: drawings.replace(limit, String(SCALE)).replace(end, () => things + end),
+      })
     : route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
 );
 await page.goto('http://shapes.test/');
@@ -122,20 +161,23 @@ async function draw({ model, turn, time, SIZE, THINNEST, GAP }) {
 const shapes = {};
 for (const [model, poses] of Object.entries(POSES)) {
   shapes[model] = [];
-  for (const [turn, time] of poses) {
+  for (const [turn, time, lean = 0] of poses) {
     const url = await page.evaluate(draw, { model, turn, time, SIZE, THINNEST, GAP });
     const tracer = new potrace.Potrace({ turdSize: 60, optTolerance: 0.6, alphaMax: 0.9, threshold: 128 });
     await new Promise((done, failed) =>
       tracer.loadImage(Buffer.from(url.split(',')[1], 'base64'), (error) => (error ? failed(error) : done())),
     );
     const traced = tracer.getPathTag().match(/ d="([^"]+)"/)[1];
-    const points = [...traced.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [m[1] / SCALE, m[2] / SCALE]);
+    const [cos, sin] = [Math.cos, Math.sin].map((f) => f((lean * Math.PI) / 180) / SCALE);
+    const turned = (x, y) => [x * cos - y * sin, x * sin + y * cos];
+    const pair = /(-?[\d.]+) (-?[\d.]+)/g;
+    const points = [...traced.matchAll(pair)].map(([, x, y]) => turned(x, y));
     const [xs, ys] = [0, 1].map((k) => points.map((point) => point[k]));
     const [left, top] = [Math.min(...xs), Math.min(...ys)];
-    const moved = traced.replace(
-      /(-?[\d.]+) (-?[\d.]+)/g,
-      (_, x, y) => `${(x / SCALE - left).toFixed(3)} ${(y / SCALE - top).toFixed(3)}`,
-    );
+    const moved = traced.replace(pair, (_, x, y) => {
+      const [across, down] = turned(x, y);
+      return `${(across - left).toFixed(3)} ${(down - top).toFixed(3)}`;
+    });
     const { data } = optimize(
       `<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${moved}"/></svg>`,
       {

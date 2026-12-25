@@ -27,6 +27,8 @@ export interface PostSummary {
   summary: Text;
   color: string;
   coverImage: CoreImage | null;
+  /** The pattern chosen in Core for a post without a picture. Missing in an older Core; without one the title decides. */
+  pattern?: string | null;
   publishedAt: string;
 }
 export interface News {
@@ -127,6 +129,10 @@ export interface EventSummary {
   status: EventStatus;
   startsAt: string;
   endsAt: string;
+  /** Has an image for the overview. Missing in an older Core, like the drawing. */
+  hasBanner?: boolean;
+  /** The drawing chosen in Core; without one the title decides */
+  drawing?: string | null;
   registration: { state: 'open' | 'full' | 'members_only' | 'closed'; freePlaces: number | null } | null;
 }
 export type PublicSignup = 'none' | 'verified' | 'anonymous';
@@ -181,6 +187,12 @@ export interface PublicEvent {
   status: EventStatus;
   publicSignupEnabled: boolean;
   hasBanner: boolean;
+  /** Colour of the text on the banner, which then fills the head of the page; without one it stands beside the text */
+  bannerTextColor?: string | null;
+  /** Colour of a box behind that text */
+  bannerBackgroundColor?: string | null;
+  /** The drawing chosen in Core; without one the title decides */
+  drawing?: string | null;
   sessions: EventSession[];
   shifts: EventShift[];
   files: { id: string; description: string | null; originalFilename: string; contentType: string; sizeBytes: number }[];

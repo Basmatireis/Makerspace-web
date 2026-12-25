@@ -1,7 +1,10 @@
-// The picture of a post without its own: rows of the machines in the makerspace, one of them in the colour of the post.
+// The picture of a post without its own: rows of things from the makerspace, some in the colour of the post. Either one
+// machine stands out among the others, or the pattern is a general one for posts that no machine fits.
 import { contrast } from './color';
-import { modelOf } from './events';
+import { DRAWINGS, modelInTitle, pickFor } from './events';
 import shapes from './machine-shapes.json';
+import { ALL_MODELS } from './site';
+import { slugify } from './text';
 
 interface Shape {
   width: number;
@@ -11,10 +14,31 @@ interface Shape {
 const SHAPES: Record<string, Shape[]> = shapes;
 const GROUND = '#171131';
 const MUTED = '#514c9f';
-/** Never next to each other when one of them stands out, because only the colour would tell them apart. */
+/** The machines of this makerspace. The bicycle on its stand is enough for bicycles. */
+const MACHINES = [...ALL_MODELS, 'bohrer', 'messgeraet'];
+/** The general patterns. Core knows them by the same names (WebsitePostPattern in its api/openapi.yaml). */
+export const GENERAL: Record<string, string[]> = {
+  machines: MACHINES,
+  materials: ['spool', 'cone', 'sheets', 'roll', 'shirt', 'mug'],
+  tools: ['hammer', 'screwdriver', 'wrench', 'square', 'saw', 'caliper', 'tape'],
+  parts: ['gear', 'nut', 'bolt', 'bearing', 'spring', 'bracket'],
+  community: ['bubble', 'calendar', 'heart', 'star', 'bulb', 'key', 'gift'],
+};
+// For titles without a machine. Others get one of the patterns that fit anything, always the same for a post.
+const TOPICS: [RegExp, string][] = [
+  [/sitzung|team|treffen|pause|ferien|weihnacht|geschenk|feier|fest|party|danke|open-day|mitmachen/, 'community'],
+  [/material|filament|platten|garn|stoff|shirt|tasse/, 'materials'],
+  [/ersatzteil|bauteil|schraube|zahnrad/, 'parts'],
+];
+const ANY = ['machines', 'tools', 'parts', 'materials'];
+/** Machines that look alike. Not shown together when one of them stands out, only the colour would tell them apart. */
 const ALIKE = [
   ['h2d', 'x1c'],
   ['fahrrad', 'montage'],
+  ['muse', 'laser'],
+  ['pr1055x', 'sticken'],
+  ['minimill', 'fraese', 'drucker'],
+  ['einscan', 'scanner'],
 ];
 const ROWS = 4;
 const PER_ROW = 8;
@@ -23,10 +47,24 @@ const isAccent = (row: number, place: number) => (place + row * 2 + (row >> 1)) 
 const ROW_HEIGHT = 138;
 export const TILE = { width: 1120, height: ROWS * ROW_HEIGHT };
 
-/** Address of the pattern for a post. The machine follows from the title, like the drawing of an event. */
-export function patternPath({ title, slug, color }: { title: { de: string }; slug: string; color: string }): string {
-  const hex = /^#[0-9a-f]{6}$/i.test(color) ? color.slice(1).toLowerCase() : 'b9b6de';
-  return `/muster/${modelOf(title.de, slug)}-${hex}.svg`;
+interface PatternPost {
+  title: { de: string };
+  slug: string;
+  color: string;
+  pattern?: string | null;
+}
+/** The pattern chosen in Core, else the machine in the title, else a general one. */
+export function patternOf({ title, slug, pattern }: Omit<PatternPost, 'color'>): string {
+  const chosen = pattern && (Object.hasOwn(GENERAL, pattern) ? pattern : DRAWINGS[pattern]);
+  if (chosen) return chosen;
+  const words = slugify(title.de);
+  return modelInTitle(title.de) ?? TOPICS.find(([topic]) => topic.test(words))?.[1] ?? ANY[pickFor(slug, ANY.length)]!;
+}
+
+/** Address of the picture for a post. */
+export function patternPath(post: PatternPost): string {
+  const hex = /^#[0-9a-f]{6}$/i.test(post.color) ? post.color.slice(1).toLowerCase() : 'b9b6de';
+  return `/muster/${patternOf(post)}-${hex}.svg`;
 }
 
 /** The colour itself, or a lighter one if it would be lost on the dark ground. */
@@ -48,30 +86,51 @@ function numbersFrom(text: string): () => number {
   };
 }
 
-/** A tile that continues on all sides, or null if there is no such machine. */
-export function patternTile(model: string, hex: string): string | null {
-  if (!Object.hasOwn(SHAPES, model)) return null;
-  const next = numbersFrom(model + hex);
-  const others = Object.keys(SHAPES)
-    .filter((name) => name !== model && !ALIKE.some((pair) => pair.includes(name) && pair.includes(model)))
-    // The bicycle on its stand is enough.
-    .filter((name) => name !== 'fahrrad')
-    .map((name) => ({ shape: SHAPES[name]![Math.floor(next() * SHAPES[name]!.length)]!, order: next() }))
-    .sort((a, b) => a.order - b.order)
-    .map(({ shape }) => shape);
-  const accents = SHAPES[model]!;
+interface Slot {
+  shape: Shape;
+  layer: 'accent' | 'muted';
+}
+/** Fills the rows so that the same things stand far apart, also across the edges of the tile. */
+function arrange(name: string, general: string[] | null, next: () => number): Slot[][] {
+  const alike = ALIKE.find((group) => group.includes(name)) ?? [name];
+  const pool = (general ?? MACHINES.filter((model) => !alike.includes(model)))
+    .map((model) => ({ model, order: next(), uses: 0 }))
+    .sort((a, b) => a.order - b.order);
+  const placed: string[][] = Array.from({ length: ROWS }, () => []);
+  // Seen from a slot: the two on each side, and the three above and below.
+  const NEAR = [[0, -1, 4], [0, 1, 4], [0, -2, 2], [0, 2, 2], ...[-1, 1].flatMap((row) => [[row, 0, 3], [row, -1, 2], [row, 1, 2]])]; // prettier-ignore
+  let accents = 0;
+  return placed.map((line, row) =>
+    Array.from({ length: PER_ROW }, (_, place): Slot => {
+      const layer = isAccent(row, place) ? 'accent' : 'muted';
+      if (!general && layer === 'accent') {
+        line[place] = name;
+        return { shape: SHAPES[name]![accents++ % SHAPES[name]!.length]!, layer };
+      }
+      const cost = ({ model, uses }: (typeof pool)[number]) =>
+        uses +
+        NEAR.reduce((sum, [down, across, weight]) => {
+          const neighbour = placed[(row + down! + ROWS) % ROWS]![(place + across! + PER_ROW) % PER_ROW];
+          return neighbour === model ? sum + weight! * 2 : sum;
+        }, 0);
+      const best = pool.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+      line[place] = best.model;
+      const poses = SHAPES[best.model]!;
+      return { shape: poses[best.uses++ % poses.length]!, layer };
+    }),
+  );
+}
+
+/** A tile that continues on all sides, or null if there is no such pattern. */
+export function patternTile(name: string, hex: string): string | null {
+  const general = Object.hasOwn(GENERAL, name) && GENERAL[name];
+  if (!general && !Object.hasOwn(SHAPES, name)) return null;
+  const grid = arrange(name, general || null, numbersFrom(name + hex));
 
   const used = new Map<Shape, string>();
   const idOf = (shape: Shape) => used.get(shape) ?? (used.set(shape, `m${used.size}`), used.get(shape)!);
   const layers = { muted: '', accent: '' };
-  let other = 0;
-  let accent = 0;
-  for (let row = 0; row < ROWS; row++) {
-    const line = Array.from({ length: PER_ROW }, (_, place) =>
-      isAccent(row, place)
-        ? { shape: accents[accent++ % accents.length]!, layer: 'accent' as const }
-        : { shape: others[other++ % others.length]!, layer: 'muted' as const },
-    );
+  for (const [row, line] of grid.entries()) {
     const gap = (TILE.width - line.reduce((sum, { shape }) => sum + shape.width, 0)) / PER_ROW;
     let x = row % 2 ? -TILE.width / PER_ROW / 2 : gap / 2;
     for (const { shape, layer } of line) {

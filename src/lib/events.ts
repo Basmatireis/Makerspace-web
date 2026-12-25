@@ -37,16 +37,49 @@ export function whenOf(event: Pick<CalendarEvent, 'startsAt' | 'endsAt'>): { dat
   };
 }
 
-// Without a banner a drawn machine stands on the page: one that fits the title, otherwise always the same one.
+// The drawings that can be chosen in Core (EventDrawing in its api/openapi.yaml) and what they are called here.
+export const DRAWINGS: Record<string, string> = {
+  filament_printer: 'x1c',
+  filament_printer_large: 'h2d',
+  filament_printer_single: 'core',
+  filament_printer_open: 'drucker',
+  uv_printer: 'uv',
+  sublimation_printer: 'subli',
+  laser_cutter: 'muse',
+  laser_cutter_open: 'laser',
+  vinyl_cutter: 'folie',
+  embroidery_machine: 'pr1055x',
+  embroidery_machine_small: 'sticken',
+  screen_printing_press: 'sieb',
+  cnc_mill: 'minimill',
+  cnc_mill_open: 'fraese',
+  lathe: 'drehbank',
+  drill_press: 'bohrmaschine',
+  cordless_drill: 'bohrer',
+  electronics_bench: 'werkbank',
+  multimeter: 'messgeraet',
+  bicycle: 'fahrrad',
+  bicycle_stand: 'montage',
+  object_scanner: 'einscan',
+  object_scanner_panel: 'scanner',
+};
+
+// Without a chosen drawing the title decides: a machine that fits it, otherwise always the same one.
 const OTHERS = ['x1c', 'muse', 'minimill', 'uv', 'drehbank', 'h2d', 'folie', 'subli', 'core'];
-export function modelOf(title: string, id: string): string {
+/** A number for a text, below the limit and always the same. */
+export const pickFor = (text: string, limit: number) =>
+  [...text].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973, 7) % limit;
+
+/** The machine a title is about, or null if it names none. */
+export function modelInTitle(title: string): string | null {
   const slug = slugify(title);
   if (/repair|reparier/.test(slug)) return 'messgeraet';
   if (/fahrrad|bike/.test(slug)) return 'fahrrad';
   const found = modelFor(slug);
-  if (found !== 'werkbank' || /loet|elektronik/.test(slug)) return found;
-  return OTHERS[[...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973, 7) % OTHERS.length]!;
+  return found !== 'werkbank' || /loet|elektronik/.test(slug) ? found : null;
 }
+export const modelOf = (title: string, id: string, drawing?: string | null): string =>
+  (drawing && DRAWINGS[drawing]) || (modelInTitle(title) ?? OTHERS[pickFor(id, OTHERS.length)]!);
 
 export const paragraphs = (text: string) =>
   text
@@ -83,6 +116,8 @@ export interface EventCard {
   time: Text;
   color: string;
   model: string;
+  /** Address of the image that is shown in place of the drawing */
+  image: string | null;
   status: Text;
 }
 export function cardOf(event: EventSummary): EventCard {
@@ -107,7 +142,8 @@ export function cardOf(event: EventSummary): EventCard {
     short: shortText(event.description),
     ...whenOf(event),
     color: event.color,
-    model: modelOf(event.title.de, event.publicId),
+    model: modelOf(event.title.de, event.publicId, event.drawing),
+    image: event.hasBanner ? `/events/${event.publicId}/banner?place=overview` : null,
     status,
   };
 }

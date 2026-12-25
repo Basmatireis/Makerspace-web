@@ -1059,11 +1059,47 @@ html:not(.js) #ansicht {
   /* About 0.44 em per letter */
   font-size: min(148px, 18cqi, calc(215cqi / var(--wort, 10)));
 }
+/* An uploaded image takes the place of the drawing. */
+.evgross img,
+.evliste img,
+.evheim img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.evgross img {
+  height: clamp(250px, 27vw, 390px);
+}
+.evliste img {
+  height: 210px;
+}
+.evheim img {
+  height: 170px;
+}
 .evhero img {
   display: block;
   width: 100%;
   max-height: 440px;
   object-fit: contain;
+}
+/* The image fills the whole head, with the text on it in the colour chosen in Core. */
+.evhero.evvoll {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(380px, 38vw, 620px);
+}
+.evhero.evvoll img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+/* A box in a chosen colour behind that text, like on the page of a post. */
+.evhero > .evfeld {
+  align-self: center;
+  padding: 24px 28px 28px;
 }
 .evk {
   display: inline-flex;
@@ -1119,6 +1155,13 @@ main a.evk.auf:hover {
   }
   .evheim {
     grid-auto-flow: row;
+  }
+  .evgross img {
+    height: 230px;
+  }
+  .evliste img,
+  .evheim img {
+    height: 150px;
   }
   .evhero img {
     order: -1;

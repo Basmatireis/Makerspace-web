@@ -45,12 +45,13 @@ const groups = [
   {
     title: { de: 'Immer dabei', en: 'Always sent' },
     text: { de: 'Diese Nachrichten bekommst du immer.', en: 'You always get these messages.' },
+    // Only what really comes by email: visitors have no app in which they would see the others.
     rows: settings.rules
-      .filter((rule) => rule.mandatory)
+      .filter((rule) => rule.mandatory && !rule.blockedByConsent && rule.effectiveChannels.includes('email'))
       .map((rule) => ({
         id: `rule-${rule.ruleId}`,
         name: rule.name,
-        on: rule.effectiveChannels.includes('email'),
+        on: true,
         fixed: true,
       })),
   },
@@ -59,8 +60,8 @@ const groups = [
     text: { de: 'Kommt nur, wenn du es einschaltest.', en: 'Only sent if you turn it on.' },
     rows: optional.map((item) => ({
       id: `consent-${item.categoryId}`,
-      name: item.name,
-      detail: item.description,
+      name: (lang === 'de' && item.nameDe) || item.name,
+      detail: (lang === 'de' && item.descriptionDe) || item.description,
       on: item.granted === true,
       fixed: false,
     })),
@@ -101,18 +102,27 @@ const groups = [
               <T de="E-Mail" en="Email" />
             </span>
           </div>
-          {group.rows.map((row) => (
-            <label class="kmz">
-              <span lang={lang === 'en' ? 'de' : undefined}>
-                {row.name}
-                {'detail' in row && <small>{row.detail}</small>}
-              </span>
-              <span class="schalter">
-                <input type="checkbox" role="switch" name={row.id} checked={row.on} disabled={row.fixed} />
-                <i aria-hidden="true" />
-              </span>
-            </label>
-          ))}
+          {group.rows.map((row) =>
+            row.fixed ? (
+              <div class="kmz">
+                <span>{row.name}</span>
+                <span class="immer mono">
+                  <T de="immer" en="always" />
+                </span>
+              </div>
+            ) : (
+              <label class="kmz">
+                <span>
+                  {row.name}
+                  {'detail' in row && row.detail && <small>{row.detail}</small>}
+                </span>
+                <span class="schalter">
+                  <input type="checkbox" role="switch" name={row.id} checked={row.on} />
+                  <i aria-hidden="true" />
+                </span>
+              </label>
+            ),
+          )}
         </div>
       </div>
     ))}

@@ -146,6 +146,9 @@ test('a post without a picture shows the machines in its colour', async ({ page 
   await page.goto('/aktuelles/sitzung');
   expect((await pattern).headers()['content-type']).toBe('image/svg+xml');
   await expect(page.locator('.banner .muster')).toBeVisible();
+  // A picture for the overview alone does not keep the pattern off the page of the post.
+  await page.goto('/aktuelles/last-minute');
+  await expect(page.locator('.banner .muster')).toBeVisible();
   expect((await page.request.get('/muster/nichts-534ea6.svg')).status()).toBe(404);
 });
 

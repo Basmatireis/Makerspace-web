@@ -20,8 +20,9 @@ export interface MaterialGroup extends GroupTexts {
 /** The groups of the page "Material" in their order. Staff choose in Core which material belongs to which. */
 export const materialGroups = list as GroupTexts[];
 
-/** Adds the texts to the groups of Core. One that this website does not have comes last, under its name in Core. */
-export function withTexts(groups: CoreMaterialGroup[]): MaterialGroup[] {
+/** Adds the texts to the groups of Core that have material, even if all of it is out. One that this website does not have comes last, under its name in Core. */
+export function withTexts(all: CoreMaterialGroup[]): MaterialGroup[] {
+  const groups = all.filter((group) => group.items.length);
   const own = materialGroups.flatMap((texts) => {
     const group = groups.find((item) => item.slug === texts.slug);
     return group ? [{ ...texts, items: group.items }] : [];

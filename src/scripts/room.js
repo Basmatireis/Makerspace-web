@@ -154,13 +154,13 @@ async function build(element, devices) {
       if (entry[0] === place.model) {
         const item = await model(entry);
         target.moving.push(item);
-        if (!place.part) target.boxes.push(item.corners);
+        if (!place.parts) target.boxes.push({ corners: item.corners });
       }
-    if (place.part) {
-      target.fixed.push({ mesh: await mesh(Raum[place.part]) });
-      target.boxes.push(corners(place.box, (p) => p));
+    for (const part of place.parts ?? []) {
+      target.fixed.push({ mesh: await mesh(Raum[part.draw]), part });
+      target.boxes.push({ corners: corners(part.box, (p) => p), part });
     }
-    const box = target.boxes[0];
+    const box = target.boxes[0].corners;
     target.point =
       place.point ??
       [0, 1, 2].map((i) => (i < 2 ? box.reduce((sum, p) => sum + p[i], 0) / 8 : Math.max(...box.map((p) => p[2])) + 3));
@@ -242,10 +242,10 @@ async function build(element, devices) {
     return result;
   }
   /** Hangs on or lies at a wall that is left out right now. */
-  const hiddenByWall = (slug, view) =>
-    !!chosen() &&
+  const hiddenByWall = (slug, part, view) =>
     state.slug !== slug &&
-    ((slug === 'siebdruck' && view.D[0] <= 0.02) || (slug === 'fahrrad' && view.D[0] >= -0.02));
+    (!!chosen() || !!part?.builtIn) &&
+    ((part?.wall === 'centre' && view.D[0] <= 0.02) || (part?.wall === 'left' && view.D[0] >= -0.02));
 
   // ---------- What is under the pointer: inside the outline of a box, the front one wins, small before large
   const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -267,8 +267,9 @@ async function build(element, devices) {
     let best = null;
     let depth = -1e9;
     for (const target of targets) {
-      if ((!fits(target) && !state.slug) || hiddenByWall(target.slug, camera)) continue;
-      for (const box of target.boxes) {
+      if (!fits(target) && !state.slug) continue;
+      for (const { corners: box, part } of target.boxes) {
+        if (hiddenByWall(target.slug, part, camera)) continue;
         const points = box.map((p) => project(camera, p));
         const line = outline(points);
         if (!line.every((p, i) => cross(p, line[(i + 1) % line.length], [x, y]) >= 0)) continue;
@@ -347,7 +348,7 @@ async function build(element, devices) {
       const w = (label.width ??= label.button.offsetWidth);
       const h = (label.height ??= label.button.offsetHeight);
       const outside = x < -10 || x > width + 10 || y < -10 || y > height + 30;
-      if (outside || (label.slug && hiddenByWall(label.slug, view))) {
+      if (outside || hiddenByWall(label.slug, PLACES[label.slug]?.parts?.[0], view)) {
         style.visibility = 'hidden';
         continue;
       }
@@ -424,9 +425,11 @@ async function build(element, devices) {
       const off = !current && !fits(target) ? [...ground, 0.7] : null;
       const ton = lifted ? [...YELLOW, 0.62] : on ? null : off || faded;
       const kante = lifted || on ? null : off || faded;
-      const geist = hiddenByWall(target.slug, view) ? 0.14 : undefined;
-      for (const item of [...target.fixed, ...target.moving, ...(on && target.extra ? [target.extra] : [])])
-        scene.push({ g: item.mesh, ton, kante, geist });
+      for (const item of [...target.fixed, ...target.moving, ...(on && target.extra ? [target.extra] : [])]) {
+        // Pointing at a device also shows what is behind the wall.
+        const hidden = hiddenByWall(target.slug, item.part, view) && !(lifted && item.part.builtIn);
+        scene.push({ g: item.mesh, ton, kante, geist: hidden ? 0.14 : undefined });
+      }
     }
     picture.male(scene, view);
     placeLabels(view);

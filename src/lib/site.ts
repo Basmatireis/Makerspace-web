@@ -38,7 +38,7 @@ const AREAS: [RegExp, Area][] = [
   [/siebdruck/, { icon: 'subli', model: 'sieb' }],
   [/folie|vinyl|plott/, { icon: 'folie', model: 'folie' }],
   [/scan/, { icon: 'scan', model: 'einscan' }],
-  [/bohr|werkzeug|holz/, { icon: 'bohren', model: 'bohrmaschine' }],
+  [/bohr|werkzeug|holz/, { icon: 'bohren', model: 'bohrmaschine', models: ['bohrmaschine', 'bohrer'] }],
 ];
 const OTHER: Area = { icon: 'bohren', model: 'werkbank', models: [] };
 
@@ -71,7 +71,8 @@ const MODELS: Record<string, string> = {
   siebdruck: 'sieb',
   elektronik: 'werkbank',
   fahrrad: 'montage',
-  handwerkzeug: 'bohrmaschine',
+  werkbank: 'bohrmaschine',
+  handwerkzeug: 'bohrer',
 };
 export const ALL_MODELS = Object.values(MODELS);
 

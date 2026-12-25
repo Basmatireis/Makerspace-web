@@ -1,8 +1,12 @@
 // Where each device stands in the 3D room, by its slug in src/data/devices.json. Devices that are not listed appear only in the list.
-// name: label, model: its key in Raum.GERAETE, part: a function of room-model.js with its box [x0,y0,z0,x1,y1,z1]
+// name: label, model: its key in Raum.GERAETE
+// parts: what else belongs to it, each drawn by a function of room-model.js, with its box [x0,y0,z0,x1,y1,z1]. The label
+// points to the first. A part at a wall (centre or left as in room.js) fades with it while another device is chosen, and
+// one that is built into a cupboard there fades whenever the cupboard does.
 // point: what the label points to (default: top centre)
 // view: centre x, y, z, turn, tilt, visible width in cm
-/** @type {Record<string, { name: string[] } & Record<string, unknown>>} */
+/** @typedef {{ draw: string, box: number[], wall?: 'centre' | 'left', builtIn?: boolean }} Part */
+/** @type {Record<string, { name: string[], model?: string, parts?: Part[], point?: number[], view: number[] }>} */
 export const PLACES = {
   'bambu-lab-h2d': { name: ['Bambu Lab H2D'], model: 'h2d', view: [156, 812, 88, -0.04, 0.24, 170] },
   'bambu-lab-x1-carbon': { name: ['X1 Carbon'], model: 'x1c', view: [50, 812, 78, 0.3, 0.3, 170] },
@@ -30,29 +34,36 @@ export const PLACES = {
   },
   siebdruck: {
     name: ['Siebdruck', 'Screen printing'],
-    part: 'siebdruck',
-    box: [0, 555, 212, 50, 705, 274],
+    parts: [{ draw: 'siebdruck', box: [0, 555, 212, 50, 705, 274], wall: 'centre' }],
     view: [28, 628, 232, 2.05, 0.42, 210],
   },
   elektronik: {
     name: ['Elektronik', 'Electronics'],
-    part: 'elektronik',
-    box: [396, 540, 60, 476, 712, 165],
+    parts: [{ draw: 'elektronik', box: [396, 540, 60, 476, 712, 165] }],
     model: 'oszi',
     view: [430, 622, 118, -1.85, 0.4, 265],
   },
   fahrrad: {
     name: ['Fahrrad', 'Bikes'],
-    part: 'fahrrad',
-    box: [452, 24, 104, 476, 74, 216],
-    view: [320, 215, 72, 0.12, 0.36, 270],
+    parts: [
+      { draw: 'fahrrad', box: [452, 24, 104, 476, 74, 216], wall: 'left' },
+      { draw: 'fahrradwagen', box: [424, 457, 0, 466, 523, 114] },
+    ],
+    view: [355, 325, 100, -1.1, 0.5, 540],
   },
-  handwerkzeug: {
-    name: ['Handwerkzeug', 'Tools'],
-    part: 'werkbank',
-    box: [130, 20, 0, 294, 90, 128],
+  werkbank: {
+    name: ['Werkbank', 'Workbench'],
+    parts: [{ draw: 'werkbank', box: [130, 20, 0, 294, 90, 128] }],
     model: 'bohrer',
     view: [214, 55, 95, 0.3, 0.45, 290],
+  },
+  handwerkzeug: {
+    name: ['Handwerkzeug', 'Hand tools'],
+    parts: [
+      { draw: 'werkzeugwagen', box: [422, 125, 0, 466, 199, 118] },
+      { draw: 'werkzeugfach', box: [429, 376, 6, 431, 452, 100], wall: 'left', builtIn: true },
+    ],
+    view: [440, 300, 62, -1.75, 0.6, 450],
   },
 };
 
@@ -86,7 +97,7 @@ export const ZONES = [
     name: ['Werkstatt', 'Workshop'],
     point: [290, 45, 130],
     view: [315, 45, 120, 0.1, 0.42, 390],
-    devices: ['handwerkzeug', 'drehbank', 'fahrrad'],
+    devices: ['werkbank', 'drehbank', 'fahrrad', 'handwerkzeug'],
   },
   { name: ['Elektronik', 'Electronics'], point: [440, 626, 185], devices: ['elektronik'] },
 ];

@@ -1,4 +1,4 @@
-// Where each device stands in the 3D room, by its slug in Core. Devices that are not listed appear only in the list.
+// Where each device stands in the 3D room, by its slug in src/data/devices.json. Devices that are not listed appear only in the list.
 // name: label, model: its key in Raum.GERAETE, part: a function of room-model.js with its box [x0,y0,z0,x1,y1,z1]
 // point: what the label points to (default: top centre)
 // view: centre x, y, z, turn, tilt, visible width in cm
@@ -15,7 +15,7 @@ export const PLACES = {
   },
   'muse-a3': { name: ['Lasercutter', 'Laser cutter'], model: 'muse', view: [50, 182, 92, 1.2, 0.5, 230] },
   vinylcutter: { name: ['Vinylcutter', 'Vinyl cutter'], model: 'folie', view: [226, 464, 84, 2.5, 0.5, 190] },
-  'minimill-pro': { name: ['CNC-Fräse', 'CNC mill'], model: 'minimill', view: [57, 410, 115, 1.45, 0.36, 215] },
+  minimill: { name: ['CNC-Fräse', 'CNC mill'], model: 'minimill', view: [57, 410, 115, 1.45, 0.36, 215] },
   drehbank: { name: ['Drehbank', 'Lathe'], model: 'drehbank', view: [398, 32, 95, 0.25, 0.4, 230] },
   'eufymake-e1': { name: ['UV-Drucker', 'UV printer'], model: 'uv', view: [226, 529, 92, 1.15, 0.45, 190] },
   'epson-sc-f100': {
@@ -56,9 +56,6 @@ export const PLACES = {
   },
 };
 
-// The same mill under the name it had before
-PLACES.minimill = PLACES['minimill-pro'];
-
 // A phone has no room for all names at once: it shows areas, and a tap moves closer.
 export const ZONES = [
   {
@@ -71,7 +68,7 @@ export const ZONES = [
     name: ['Laser und Fräse', 'Laser and mill'],
     point: [55, 290, 125],
     view: [55, 300, 105, 1.2, 0.5, 330],
-    devices: ['muse-a3', 'minimill', 'minimill-pro'],
+    devices: ['muse-a3', 'minimill'],
   },
   {
     name: ['Textil', 'Textiles'],

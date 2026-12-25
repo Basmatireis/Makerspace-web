@@ -44,7 +44,6 @@ export interface Post extends PostSummary {
   bannerImage: CoreImage | null;
   updatedAt: string;
 }
-export type MaterialShape = 'spool' | 'thread' | 'sheet' | 'roll' | 'part';
 export interface MaterialItem {
   name: Text;
   /** The names in the inventory. Core with translations also sends the names for the website. */
@@ -55,25 +54,11 @@ export interface MaterialItem {
   colorHex: string | null;
   available: boolean;
 }
-export interface MaterialGroup {
+/** What Core tells about a group; the texts and the look are in src/data/material-groups.json. */
+export interface CoreMaterialGroup {
   slug: string;
   name: Text;
-  description: Text | null;
-  shape: MaterialShape;
   items: MaterialItem[];
-}
-export interface Device {
-  slug: string;
-  name: string;
-  category: Text;
-  kind: Text;
-  summary: Text;
-  specs: { label: Text; value: Text }[];
-  ideas: Text[];
-  steps: Text[];
-  image: CoreImage | null;
-  sceneImage: CoreImage | null;
-  materialGroup: string | null;
 }
 export type MachineState = 'idle' | 'preparing' | 'printing' | 'paused' | 'finished' | 'failed' | 'unknown';
 export type MachineStatus = 'available' | 'in_use' | 'maintenance' | 'out_of_order';
@@ -82,8 +67,6 @@ export interface Machine {
   device: string;
   /** Whether visitors can use it. Older versions of Core do not send it. */
   status?: MachineStatus;
-  /** Whether staff chose it for the start page. Older versions of Core do not send it; then all are shown. */
-  onStartPage?: boolean;
   /** It can be used, but not everything works */
   limited?: boolean;
   /** Day it should work again, with maintenance and out_of_order */

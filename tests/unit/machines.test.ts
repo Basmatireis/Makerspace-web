@@ -32,9 +32,8 @@ describe('machines', () => {
   });
   it('sums up several machines of one device', () => {
     const broken = machine({ status: 'out_of_order' });
-    const chosen = machine({ onStartPage: true });
-    expect(forStartPage([chosen, machine({ onStartPage: false })])).toEqual([chosen]);
-    expect(forStartPage([broken])).toEqual([broken]);
+    const printer = machine({ device: 'prusa-core-one' });
+    expect(forStartPage([printer, machine({ device: 'drehbank' }), broken])).toEqual([printer]);
     expect(deviceState([broken, machine({ status: 'available' })])?.label.de).toBe('1 von 2 frei');
     expect(deviceState([broken, machine({ status: 'in_use', ...printing })])?.label.de).toBe('Druckt, 40 %');
     expect(deviceState([machine({ status: 'in_use' })])?.label.de).toBe('In Verwendung');

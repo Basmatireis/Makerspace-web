@@ -1,7 +1,37 @@
 // Materials sorted by kind, the way people choose them: first what it is, then the colour.
-import type { Device, MaterialGroup, MaterialItem } from './core/types';
+import list from '../data/material-groups.json';
+import type { CoreMaterialGroup, MaterialItem } from './core/types';
+import type { Device } from './devices';
 import { both } from './events';
 import { join, untranslated, type Text } from './text';
+
+/** How the entries of a group are drawn */
+export type MaterialShape = 'spool' | 'thread' | 'sheet' | 'roll' | 'part';
+interface GroupTexts {
+  slug: string;
+  name: Text;
+  description: Text | null;
+  shape: MaterialShape;
+}
+export interface MaterialGroup extends GroupTexts {
+  items: MaterialItem[];
+}
+
+/** The groups of the page "Material" in their order. Staff choose in Core which material belongs to which. */
+export const materialGroups = list as GroupTexts[];
+
+/** Adds the texts to the groups of Core. One that this website does not have comes last, under its name in Core. */
+export function withTexts(groups: CoreMaterialGroup[]): MaterialGroup[] {
+  const own = materialGroups.flatMap((texts) => {
+    const group = groups.find((item) => item.slug === texts.slug);
+    return group ? [{ ...texts, items: group.items }] : [];
+  });
+  const others = groups.filter((group) => !materialGroups.some((texts) => texts.slug === group.slug));
+  return [
+    ...own,
+    ...others.map(({ slug, name, items }) => ({ slug, name, items, description: null, shape: 'part' as const })),
+  ];
+}
 
 // Kinds in the order they are shown, with their English name and a hint where it helps to choose.
 // Others follow by name. In Core this is the type of a material; details such as "3 mm" belong into its variant. Names

@@ -1,6 +1,7 @@
 ---
-import type { Device, Machine } from '../lib/core/types';
+import type { Machine } from '../lib/core/types';
 import { timeOf } from '../lib/dates';
+import { deviceOf } from '../lib/devices';
 import { viewMachine } from '../lib/machines';
 import { now } from '../lib/config';
 import StatusSign from './StatusSign.astro';
@@ -8,9 +9,8 @@ import T from './T.astro';
 
 interface Props {
   machines: Machine[];
-  devices: Device[];
 }
-const { machines, devices } = Astro.props;
+const { machines } = Astro.props;
 const time = timeOf(now());
 ---
 
@@ -20,7 +20,7 @@ const time = timeOf(now());
 <div class="live">
   {machines.map((machine) => {
     const view = viewMachine(machine);
-    const device = devices.find((item) => item.slug === machine.device);
+    const device = deviceOf(machine.device);
     return (
       <div>
         <div>

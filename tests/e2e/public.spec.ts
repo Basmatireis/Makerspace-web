@@ -3,11 +3,10 @@ import { expect, test } from '@playwright/test';
 test('the start page shows what is on, in both languages', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('Wieder ab Do 7.1., 16:00')).toBeVisible();
-  // One banner only: the break itself stands back behind the notice.
   await expect(page.locator('.hinweis')).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Wir machen Pause bis 6. Jänner/ })).toHaveAttribute(
     'href',
-    '/aktuelles',
+    '/kalender?tag=2027-01-07#t-2027-01-07',
   );
   await expect(page.locator('.live > div')).toHaveCount(4);
   expect((await (await page.request.get('/teile/live')).text()).match(/<h3>/g)).toHaveLength(4);
@@ -15,6 +14,15 @@ test('the start page shows what is on, in both languages', async ({ page }) => {
   await expect(page).toHaveURL('/en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Just start');
+});
+
+test('tells Core its devices and material groups at the start', async ({ request }) => {
+  const answer = await request.get('http://127.0.0.1:4429/api/v1/website/places', {
+    headers: { 'x-website-key': 'example-key' },
+  });
+  const { devices, materialGroups } = await answer.json();
+  expect(devices).toContainEqual({ slug: 'drehbank', name: { de: 'Drehbank', en: 'Lathe' } });
+  expect(materialGroups).toContainEqual({ slug: 'folie', name: { de: 'Folien', en: 'Vinyl' } });
 });
 
 test('the calendar answers when help for an area is there', async ({ page }) => {

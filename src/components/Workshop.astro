@@ -4,9 +4,9 @@ import DeviceHead from './DeviceHead.astro';
 import StatusSign from './StatusSign.astro';
 import T from './T.astro';
 import { now } from '../lib/config';
-import { loadMachines, loadOpenDays, orNull } from '../lib/core/public';
-import type { Device } from '../lib/core/types';
+import { loadMachines, loadMaterial, loadOpenDays, orNull } from '../lib/core/public';
 import { timeOf } from '../lib/dates';
+import { devices, type Device } from '../lib/devices';
 import { deviceState, isDown, viewMachine } from '../lib/machines';
 import { openingAt } from '../lib/opening';
 import { href } from '../lib/routes';
@@ -14,18 +14,21 @@ import { needsAppointment, site } from '../lib/site';
 import { join, slugify, untranslated } from '../lib/text';
 
 interface Props {
-  devices: Device[];
   /** The chosen device; without it the list is shown */
   device?: Device;
   /** Slug of a category to filter the list */
   category?: string;
 }
-const { devices, device, category = '' } = Astro.props;
+const { device, category = '' } = Astro.props;
 const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 
-const [machines, openDays] = await Promise.all([orNull(loadMachines()), device ? orNull(loadOpenDays()) : null]);
+const [machines, openDays, material] = await Promise.all([
+  orNull(loadMachines()),
+  device ? orNull(loadOpenDays()) : null,
+  device?.materialGroup ? orNull(loadMaterial()) : null,
+]);
 const machinesOf = (item: Device) => (machines ?? []).filter((machine) => machine.device === item.slug);
 const categoryOf = (item: Device) => slugify(item.category.de);
 const categories = [...new Map(devices.map((item) => [categoryOf(item), item.category])).entries()].map(
@@ -69,7 +72,9 @@ const chosen = device && {
   action: actionFor(device),
 };
 const isMaterial = (label: string) => label.toLowerCase() === 'material';
-const materialLink = device?.materialGroup && l(`/material?art=${device.materialGroup}`);
+// Only where there is something to see.
+const materialLink =
+  material?.some((group) => group.slug === device?.materialGroup) && l(`/material?art=${device!.materialGroup}`);
 const tabs = device && [
   { id: 'ideen', name: { de: 'Überblick', en: 'Overview' } },
   ...(device.steps.length ? [{ id: 'ablauf', name: { de: 'So läuft es ab', en: 'How it works' } }] : []),
@@ -169,8 +174,10 @@ const down = device && !!machinesOf(device).length && machinesOf(device).every(i
               </h2>
               <ul>
                 {group.devices.map((item) => {
-                  const state = states.get(item.slug);
                   const appointment = needsAppointment(item.kind);
+                  const known = states.get(item.slug);
+                  // Free is not enough where you need an appointment.
+                  const state = appointment && known?.tone === 'frei' ? null : known;
                   return (
                     <li>
                       <a data-soft data-device={item.slug} href={l(`/geraete/${item.slug}`)}>

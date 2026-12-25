@@ -8,7 +8,7 @@ export const config = {
   appUrl: origin('CORE_APP_URL', 'https://app.makerspace.htugraz.at'),
   /** The public address of this website. */
   websiteUrl: origin('WEBSITE_URL', 'http://localhost:4321'),
-  /** Key from Makerspace Core (Website > Connection). Without it nobody can sign in here. */
+  /** Key from Makerspace Core (Settings > Website). Without it nobody can sign in here. */
   websiteKey: process.env.WEBSITE_KEY ?? '',
   /** How many proxies in front of this server add to X-Forwarded-For. */
   proxies: Number.parseInt(process.env.TRUSTED_PROXIES ?? '0', 10) || 0,

@@ -1,0 +1,917 @@
+[
+  {
+    "slug": "bambu-lab-h2d",
+    "name": "Bambu Lab H2D",
+    "category": {
+      "de": "3D drucken und scannen",
+      "en": "3D print and scan"
+    },
+    "kind": {
+      "de": "3D-Drucker",
+      "en": "3D printer"
+    },
+    "summary": {
+      "de": "Großer geschlossener Bauraum mit zwei Düsen, gut für mehrere Farben und Materialien.",
+      "en": "Large enclosed build volume with two nozzles, good for multiple colours and materials."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Bauraum",
+          "en": "Build volume"
+        },
+        "value": {
+          "de": "350 × 320 × 325 mm",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Große Teile am Stück",
+        "en": "Large parts in one piece"
+      },
+      {
+        "de": "Zwei Materialien in einem Druck",
+        "en": "Two materials in one print"
+      },
+      {
+        "de": "Gehäuse und Halterungen",
+        "en": "Cases and mounts"
+      },
+      {
+        "de": "Ersatzteile",
+        "en": "Spare parts"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Modell am besten als STL- oder 3MF-Datei mit.",
+        "en": "Bring your model, ideally as an STL or 3MF file."
+      },
+      {
+        "de": "Wir suchen das passende Filament aus und starten den Druck gemeinsam.",
+        "en": "We pick the right filament and start the print together."
+      }
+    ],
+    "home": true,
+    "materialGroup": "filament"
+  },
+  {
+    "slug": "bambu-lab-x1-carbon",
+    "name": "Bambu Lab X1 Carbon",
+    "category": {
+      "de": "3D drucken und scannen",
+      "en": "3D print and scan"
+    },
+    "kind": {
+      "de": "3D-Drucker",
+      "en": "3D printer"
+    },
+    "summary": {
+      "de": "Schnell und präzise, mit automatischem Materialwechsel. Davon haben wir zwei.",
+      "en": "Fast and precise, with automatic material changes. We have two of them."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Bauraum",
+          "en": "Build volume"
+        },
+        "value": {
+          "de": "256 × 256 × 256 mm",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Mehrfarbige Modelle",
+        "en": "Multicolour models"
+      },
+      {
+        "de": "Prototypen",
+        "en": "Prototypes"
+      },
+      {
+        "de": "Geschenke",
+        "en": "Gifts"
+      },
+      {
+        "de": "Ersatzteile",
+        "en": "Spare parts"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Modell am besten als STL- oder 3MF-Datei mit.",
+        "en": "Bring your model, ideally as an STL or 3MF file."
+      },
+      {
+        "de": "Wir suchen das passende Filament aus und starten den Druck gemeinsam.",
+        "en": "We pick the right filament and start the print together."
+      }
+    ],
+    "home": true,
+    "materialGroup": "filament"
+  },
+  {
+    "slug": "prusa-core-one",
+    "name": "Prusa Core One",
+    "category": {
+      "de": "3D drucken und scannen",
+      "en": "3D print and scan"
+    },
+    "kind": {
+      "de": "3D-Drucker",
+      "en": "3D printer"
+    },
+    "summary": {
+      "de": "Druckt einfarbig und ist einfach zu bedienen.",
+      "en": "Prints in one colour and is easy to use."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Bauraum",
+          "en": "Build volume"
+        },
+        "value": {
+          "de": "250 × 220 × 270 mm",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Dein erster 3D-Druck",
+        "en": "Your first 3D print"
+      },
+      {
+        "de": "Halterungen und Haken",
+        "en": "Mounts and hooks"
+      },
+      {
+        "de": "Biegsame Teile",
+        "en": "Flexible parts"
+      },
+      {
+        "de": "Ersatzteile",
+        "en": "Spare parts"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Modell am besten als STL- oder 3MF-Datei mit.",
+        "en": "Bring your model, ideally as an STL or 3MF file."
+      },
+      {
+        "de": "Wir suchen das passende Filament aus und starten den Druck gemeinsam.",
+        "en": "We pick the right filament and start the print together."
+      }
+    ],
+    "home": true,
+    "materialGroup": "filament"
+  },
+  {
+    "slug": "einscan-sp-v2",
+    "name": "EinScan-SP V2",
+    "category": {
+      "de": "3D drucken und scannen",
+      "en": "3D print and scan"
+    },
+    "kind": {
+      "de": "3D-Scanner",
+      "en": "3D scanner"
+    },
+    "summary": {
+      "de": "Macht aus echten Objekten ein 3D-Modell, zum Beispiel für Ersatzteile.",
+      "en": "Turns real objects into a 3D model, for spare parts for example."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Dateien",
+          "en": "Files"
+        },
+        "value": {
+          "de": "STL, OBJ, PLY",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Kaputte Teile nachbauen",
+        "en": "Rebuild broken parts"
+      },
+      {
+        "de": "Figuren und Skulpturen",
+        "en": "Figures and sculptures"
+      },
+      {
+        "de": "Handgeformtes digital machen",
+        "en": "Turn hand-made shapes digital"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring das Objekt mit, das du scannen willst.",
+        "en": "Bring the object you want to scan."
+      },
+      {
+        "de": "Das Objekt dreht sich am Teller, und du bekommst ein 3D-Modell als Datei.",
+        "en": "The object turns on the plate and you get a 3D model as a file."
+      }
+    ]
+  },
+  {
+    "slug": "muse-a3",
+    "name": "Muse A3",
+    "category": {
+      "de": "Schneiden, fräsen, drehen",
+      "en": "Cut, mill, turn"
+    },
+    "kind": {
+      "de": "Lasercutter",
+      "en": "Laser cutter"
+    },
+    "summary": {
+      "de": "Schneidet und graviert Prototypen, Modelle und Schilder.",
+      "en": "Cuts and engraves prototypes, models and signs."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Fläche",
+          "en": "Work area"
+        },
+        "value": {
+          "de": "300 × 450 mm",
+          "en": null
+        }
+      },
+      {
+        "label": {
+          "de": "Material",
+          "en": "Materials"
+        },
+        "value": {
+          "de": "Holz, Acryl, Leder, Pappe, Gummi, Stoff",
+          "en": "Wood, acrylic, leather, cardboard, rubber, fabric"
+        }
+      },
+      {
+        "label": {
+          "de": "Dateien",
+          "en": "Files"
+        },
+        "value": {
+          "de": "SVG, DXF, PDF, PNG",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Schilder und Gravuren",
+        "en": "Signs and engravings"
+      },
+      {
+        "de": "Schachteln und Gehäuse",
+        "en": "Boxes and cases"
+      },
+      {
+        "de": "Architekturmodelle",
+        "en": "Architectural models"
+      },
+      {
+        "de": "Schmuck aus Holz und Acryl",
+        "en": "Wood and acrylic jewellery"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Zeichne deine Form als SVG oder DXF. Für Gravuren geht auch ein Bild.",
+        "en": "Draw your shape as an SVG or DXF. For engravings, an image works too."
+      },
+      {
+        "de": "Wir legen das Material ein, wählen die Einstellungen und bleiben beim Schneiden dabei.",
+        "en": "We load the material, choose the settings and stay with it while it cuts."
+      }
+    ],
+    "materialGroup": "laserplatten"
+  },
+  {
+    "slug": "vinylcutter",
+    "name": "Vinylcutter",
+    "category": {
+      "de": "Schneiden, fräsen, drehen",
+      "en": "Cut, mill, turn"
+    },
+    "kind": {
+      "de": "Folienschneider",
+      "en": "Vinyl cutter"
+    },
+    "summary": {
+      "de": "Für Aufkleber, Beschriftungen und Folien auf Stoff.",
+      "en": "For stickers, lettering and vinyl on fabric."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Breite",
+          "en": "Width"
+        },
+        "value": {
+          "de": "20 cm, beliebig lang",
+          "en": "20 cm, any length"
+        }
+      },
+      {
+        "label": {
+          "de": "Dateien",
+          "en": "Files"
+        },
+        "value": {
+          "de": "SVG, DXF, PNG",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Aufkleber",
+        "en": "Stickers"
+      },
+      {
+        "de": "Beschriftungen",
+        "en": "Lettering"
+      },
+      {
+        "de": "Motive für Shirts",
+        "en": "Designs for shirts"
+      },
+      {
+        "de": "Schablonen",
+        "en": "Stencils"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Zeichne dein Motiv als SVG oder DXF.",
+        "en": "Draw your design as an SVG or DXF."
+      },
+      {
+        "de": "Die Maschine schneidet, du ziehst die überflüssige Folie ab und klebst dein Motiv auf.",
+        "en": "The machine cuts, you peel off the spare vinyl and stick on your design."
+      }
+    ],
+    "materialGroup": "folie"
+  },
+  {
+    "slug": "minimill",
+    "name": "MINImill",
+    "category": {
+      "de": "Schneiden, fräsen, drehen",
+      "en": "Cut, mill, turn"
+    },
+    "kind": {
+      "de": "CNC-Fräse",
+      "en": "CNC mill"
+    },
+    "summary": {
+      "de": "Fräst Platten, Formen und Reliefs, gesteuert vom Computer.",
+      "en": "Mills panels, shapes and reliefs under computer control."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Material",
+          "en": "Materials"
+        },
+        "value": {
+          "de": "Holz, Kunststoff, Aluminium, Platinen",
+          "en": "Wood, plastic, aluminium, circuit boards"
+        }
+      },
+      {
+        "label": {
+          "de": "Dateien",
+          "en": "Files"
+        },
+        "value": {
+          "de": "STL, Gerber",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Schilder und Reliefs",
+        "en": "Signs and reliefs"
+      },
+      {
+        "de": "Platinen",
+        "en": "Circuit boards"
+      },
+      {
+        "de": "Gehäuse und Frontplatten",
+        "en": "Enclosures and front panels"
+      },
+      {
+        "de": "Formen zum Abgießen",
+        "en": "Moulds for casting"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring deine Form als STL-Datei mit, für Platinen eine Gerber-Datei.",
+        "en": "Bring your shape as an STL file, or a Gerber file for circuit boards."
+      },
+      {
+        "de": "Wir spannen das Material ein, wählen Fräser und Einstellungen und bleiben beim Fräsen dabei.",
+        "en": "We clamp the material, choose the cutter and settings and stay with it while it mills."
+      }
+    ]
+  },
+  {
+    "slug": "drehbank",
+    "name": "Drehbank",
+    "category": {
+      "de": "Schneiden, fräsen, drehen",
+      "en": "Cut, mill, turn"
+    },
+    "kind": {
+      "de": "Drehmaschine, manuell",
+      "en": "Manual turning machine"
+    },
+    "summary": {
+      "de": "Für alles, was rund ist: Das Werkstück dreht sich, und der Meißel nimmt Material ab.",
+      "en": "For everything round: the workpiece spins while the tool removes material."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Material",
+          "en": "Materials"
+        },
+        "value": {
+          "de": "Metall und Kunststoff",
+          "en": "Metal and plastic"
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Griffe und Knöpfe",
+        "en": "Handles and knobs"
+      },
+      {
+        "de": "Achsen und Buchsen",
+        "en": "Axles and bushings"
+      },
+      {
+        "de": "Distanzhülsen",
+        "en": "Spacers"
+      },
+      {
+        "de": "Spielfiguren",
+        "en": "Game pieces"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring eine Skizze mit Maßen mit.",
+        "en": "Bring a sketch with dimensions."
+      },
+      {
+        "de": "Wir spannen das Werkstück mit dir ein und zeigen dir, wie du sicher drehst.",
+        "en": "We help you clamp the workpiece and show you how to turn safely."
+      }
+    ]
+  },
+  {
+    "slug": "eufymake-e1",
+    "name": "eufyMake E1",
+    "category": {
+      "de": "Bedrucken",
+      "en": "Print"
+    },
+    "kind": {
+      "de": "UV-Drucker",
+      "en": "UV printer"
+    },
+    "summary": {
+      "de": "Druckt auf Holz, Metall, Glas und Keramik, auch auf runde Objekte.",
+      "en": "Prints on wood, metal, glass and ceramics, even on round objects."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Struktur",
+          "en": "Texture"
+        },
+        "value": {
+          "de": "bis etwa 5 mm hoch",
+          "en": "up to about 5 mm high"
+        }
+      },
+      {
+        "label": {
+          "de": "Dateien",
+          "en": "Files"
+        },
+        "value": {
+          "de": "PNG, JPG, SVG, PDF",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Handyhüllen",
+        "en": "Phone cases"
+      },
+      {
+        "de": "Flaschen und Becher",
+        "en": "Bottles and cups"
+      },
+      {
+        "de": "Schilder",
+        "en": "Signs"
+      },
+      {
+        "de": "Fühlbare Strukturen",
+        "en": "Textures you can feel"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Motiv und das Objekt mit, das du bedrucken willst.",
+        "en": "Bring your design and the object you want to print on."
+      },
+      {
+        "de": "Wir richten das Objekt aus, und der Drucker trägt die Farbe direkt auf.",
+        "en": "We line up the object and the printer applies the ink directly."
+      }
+    ],
+    "materialGroup": "uv-druck"
+  },
+  {
+    "slug": "epson-sc-f100",
+    "name": "Epson SC-F100",
+    "category": {
+      "de": "Bedrucken",
+      "en": "Print"
+    },
+    "kind": {
+      "de": "Sublimationsdrucker",
+      "en": "Sublimation printer"
+    },
+    "summary": {
+      "de": "Farbechte Drucke für Tassen und T-Shirts.",
+      "en": "Colourfast prints for mugs and T-shirts."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Format",
+          "en": "Size"
+        },
+        "value": {
+          "de": "A4",
+          "en": null
+        }
+      },
+      {
+        "label": {
+          "de": "Dateien",
+          "en": "Files"
+        },
+        "value": {
+          "de": "PNG, JPG, PDF",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Tassen mit Foto",
+        "en": "Photo mugs"
+      },
+      {
+        "de": "Shirts aus Polyester",
+        "en": "Polyester shirts"
+      },
+      {
+        "de": "Mauspads",
+        "en": "Mouse pads"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Motiv als PNG, JPG oder PDF mit.",
+        "en": "Bring your design as a PNG, JPG or PDF."
+      },
+      {
+        "de": "Wir drucken das Motiv auf Papier und übertragen es mit Hitze auf Tasse oder Shirt.",
+        "en": "We print the design on paper and transfer it to a mug or shirt with heat."
+      }
+    ],
+    "materialGroup": "sublimation"
+  },
+  {
+    "slug": "brother-pr1055x",
+    "name": "Brother PR1055X",
+    "category": {
+      "de": "Textil",
+      "en": "Textiles"
+    },
+    "kind": {
+      "de": "Stickmaschine",
+      "en": "Embroidery machine"
+    },
+    "summary": {
+      "de": "Stickt bis zu zehn Farben automatisch, auf Shirts, Kappen und Patches.",
+      "en": "Stitches up to ten colours automatically, on shirts, caps and patches."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Fläche",
+          "en": "Work area"
+        },
+        "value": {
+          "de": "360 × 200 mm",
+          "en": null
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Logos auf Shirts",
+        "en": "Logos on shirts"
+      },
+      {
+        "de": "Kappen",
+        "en": "Caps"
+      },
+      {
+        "de": "Patches",
+        "en": "Patches"
+      },
+      {
+        "de": "Namen auf Handtüchern",
+        "en": "Names on towels"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Motiv mit, am besten mit wenigen klaren Farben.",
+        "en": "Bring your design, ideally with a few clear colours."
+      },
+      {
+        "de": "Wir spannen den Stoff ein und wählen die Garne. Dann stickt die Maschine Farbe für Farbe.",
+        "en": "We hoop the fabric and choose the threads. Then the machine stitches colour by colour."
+      }
+    ],
+    "materialGroup": "stickgarn"
+  },
+  {
+    "slug": "siebdruck",
+    "name": "Siebdruck",
+    "category": {
+      "de": "Textil",
+      "en": "Textiles"
+    },
+    "kind": {
+      "de": "Mit Termin",
+      "en": "By appointment"
+    },
+    "summary": {
+      "de": "Lohnt sich ab 20 Stück. Mach dir bitte per E-Mail einen Termin aus.",
+      "en": "Worth it from 20 pieces. Please arrange an appointment by email."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Fläche",
+          "en": "Work area"
+        },
+        "value": {
+          "de": "bis etwa A3",
+          "en": "up to about A3"
+        }
+      },
+      {
+        "label": {
+          "de": "Material",
+          "en": "Materials"
+        },
+        "value": {
+          "de": "Stoff, Papier, Karton",
+          "en": "Fabric, paper, cardboard"
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Shirts für deine Gruppe",
+        "en": "Shirts for your group"
+      },
+      {
+        "de": "Plakate",
+        "en": "Posters"
+      },
+      {
+        "de": "Stofftaschen",
+        "en": "Tote bags"
+      },
+      {
+        "de": "Karton und Verpackung",
+        "en": "Cardboard and packaging"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Überleg dir Motiv, Farben und Stückzahl.",
+        "en": "Decide on your design, colours and how many you need."
+      },
+      {
+        "de": "Wir bereiten das Sieb vor, und du druckst Stück für Stück.",
+        "en": "We prepare the screen and you print piece by piece."
+      }
+    ]
+  },
+  {
+    "slug": "elektronik",
+    "name": "Elektronik",
+    "category": {
+      "de": "Reparieren und bauen",
+      "en": "Repair and build"
+    },
+    "kind": {
+      "de": "Arbeitsplatz",
+      "en": "Workstation"
+    },
+    "summary": {
+      "de": "Löten, messen und reparieren mit allen Standardgeräten.",
+      "en": "Solder, measure and repair with all the standard equipment."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Da ist",
+          "en": "Available"
+        },
+        "value": {
+          "de": "Lötstation, Netzgerät, Oszilloskop, Signalgenerator",
+          "en": "Soldering station, power supply, oscilloscope, signal generator"
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Kaputte Geräte reparieren",
+        "en": "Repair broken devices"
+      },
+      {
+        "de": "Platinen löten",
+        "en": "Solder circuit boards"
+      },
+      {
+        "de": "Schaltungen testen",
+        "en": "Test circuits"
+      },
+      {
+        "de": "Kabel und Stecker erneuern",
+        "en": "Replace cables and plugs"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Gerät oder deine Schaltung mit.",
+        "en": "Bring your device or your circuit."
+      },
+      {
+        "de": "Wir suchen mit dir den Fehler, und du misst und lötest selbst.",
+        "en": "We look for the fault with you, and you measure and solder yourself."
+      }
+    ],
+    "materialGroup": "elektronik"
+  },
+  {
+    "slug": "fahrrad",
+    "name": "Fahrrad",
+    "category": {
+      "de": "Reparieren und bauen",
+      "en": "Repair and build"
+    },
+    "kind": {
+      "de": "Arbeitsplatz",
+      "en": "Workstation"
+    },
+    "summary": {
+      "de": "Repariere dein Rad selbst. Gängige Ersatzteile bekommst du günstig bei uns.",
+      "en": "Repair your own bike. We sell common spare parts at low prices."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Da ist",
+          "en": "Available"
+        },
+        "value": {
+          "de": "Montageständer, Drehmomentschlüssel, Zentrierständer",
+          "en": "Repair stand, torque wrench, truing stand"
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Reifen flicken",
+        "en": "Fix a flat tyre"
+      },
+      {
+        "de": "Laufräder zentrieren",
+        "en": "True wheels"
+      },
+      {
+        "de": "Bremsen und Schaltung einstellen",
+        "en": "Adjust brakes and gears"
+      },
+      {
+        "de": "Kette wechseln",
+        "en": "Change a chain"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring dein Rad mit.",
+        "en": "Bring your bike."
+      },
+      {
+        "de": "Wir spannen es in den Montageständer, und du reparierst mit unserer Hilfe.",
+        "en": "We clamp it in the repair stand and you fix it with our help."
+      }
+    ],
+    "materialGroup": "fahrrad"
+  },
+  {
+    "slug": "handwerkzeug",
+    "name": "Handwerkzeug",
+    "category": {
+      "de": "Reparieren und bauen",
+      "en": "Repair and build"
+    },
+    "kind": {
+      "de": "Werkstatt",
+      "en": "Workshop"
+    },
+    "summary": {
+      "de": "Für Holz, Metall und alles dazwischen.",
+      "en": "For wood, metal and everything in between."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Da ist",
+          "en": "Available"
+        },
+        "value": {
+          "de": "Kappsäge, Kreissäge, Bandschleifer, Bohrmaschinen, Dremel",
+          "en": "Mitre saw, circular saw, belt sander, drills, Dremel"
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Holz zuschneiden",
+        "en": "Cut wood to size"
+      },
+      {
+        "de": "Bohren und schrauben",
+        "en": "Drill and screw"
+      },
+      {
+        "de": "Kanten schleifen",
+        "en": "Sand edges"
+      },
+      {
+        "de": "Kleines mit dem Dremel gravieren",
+        "en": "Engrave small things with the Dremel"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring eine Skizze oder deine Maße mit.",
+        "en": "Bring a sketch or your measurements."
+      },
+      {
+        "de": "Wir zeigen dir, wie du sicher sägst, bohrst und schleifst.",
+        "en": "We show you how to saw, drill and sand safely."
+      }
+    ]
+  }
+]

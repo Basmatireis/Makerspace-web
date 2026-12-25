@@ -1,5 +1,6 @@
 import type { Machine, MachineState } from './core/types';
 import { duration, longDate, type Day } from './dates';
+import { deviceOf } from './devices';
 import { usesDevice } from './site';
 import type { Text } from './text';
 import { PLACES } from '../scripts/machines/places.js';
@@ -24,8 +25,8 @@ export interface MachineView {
   progress: Text | null;
 }
 
-/** The machines that staff chose for the start page; all of them with a Core that cannot tell. */
-export const forStartPage = (machines: Machine[]) => machines.filter((machine) => machine.onStartPage !== false);
+/** The machines of the devices that stand on the start page. */
+export const forStartPage = (machines: Machine[]) => machines.filter((machine) => deviceOf(machine.device)?.home);
 
 export const isDown = (machine: Machine) => machine.status === 'maintenance' || machine.status === 'out_of_order';
 

@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "filament",
+    "name": {
+      "de": "Filament",
+      "en": "Filament"
+    },
+    "description": {
+      "de": "PLA für den Anfang, PETG für mehr Belastung, ABS für Teile, die warm werden, TPU für alles Biegsame.",
+      "en": "PLA to get started, PETG for more load, ABS for parts that get warm, TPU for anything flexible."
+    },
+    "shape": "spool"
+  },
+  {
+    "slug": "stickgarn",
+    "name": {
+      "de": "Stickgarn",
+      "en": "Embroidery thread"
+    },
+    "description": {
+      "de": "Alle Farben für die Stickmaschine. Bis zu zehn davon passen in ein Motiv.",
+      "en": "All the colours for the embroidery machine. One design can use up to ten of them."
+    },
+    "shape": "thread"
+  },
+  {
+    "slug": "laserplatten",
+    "name": {
+      "de": "Laserplatten",
+      "en": "Laser sheets"
+    },
+    "description": {
+      "de": "Zum Schneiden und Gravieren mit dem Lasercutter.",
+      "en": "For cutting and engraving with the laser cutter."
+    },
+    "shape": "sheet"
+  },
+  {
+    "slug": "folie",
+    "name": {
+      "de": "Folien",
+      "en": "Vinyl"
+    },
+    "description": {
+      "de": "Klebefolie für Aufkleber und Beschriftungen, Textilfolie für Stoff.",
+      "en": "Sticker vinyl for stickers and lettering, textile vinyl for fabric."
+    },
+    "shape": "roll"
+  },
+  {
+    "slug": "sublimation",
+    "name": {
+      "de": "Sublimation",
+      "en": "Sublimation"
+    },
+    "description": {
+      "de": "Zum Bedrucken mit dem Sublimationsdrucker.",
+      "en": "For printing with the sublimation printer."
+    },
+    "shape": "part"
+  },
+  {
+    "slug": "uv-druck",
+    "name": {
+      "de": "UV-Druck",
+      "en": "UV printing"
+    },
+    "description": {
+      "de": "Aufkleberpapier und Film für den UV-Drucker.",
+      "en": "Sticker paper and film for the UV printer."
+    },
+    "shape": "sheet"
+  },
+  {
+    "slug": "fahrrad",
+    "name": {
+      "de": "Fahrrad",
+      "en": "Bicycle"
+    },
+    "description": {
+      "de": "Schläuche und Ketten für dein Rad.",
+      "en": "Inner tubes and chains for your bike."
+    },
+    "shape": "part"
+  },
+  {
+    "slug": "elektronik",
+    "name": {
+      "de": "Elektronik",
+      "en": "Electronics"
+    },
+    "description": {
+      "de": "Kleinteile für den Lötplatz.",
+      "en": "Small parts for the soldering bench."
+    },
+    "shape": "part"
+  }
+]

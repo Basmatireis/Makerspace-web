@@ -118,3 +118,17 @@ test('a post without a picture shows the machines in its colour', async ({ page 
   await expect(page.locator('.banner .muster')).toBeVisible();
   expect((await page.request.get('/muster/nichts-534ea6.svg')).status()).toBe(404);
 });
+
+test('the drawing of an area turns with the mouse and goes back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Das kannst du hier machen' })).toBeVisible();
+  const card = page.locator('.kategorien a').first();
+  await card.scrollIntoViewIfNeeded();
+  const drawing = () => card.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await expect.poll(() => card.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.width)).not.toBe(300);
+  const still = await drawing();
+  await card.hover({ position: { x: 10, y: 40 } });
+  await expect.poll(drawing).not.toBe(still);
+  await page.mouse.move(0, 0);
+  await expect.poll(drawing).toBe(still);
+});

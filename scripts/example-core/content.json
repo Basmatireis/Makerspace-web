@@ -510,16 +510,12 @@
             "de": "Schwarz",
             "en": "Black"
           },
-          "type": "Vinyl",
+          "type": "Sticker Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Sticker Foil",
-          "variantName": {
             "de": "Klebefolie",
             "en": "Sticker vinyl"
           },
+          "variant": null,
           "colorHex": "#000000",
           "available": true
         },
@@ -528,16 +524,12 @@
             "de": "Dunkelblau",
             "en": "Dark blue"
           },
-          "type": "Vinyl",
+          "type": "Sticker Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Sticker Foil",
-          "variantName": {
             "de": "Klebefolie",
             "en": "Sticker vinyl"
           },
+          "variant": null,
           "colorHex": "#3200ff",
           "available": true
         },
@@ -546,16 +538,12 @@
             "de": "Froschgrün",
             "en": "Frog green"
           },
-          "type": "Vinyl",
+          "type": "Sticker Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Sticker Foil",
-          "variantName": {
             "de": "Klebefolie",
             "en": "Sticker vinyl"
           },
+          "variant": null,
           "colorHex": "#7aff5e",
           "available": true
         },
@@ -564,16 +552,12 @@
             "de": "Grün",
             "en": "Green"
           },
-          "type": "Vinyl",
+          "type": "Textilfoil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Textilfoil",
-          "variantName": {
             "de": "Textilfolie",
             "en": "Textile vinyl"
           },
+          "variant": null,
           "colorHex": "#37804a",
           "available": true
         },
@@ -582,16 +566,12 @@
             "de": "Grau",
             "en": "Grey"
           },
-          "type": "Vinyl",
+          "type": "Textilfoil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Textilfoil",
-          "variantName": {
             "de": "Textilfolie",
             "en": "Textile vinyl"
           },
+          "variant": null,
           "colorHex": "#c0c0c0",
           "available": true
         },
@@ -600,16 +580,12 @@
             "de": "Orange",
             "en": "Orange"
           },
-          "type": "Vinyl",
+          "type": "Textilfoil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Textilfoil",
-          "variantName": {
             "de": "Textilfolie",
             "en": "Textile vinyl"
           },
+          "variant": null,
           "colorHex": "#ef8850",
           "available": true
         },
@@ -618,16 +594,12 @@
             "de": "Orange",
             "en": "Orange"
           },
-          "type": "Vinyl",
+          "type": "Sticker Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Sticker Foil",
-          "variantName": {
             "de": "Klebefolie",
             "en": "Sticker vinyl"
           },
+          "variant": null,
           "colorHex": "#f08a30",
           "available": true
         },
@@ -636,16 +608,12 @@
             "de": "Pink",
             "en": "Pink"
           },
-          "type": "Vinyl",
+          "type": "Textilfoil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Textilfoil",
-          "variantName": {
             "de": "Textilfolie",
             "en": "Textile vinyl"
           },
+          "variant": null,
           "colorHex": "#ee33fa",
           "available": true
         },
@@ -654,16 +622,12 @@
             "de": "Pink",
             "en": "Pink"
           },
-          "type": "Vinyl",
+          "type": "Sticker Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Sticker Foil",
-          "variantName": {
             "de": "Klebefolie",
             "en": "Sticker vinyl"
           },
+          "variant": null,
           "colorHex": "#ee33fa",
           "available": true
         },
@@ -672,16 +636,12 @@
             "de": "Rot",
             "en": "Red"
           },
-          "type": "Vinyl",
+          "type": "Textilfoil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Textilfoil",
-          "variantName": {
             "de": "Textilfolie",
             "en": "Textile vinyl"
           },
+          "variant": null,
           "colorHex": "#ec3323",
           "available": true
         },
@@ -690,16 +650,12 @@
             "de": "Rot",
             "en": "Red"
           },
-          "type": "Vinyl",
+          "type": "Sticker Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Sticker Foil",
-          "variantName": {
             "de": "Klebefolie",
             "en": "Sticker vinyl"
           },
+          "variant": null,
           "colorHex": "#ec3323",
           "available": true
         },
@@ -708,16 +664,12 @@
             "de": "Übertragungsfolie",
             "en": "Transfer foil"
           },
-          "type": "Vinyl",
+          "type": "Transfer Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Transfer Foil",
-          "variantName": {
             "de": "Übertragungsfolie",
             "en": "Transfer foil"
           },
+          "variant": null,
           "colorHex": "#ffffff",
           "available": true
         },
@@ -726,16 +678,12 @@
             "de": "Weiß",
             "en": "White"
           },
-          "type": "Vinyl",
+          "type": "Textilfoil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Textilfoil",
-          "variantName": {
             "de": "Textilfolie",
             "en": "Textile vinyl"
           },
+          "variant": null,
           "colorHex": "#ffffff",
           "available": true
         },
@@ -744,16 +692,12 @@
             "de": "Weiß",
             "en": "White"
           },
-          "type": "Vinyl",
+          "type": "Sticker Foil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Sticker Foil",
-          "variantName": {
             "de": "Klebefolie",
             "en": "Sticker vinyl"
           },
+          "variant": null,
           "colorHex": "#ffffff",
           "available": true
         },
@@ -762,16 +706,12 @@
             "de": "Schwarz",
             "en": "Black"
           },
-          "type": "Vinyl",
+          "type": "Textilfoil",
           "typeName": {
-            "de": "Vinyl",
-            "en": "Vinyl"
-          },
-          "variant": "Textilfoil",
-          "variantName": {
             "de": "Textilfolie",
             "en": "Textile vinyl"
           },
+          "variant": null,
           "colorHex": "#000000",
           "available": false
         }

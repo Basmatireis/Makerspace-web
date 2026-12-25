@@ -40,12 +40,38 @@ describe('materials', () => {
     // Without English the known name of the kind, else the German one.
     expect(kindOf(item('Wood', null, { typeName: { de: 'Holz' } })).name).toEqual({ de: 'Holz', en: 'Wood' });
   });
-  it('sorts known kinds first, others by name, and what is out last', () => {
-    const items = [item('Zeta'), item('Alpha'), item('TPU'), item('PLA', null, { available: false }), item('PLA')];
+  it('keeps the order of Core for the kinds, and puts what is out or has no kind last', () => {
+    const items = [
+      item('3 mm'),
+      item('Zeta'),
+      item('Alpha'),
+      item('TPU'),
+      item('PLA', null, { available: false }),
+      item('PLA'),
+    ];
     const kinds = byKind(group(items), items);
-    expect(kinds.map((kind) => kind.name?.de)).toEqual(['PLA', 'TPU', 'Alpha', 'Zeta']);
-    expect(kinds[0]!.items.map((entry) => entry.available)).toEqual([true, false]);
-    expect(kinds[0]!.columns).toBe(2);
+    expect(kinds.map((kind) => kind.name?.de)).toEqual(['Zeta', 'Alpha', 'TPU', 'PLA', undefined]);
+    expect(kinds[3]!.items.map((entry) => entry.available)).toEqual([true, false]);
+    expect(kinds[3]!.columns).toBe(2);
+    // A search does not change the order.
+    const found = [items[5]!, items[1]!];
+    expect(byKind(group(items), found, items).map((kind) => kind.name?.de)).toEqual(['Zeta', 'PLA']);
+  });
+  it('sorts a kind by colour, and sizes by their number', () => {
+    const colors = ['#1f5fd0', null, '#000000', '#d2232f', '#ffffff'].map((color) => item('PLA', color));
+    expect(byKind(group(colors), [...colors, item('TPU')])[0]!.items.map((entry) => entry.colorHex)).toEqual([
+      '#ffffff',
+      '#000000',
+      '#d2232f',
+      '#1f5fd0',
+      null,
+    ]);
+    const sizes = ['28 Zoll', '3 Zoll', '16 Zoll'].map((de) => item('Schläuche', null, { name: { de } }));
+    expect(byKind(group(sizes, 'part'), sizes)[0]!.items.map((entry) => entry.name.de)).toEqual([
+      '3 Zoll',
+      '16 Zoll',
+      '28 Zoll',
+    ]);
   });
   it('leaves headings out where every kind has one item, or none has a kind', () => {
     const items = [item('Holz'), item('Acryl')];

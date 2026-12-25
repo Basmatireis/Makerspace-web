@@ -33,9 +33,9 @@ export function withTexts(groups: CoreMaterialGroup[]): MaterialGroup[] {
   ];
 }
 
-// Kinds in the order they are shown, with their English name and a hint where it helps to choose.
-// Others follow by name. In Core this is the type of a material; details such as "3 mm" belong into its variant. Names
-// that Core gives them for the website come first, both to find the kind and to show it.
+// Kinds with their English name and a hint where it helps to choose. Their order comes from Core, where a kind is the
+// type of a material; details such as "3 mm" belong into its variant. Names that Core gives them for the website come
+// first, both to find the kind and to show it.
 const KINDS: Record<string, { en?: string; hint?: Text }> = {
   PLA: { hint: { de: 'Für den Anfang und fast alles', en: 'To get started and for almost anything' } },
   PETG: { hint: { de: 'Hält mehr aus', en: 'Stands up to more' } },
@@ -47,7 +47,12 @@ const KINDS: Record<string, { en?: string; hint?: Text }> = {
   Acryl: { en: 'Acrylic' },
   'Karton und Filz': { en: 'Card and felt' },
   Vinyl: { hint: { de: 'Für glatte Flächen', en: 'For smooth surfaces' } },
+  Klebefolie: { en: 'Sticker vinyl', hint: { de: 'Für glatte Flächen', en: 'For smooth surfaces' } },
   Textilfolie: { en: 'Fabric vinyl', hint: { de: 'Für Stoff', en: 'For fabric' } },
+  Übertragungsfolie: {
+    en: 'Transfer tape',
+    hint: { de: 'Um Motive auf einmal zu versetzen', en: 'To move a design in one piece' },
+  },
   Textilien: { en: 'Textiles' },
   Keramik: { en: 'Ceramics' },
   Reifen: { en: 'Tyres' },
@@ -57,7 +62,7 @@ const KINDS: Record<string, { en?: string; hint?: Text }> = {
   Bauteile: { en: 'Components' },
   Kabel: { en: 'Cables' },
 };
-const ORDER = Object.keys(KINDS);
+const KNOWN = Object.keys(KINDS);
 
 /** "PLA Matte" is PLA with a detail; a size such as "3 mm" is no kind at all. */
 export function kindOf(item: Pick<MaterialItem, 'type' | 'variant' | 'typeName' | 'variantName'>): {
@@ -67,7 +72,7 @@ export function kindOf(item: Pick<MaterialItem, 'type' | 'variant' | 'typeName' 
 } {
   const type = (item.typeName?.de ?? item.type).trim();
   const variant = item.variantName ?? untranslated(item.variant?.trim() ?? '');
-  const known = ORDER.find((kind) => type.toLowerCase().split(/[\s-]/)[0] === kind.toLowerCase() || type === kind);
+  const known = KNOWN.find((kind) => type.toLowerCase().split(/[\s-]/)[0] === kind.toLowerCase() || type === kind);
   const kind = known ?? (/^\d/.test(type) ? '' : type);
   const rest = type.slice(kind.length).replace(/^[\s-]+/, '');
   // With a rest the English name covers more than the kind: "PLA Matte" is PLA with the detail "Matte".
@@ -88,15 +93,37 @@ export interface KindView {
   items: MaterialItem[];
 }
 
-/** The items by kind. `all` is everything of the group, `items` what a search left of it. */
+type Place = [number, number, number];
+
+/** Where a colour stands: white to black first, then around the colour wheel, and last what has no colour. */
+function placeOf(hex: string | null | undefined): Place {
+  if (!/^#[0-9a-f]{6}/i.test(hex ?? '')) return [2, 0, 0];
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex!.slice(at, at + 2), 16) / 255) as Place;
+  const max = Math.max(r, g, b);
+  const range = max - Math.min(r, g, b);
+  if (range < 0.13) return [0, 1 - max, 0];
+  const hue = max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
+  return [1, Math.round(hue * 2) % 12, 1 - max];
+}
+const byColor = (a: string | null | undefined, b: string | null | undefined) => {
+  const [x, y] = [placeOf(a), placeOf(b)];
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
+/** By name, with the numbers in it by size: 16 inches before 28, 3 mm before 10. */
+const byName = (a: MaterialItem, b: MaterialItem) =>
+  a.name.de.localeCompare(b.name.de, 'de', { numeric: true }) ||
+  (kindOf(a).detail?.de ?? '').localeCompare(kindOf(b).detail?.de ?? '', 'de', { numeric: true });
+
+/** The items by kind, in the order of Core. `all` is everything of the group, `items` what a search left of it. */
 export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[], all = items): KindView[] {
   const kinds = all.map((item) => kindOf(item).kind);
   // Headings say nothing if every kind has only one item.
   if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, columns: null, items }];
-  const rank = (kind: string) => (ORDER.includes(kind) ? ORDER.indexOf(kind) : ORDER.length + (kind ? 0 : 1));
-  const detail = (item: MaterialItem) => kindOf(item).detail?.de ?? '';
+  const order = [...new Set(kinds)];
+  // What has no kind comes last.
+  const rank = (kind: string) => (kind ? order.indexOf(kind) : order.length);
   return [...Map.groupBy(items, (item) => kindOf(item).kind)]
-    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b, 'de'))
+    .sort(([a], [b]) => rank(a) - rank(b))
     .map(([kind, list]) => ({
       name: kind ? kindOf(list[0]!).name : null,
       hint: KINDS[kind]?.hint ?? null,
@@ -104,7 +131,8 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
       items: [...list].sort(
         (a, b) =>
           Number(b.available) - Number(a.available) ||
-          (group.shape === 'spool' ? detail(a).localeCompare(detail(b), 'de') : 0),
+          (group.shape === 'part' ? 0 : byColor(a.colorHex, b.colorHex)) ||
+          byName(a, b),
       ),
     }));
 }
@@ -120,19 +148,8 @@ export function kindNames(group: MaterialGroup): Text | null {
 /** Every colour that is there once: white to black first, then around the colour wheel. */
 export function colorsOf(group: MaterialGroup): string[] {
   if (group.shape === 'part') return [];
-  const order = (hex: string): [number, number, number] => {
-    const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
-    const max = Math.max(r, g, b);
-    const range = max - Math.min(r, g, b);
-    if (range < 0.13) return [0, 1 - max, 0];
-    const hue = max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
-    return [1, Math.round(hue * 2) % 12, 1 - max];
-  };
   const there = group.items.filter((item) => item.available && /^#[0-9a-f]{6}/i.test(item.colorHex ?? ''));
-  return [...new Set(there.map((item) => item.colorHex!.slice(0, 7).toLowerCase()))]
-    .map((hex) => ({ hex, at: order(hex) }))
-    .sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1] || a.at[2] - b.at[2])
-    .map(({ hex }) => hex);
+  return [...new Set(there.map((item) => item.colorHex!.slice(0, 7).toLowerCase()))].sort(byColor);
 }
 
 /** The devices a material is for. Several get their short name. */

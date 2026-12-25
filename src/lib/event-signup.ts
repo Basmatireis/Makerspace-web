@@ -24,6 +24,8 @@ export interface SignupState {
   problem: Text | null;
   /** Path of the private link to cancel, with the token behind the # */
   cancelPath: string | null;
+  /** Core mailed the link too */
+  mailed: boolean;
 }
 
 const PROBLEMS = {
@@ -142,6 +144,7 @@ export async function signUp(
     visitor: { firstName: '', lastName: '', email: '' },
     problem: null,
     cancelPath: null,
+    mailed: false,
   };
   if (!form) return anonymous ? state : { ...state, visitor: await profileOf(astro) };
 
@@ -162,11 +165,13 @@ export async function signUp(
     return fail('details', 400, PROBLEMS.fields);
 
   const base = `/public/events/${eventId}`;
+  // The mails of Core come in the language of the page.
+  const language = `?language=${astro.locals.lang}`;
   const code = field('code', 20).replace(/\D/g, '');
   const sendsCode = !anonymous && !form.has('code');
   try {
     if (sendsCode) {
-      const response = await json(`${base}/email-codes`, { email: visitor.email });
+      const response = await json(`${base}/email-codes${language}`, { email: visitor.email });
       if (response.ok) return { ...state, visitor, step: 'code' };
       if (response.status === 422) return fail('details', 400, PROBLEMS.fields);
       if (response.status === 429) return fail('details', 429, PROBLEMS.many);
@@ -175,12 +180,17 @@ export async function signUp(
     if (!anonymous && code.length !== 6) return fail('code', 400, PROBLEMS.code);
     const details = anonymous ? { anonymous } : { anonymous, ...visitor, emailCode: code };
     const response = place.shiftId
-      ? await json(`${base}/signups`, { shiftId: place.shiftId, requirementId: place.id, ...details })
-      : await json(`${base}/attendance/${place.id}/registrations`, details);
+      ? await json(`${base}/signups${language}`, { shiftId: place.shiftId, requirementId: place.id, ...details })
+      : await json(`${base}/attendance/${place.id}/registrations${language}`, details);
     if (response.ok) {
-      const { managementUrl } = (await response.json()) as { managementUrl?: string | null };
+      // An older Core sends no confirmation.
+      const { managementUrl, confirmationSent = false } = (await response.json()) as {
+        managementUrl?: string | null;
+        confirmationSent?: boolean;
+      };
       forgetEvents();
-      return { ...state, visitor, step: 'done', cancelPath: cancelPathFrom(managementUrl, !!place.shiftId) };
+      const cancelPath = cancelPathFrom(managementUrl, !!place.shiftId);
+      return { ...state, visitor, step: 'done', cancelPath, mailed: confirmationSent };
     }
     if (response.status === 422) return fail(anonymous ? 'details' : 'code', 400, PROBLEMS.code);
     if (response.status === 429) return fail(anonymous ? 'details' : 'code', 429, PROBLEMS.many);

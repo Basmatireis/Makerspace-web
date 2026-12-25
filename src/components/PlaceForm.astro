@@ -9,7 +9,7 @@ interface Props {
   signup: SignupState;
 }
 const { signup } = Astro.props;
-const { place, step, anonymous, account, visitor, problem, cancelPath } = signup;
+const { place, step, anonymous, account, visitor, problem, cancelPath, mailed } = signup;
 const { lang, path } = Astro.locals;
 const pathname = href(lang, path);
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
@@ -27,10 +27,17 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
         {cancelPath ? (
           <>
             <p>
-              <T
-                de="Wenn du doch keine Zeit hast, sagst du mit deinem privaten Link ab. Heb ihn gut auf, er wird nur einmal gezeigt."
-                en="If you can’t make it, use your private link to cancel. Keep it safe, it is only shown once."
-              />
+              {mailed ? (
+                <T
+                  de="Wir haben dir eine E-Mail mit allen Infos geschickt. Darin steht auch dein privater Link, falls du doch absagen musst."
+                  en="We’ve sent you an email with all the details. It also has your private link, in case you need to cancel."
+                />
+              ) : (
+                <T
+                  de="Wenn du doch keine Zeit hast, sagst du mit deinem privaten Link ab. Heb ihn gut auf, er wird nur einmal gezeigt."
+                  en="If you can’t make it, use your private link to cancel. Keep it safe, it is only shown once."
+                />
+              )}
             </p>
             <a class="link" href={href(lang, cancelPath)}>
               <T de="Dein privater Link zum Absagen" en="Your private link to cancel" />

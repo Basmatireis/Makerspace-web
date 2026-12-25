@@ -1,7 +1,7 @@
 // Drawings for materials that are parts, found by words in their German name or type. Others get a plain box.
 import { slugify } from './text';
 
-const PARTS: [RegExp, string][] = [
+const PARTS: [RegExp, string | string[]][] = [
   [/schrumpf/, 'M16 36h44a6 14 0 0 1 0 28H16a6 14 0 0 1 0-28ZM60 36a6 14 0 0 0 0 28M66 44h26M66 56h26'],
   [/shirt/, 'M36 16 14 28 6 48l15 6 4-7v40h50V47l4 7 15-6-8-20-22-12c-3 8-8 11-14 11s-11-3-14-11Z'],
   [/tasche|beutel/, 'M20 38h60l5 48H15ZM34 38V26c0-20 32-20 32 0v12'],
@@ -21,7 +21,11 @@ const PARTS: [RegExp, string][] = [
   [/bowden|huelle/, 'M10 80C10 30 60 80 60 20M20 80c0-40 50 6 50-60M10 80h10M60 20h10M12 68l9 4M30 58l4 9M50 50l8 6'],
   [
     /^kette(?!noel)|^ketten$/,
-    'M8 50a12 12 0 0 1 24-3h12a12 12 0 0 1 24 0h8a12 12 0 1 1 0 6h-8a12 12 0 0 1-24 0H32a12 12 0 0 1-24-3ZM20 46a4 4 0 1 0 .1 0ZM56 46a4 4 0 1 0 .1 0ZM85 46a4 4 0 1 0 .1 0Z',
+    // A closed chain. The narrow inner links lie under the outer ones, so they are a path of their own.
+    [
+      'M76.8 83.4A6.0 6.0 0 1 0 72 75.3Q67.8 80.6 61 81.8A6.0 6.0 0 1 0 65.8 89.9Q70 84.6 76.8 83.4ZM34.4 89.9A6.0 6.0 0 1 0 39.2 81.8Q32.4 80.7 28.1 75.4A6.0 6.0 0 1 0 23.3 83.5Q30.1 84.6 34.4 89.9ZM7.6 56.5A6.0 6.0 0 1 0 17 56.5Q14.6 50.1 17 43.7A6.0 6.0 0 1 0 7.6 43.7Q10 50.1 7.6 56.5ZM23.2 16.6A6.0 6.0 0 1 0 28 24.7Q32.2 19.4 39 18.2A6.0 6.0 0 1 0 34.2 10.1Q30 15.4 23.2 16.6ZM65.6 10.1A6.0 6.0 0 1 0 60.8 18.2Q67.6 19.3 71.9 24.6A6.0 6.0 0 1 0 76.7 16.5Q69.9 15.4 65.6 10.1ZM92.4 43.5A6.0 6.0 0 1 0 83 43.5Q85.4 49.9 83 56.3A6.0 6.0 0 1 0 92.4 56.3Q90 49.9 92.4 43.5Z',
+      'M90.5 67A7.5 7.5 0 1 0 80.3 61Q80 67.2 74.8 70.5A7.5 7.5 0 1 0 85 76.5Q85.3 70.3 90.5 67ZM87.7 57.8a2.2 2.2 0 1 0 .1 0ZM77.6 75.3a2.2 2.2 0 1 0 .1 0ZM55.6 93.6A7.5 7.5 0 1 0 55.6 81.8Q50.1 84.6 44.6 81.8A7.5 7.5 0 1 0 44.6 93.6Q50.1 90.8 55.6 93.6ZM60.2 85.5a2.2 2.2 0 1 0 .1 0ZM40 85.5a2.2 2.2 0 1 0 .1 0ZM15.1 76.6A7.5 7.5 0 1 0 25.3 70.6Q20.1 67.3 19.7 61.2A7.5 7.5 0 1 0 9.5 67.2Q14.7 70.5 15.1 76.6ZM22.5 75.4a2.2 2.2 0 1 0 .1 0ZM12.3 58a2.2 2.2 0 1 0 .1 0ZM9.5 33A7.5 7.5 0 1 0 19.7 39Q20 32.8 25.2 29.5A7.5 7.5 0 1 0 15 23.5Q14.7 29.7 9.5 33ZM12.3 37.8a2.2 2.2 0 1 0 .1 0ZM22.4 20.3a2.2 2.2 0 1 0 .1 0ZM44.4 6.4A7.5 7.5 0 1 0 44.4 18.2Q49.9 15.4 55.4 18.2A7.5 7.5 0 1 0 55.4 6.4Q49.9 9.2 44.4 6.4ZM39.8 10.1a2.2 2.2 0 1 0 .1 0ZM60 10.1a2.2 2.2 0 1 0 .1 0ZM84.9 23.4A7.5 7.5 0 1 0 74.7 29.4Q79.9 32.7 80.3 38.8A7.5 7.5 0 1 0 90.5 32.8Q85.3 29.5 84.9 23.4ZM77.5 20.2a2.2 2.2 0 1 0 .1 0ZM87.7 37.6a2.2 2.2 0 1 0 .1 0Z',
+    ],
   ],
   [/flick/, 'M14 32h72v44H14ZM14 44h72M42 32v-8h16v8M44 60h12M50 54v12'],
   [/kettenoel|schmier/, 'M34 42h32v44H34ZM40 42V30h20v12M46 30 49 10h2l3 20M34 56h32M34 72h32'],
@@ -39,7 +43,8 @@ const PARTS: [RegExp, string][] = [
 ];
 const BOX = 'M50 14 86 32v36L50 86 14 68V32ZM14 32l36 18 36-18M50 50v36';
 
-export function partDrawing(name: string, type = ''): string {
+/** The paths of a drawing, from back to front */
+export function partDrawing(name: string, type = ''): string[] {
   const find = (text: string) => PARTS.find(([pattern]) => pattern.test(slugify(text)))?.[1];
-  return find(name) ?? find(type) ?? BOX;
+  return [find(name) ?? find(type) ?? BOX].flat();
 }

@@ -507,22 +507,164 @@
       "items": [
         {
           "name": {
-            "de": "Weiß",
-            "en": "White"
-          },
-          "type": "Vinyl",
-          "variant": "matt",
-          "colorHex": "#ffffff",
-          "available": true
-        },
-        {
-          "name": {
             "de": "Schwarz",
             "en": "Black"
           },
           "type": "Vinyl",
-          "variant": "matt",
-          "colorHex": "#17161a",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Sticker Foil",
+          "variantName": {
+            "de": "Klebefolie",
+            "en": "Sticker vinyl"
+          },
+          "colorHex": "#000000",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Dunkelblau",
+            "en": "Dark blue"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Sticker Foil",
+          "variantName": {
+            "de": "Klebefolie",
+            "en": "Sticker vinyl"
+          },
+          "colorHex": "#3200ff",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Froschgrün",
+            "en": "Frog green"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Sticker Foil",
+          "variantName": {
+            "de": "Klebefolie",
+            "en": "Sticker vinyl"
+          },
+          "colorHex": "#7aff5e",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Grün",
+            "en": "Green"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Textilfoil",
+          "variantName": {
+            "de": "Textilfolie",
+            "en": "Textile vinyl"
+          },
+          "colorHex": "#37804a",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Grau",
+            "en": "Grey"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Textilfoil",
+          "variantName": {
+            "de": "Textilfolie",
+            "en": "Textile vinyl"
+          },
+          "colorHex": "#c0c0c0",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Orange",
+            "en": "Orange"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Textilfoil",
+          "variantName": {
+            "de": "Textilfolie",
+            "en": "Textile vinyl"
+          },
+          "colorHex": "#ef8850",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Orange",
+            "en": "Orange"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Sticker Foil",
+          "variantName": {
+            "de": "Klebefolie",
+            "en": "Sticker vinyl"
+          },
+          "colorHex": "#f08a30",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Pink",
+            "en": "Pink"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Textilfoil",
+          "variantName": {
+            "de": "Textilfolie",
+            "en": "Textile vinyl"
+          },
+          "colorHex": "#ee33fa",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Pink",
+            "en": "Pink"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Sticker Foil",
+          "variantName": {
+            "de": "Klebefolie",
+            "en": "Sticker vinyl"
+          },
+          "colorHex": "#ee33fa",
           "available": true
         },
         {
@@ -531,28 +673,52 @@
             "en": "Red"
           },
           "type": "Vinyl",
-          "variant": null,
-          "colorHex": "#d2232f",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Textilfoil",
+          "variantName": {
+            "de": "Textilfolie",
+            "en": "Textile vinyl"
+          },
+          "colorHex": "#ec3323",
           "available": true
         },
         {
           "name": {
-            "de": "Blau",
-            "en": "Blue"
+            "de": "Rot",
+            "en": "Red"
           },
           "type": "Vinyl",
-          "variant": null,
-          "colorHex": "#1f5fd0",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Sticker Foil",
+          "variantName": {
+            "de": "Klebefolie",
+            "en": "Sticker vinyl"
+          },
+          "colorHex": "#ec3323",
           "available": true
         },
         {
           "name": {
-            "de": "Gelb",
-            "en": "Yellow"
+            "de": "Übertragungsfolie",
+            "en": "Transfer foil"
           },
           "type": "Vinyl",
-          "variant": null,
-          "colorHex": "#ffc21a",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Transfer Foil",
+          "variantName": {
+            "de": "Übertragungsfolie",
+            "en": "Transfer foil"
+          },
+          "colorHex": "#ffffff",
           "available": true
         },
         {
@@ -560,8 +726,34 @@
             "de": "Weiß",
             "en": "White"
           },
-          "type": "Textilfolie",
-          "variant": null,
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Textilfoil",
+          "variantName": {
+            "de": "Textilfolie",
+            "en": "Textile vinyl"
+          },
+          "colorHex": "#ffffff",
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Weiß",
+            "en": "White"
+          },
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
+          },
+          "variant": "Sticker Foil",
+          "variantName": {
+            "de": "Klebefolie",
+            "en": "Sticker vinyl"
+          },
           "colorHex": "#ffffff",
           "available": true
         },
@@ -570,20 +762,18 @@
             "de": "Schwarz",
             "en": "Black"
           },
-          "type": "Textilfolie",
-          "variant": null,
-          "colorHex": "#17161a",
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Silber",
-            "en": "Silver"
+          "type": "Vinyl",
+          "typeName": {
+            "de": "Vinyl",
+            "en": "Vinyl"
           },
-          "type": "Textilfolie",
-          "variant": null,
-          "colorHex": "#c3c5cb",
-          "available": true
+          "variant": "Textilfoil",
+          "variantName": {
+            "de": "Textilfolie",
+            "en": "Textile vinyl"
+          },
+          "colorHex": "#000000",
+          "available": false
         }
       ]
     },
@@ -654,81 +844,166 @@
       "items": [
         {
           "name": {
-            "de": "Schläuche",
-            "en": "Inner tubes"
+            "de": "Kette, 1-fach",
+            "en": "Chain, 1-speed"
           },
-          "type": "Reifen",
-          "variant": "26 und 28 Zoll",
-          "colorHex": null,
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Bremsbeläge",
-            "en": "Brake pads"
-          },
-          "type": "Bremsen",
-          "variant": null,
-          "colorHex": null,
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Bremsseile",
-            "en": "Brake cables"
-          },
-          "type": "Bremsen",
-          "variant": null,
-          "colorHex": null,
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Schaltzüge",
-            "en": "Shift cables"
-          },
-          "type": "Antrieb",
-          "variant": null,
-          "colorHex": null,
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Bowdenzughüllen",
-            "en": "Cable housing"
-          },
-          "type": "Antrieb",
-          "variant": null,
-          "colorHex": null,
-          "available": true
-        },
-        {
-          "name": {
+          "type": "Bicycle Chains",
+          "typeName": {
             "de": "Ketten",
             "en": "Chains"
           },
-          "type": "Antrieb",
           "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Kette, 6/7/8-fach",
+            "en": "Chain, 6/7/8-speed"
+          },
+          "type": "Bicycle Chains",
+          "typeName": {
+            "de": "Ketten",
+            "en": "Chains"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Kette, 9-fach",
+            "en": "Chain, 9-speed"
+          },
+          "type": "Bicycle Chains",
+          "typeName": {
+            "de": "Ketten",
+            "en": "Chains"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Kette, 10-fach",
+            "en": "Chain, 10-speed"
+          },
+          "type": "Bicycle Chains",
+          "typeName": {
+            "de": "Ketten",
+            "en": "Chains"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Kette, 11-fach",
+            "en": "Chain, 11-speed"
+          },
+          "type": "Bicycle Chains",
+          "typeName": {
+            "de": "Ketten",
+            "en": "Chains"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schlauch 26 Zoll",
+            "en": "Inner tube 26 inch"
+          },
+          "type": "Bicycle tubes",
+          "typeName": {
+            "de": "Schläuche",
+            "en": "Inner tubes"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schlauch 27,5 Zoll",
+            "en": "Inner tube 27,5 inch"
+          },
+          "type": "Bicycle tubes",
+          "typeName": {
+            "de": "Schläuche",
+            "en": "Inner tubes"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schlauch 28 Zoll",
+            "en": "Inner tube 28 inch"
+          },
+          "type": "Bicycle tubes",
+          "typeName": {
+            "de": "Schläuche",
+            "en": "Inner tubes"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schlauch 29 Zoll",
+            "en": "Inner tube 29 inch"
+          },
+          "type": "Bicycle tubes",
+          "typeName": {
+            "de": "Schläuche",
+            "en": "Inner tubes"
+          },
+          "variant": null,
+          "variantName": null,
+          "colorHex": null,
+          "available": true
+        },
+        {
+          "name": {
+            "de": "Schlauch 24 Zoll",
+            "en": "Inner tube 24 inch"
+          },
+          "type": "Bicycle tubes",
+          "typeName": {
+            "de": "Schläuche",
+            "en": "Inner tubes"
+          },
+          "variant": null,
+          "variantName": null,
           "colorHex": null,
           "available": false
         },
         {
           "name": {
-            "de": "Flickzeug",
-            "en": "Puncture repair kit"
+            "de": "Schlauch MTB 20 × 1 1/8",
+            "en": "Inner tube MTB 20 × 1 1/8"
           },
-          "type": "Reifen",
-          "variant": null,
-          "colorHex": null,
-          "available": true
-        },
-        {
-          "name": {
-            "de": "Kettenöl",
-            "en": "Chain oil"
+          "type": "Bicycle tubes",
+          "typeName": {
+            "de": "Schläuche",
+            "en": "Inner tubes"
           },
-          "type": "Antrieb",
           "variant": null,
+          "variantName": null,
           "colorHex": null,
           "available": true
         }

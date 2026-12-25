@@ -100,7 +100,7 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
     .map(([kind, list]) => ({
       name: kind ? kindOf(list[0]!).name : null,
       hint: KINDS[kind]?.hint ?? null,
-      columns: kind && list.length < 6 ? Math.max(2, list.length) : null,
+      columns: kind && list.length <= 6 ? Math.max(2, list.length) : null,
       items: [...list].sort(
         (a, b) =>
           Number(b.available) - Number(a.available) ||

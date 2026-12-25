@@ -62,6 +62,7 @@ test('a visitor signs up with a code and cancels with the private link', async (
   await page.getByLabel('Code aus der E-Mail').fill(CODE);
   await page.getByRole('button', { name: 'Platz sichern' }).click();
   await expect(page.getByRole('heading', { name: 'Du bist dabei' })).toBeVisible();
+  await expect(page.locator('#platz')).toContainText('Wir haben dir eine E-Mail mit allen Infos geschickt.');
   const link = await page.getByRole('link', { name: 'Dein privater Link zum Absagen' }).getAttribute('href');
   await page.goto(event(3));
   await expect(page.locator('main')).toContainText('2 Plätze frei');
@@ -106,6 +107,10 @@ test('links from the mails of Core open the page for cancelling', async ({ page 
   await expect(page).toHaveURL(/\/events\/absagen\?hilfe/);
   await page.getByRole('button', { name: 'Platz absagen' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Link ungültig');
+  // The language of the mail counts, not that of the browser.
+  await page.goto(`/events/registration/manage?lang=en#token=${'x'.repeat(43)}`);
+  await expect(page).toHaveURL(/\/en\/events\/cancel$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Can’t make it?');
 });
 
 test('the file of an event comes from this website', async ({ page }) => {

@@ -93,7 +93,16 @@ export interface EventSignup {
   canCancel: boolean;
 }
 export interface NotificationSettings {
-  consents: { categoryId: string; name: string; description: string; basis: string; granted: boolean | null }[];
+  consents: {
+    categoryId: string;
+    name: string;
+    description: string;
+    /** German texts, empty without a translation and missing in older versions of Core. */
+    nameDe?: string;
+    descriptionDe?: string;
+    basis: string;
+    granted: boolean | null;
+  }[];
   rules: {
     ruleId: string;
     name: string;

@@ -578,8 +578,10 @@ const settings = {
     {
       categoryId: id(702),
       key: null,
-      name: 'Events und Neuigkeiten',
-      description: 'Etwa einmal im Monat.',
+      name: 'News & events',
+      description: 'About once a month.',
+      nameDe: 'Events und Neuigkeiten',
+      descriptionDe: 'Etwa einmal im Monat.',
       basis: 'consent',
       textVersion: 1,
       granted: false,
@@ -591,6 +593,7 @@ const settings = {
     ['Dein Druck ist fertig', false, ['in_app', 'email']],
     ['Der Zeitraffer ist da', false, ['in_app']],
     ['Neue Laborordnung', true, ['in_app', 'email']],
+    ['Nur in der App', true, ['in_app']],
   ].map(([name, mandatory, effectiveChannels], n) => ({
     ruleId: id(710 + n),
     name,

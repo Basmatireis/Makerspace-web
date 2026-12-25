@@ -77,6 +77,17 @@ test('a switch for notifications is saved at once', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Gespeichert');
 });
 
+test('messages that always come have no switch, and the texts follow the language', async ({ page }) => {
+  await signIn(page);
+  await expect(page).toHaveURL('/konto');
+  await page.goto('/konto/benachrichtigungen');
+  await expect(page.locator('.kmz', { hasText: 'Neue Laborordnung' })).toContainText('immer');
+  await expect(page.getByRole('switch', { name: /Neue Laborordnung/ })).toHaveCount(0);
+  await expect(page.getByText('Nur in der App')).toHaveCount(0);
+  await page.goto('/en/account/notifications');
+  await expect(page.getByRole('switch', { name: /News & events/ })).toBeVisible();
+});
+
 test('account files need a session, and forms from other websites are refused', async ({ request }) => {
   expect((await request.get(`/konto/drucke/${PRINT}/zeitraffer`)).status()).toBe(401);
   const foreign = await request.post('/anmelden', {

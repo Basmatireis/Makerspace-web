@@ -961,6 +961,10 @@ html.js .wblatt:not(.an) {
   outline: 3px solid var(--ora);
   outline-offset: 2px;
 }
+.immer {
+  justify-self: center;
+  font-size: 14px;
+}
 html.js .nur-ohne-js {
   display: none;
 }

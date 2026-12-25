@@ -53,6 +53,9 @@ const mine = mineOf();
 const formFor = (placeId: string | undefined) => (signup && signup.place.id === placeId ? signup : null);
 
 const colors = event && eventColors(event.color);
+// The image fills the head of the page behind the text when Core has a text colour for it.
+const textColor =
+  event?.hasBanner && /^#[0-9a-f]{6}$/i.test(event.bannerTextColor ?? '') ? event.bannerTextColor : null;
 const size = (bytes: number) =>
   bytes < 1e6
     ? `${Math.max(1, Math.round(bytes / 1000))} kB`
@@ -78,7 +81,10 @@ const texts = (text: Text) => {
     hidden={Astro.url.search !== ''}
   >
     <article>
-      <header class="evf evhero" style={eventStyle(event.color)}>
+      <header
+        class:list={['evf evhero', textColor && 'evvoll']}
+        style={eventStyle(event.color) + (textColor ? `;--et:${textColor}` : '')}
+      >
         <div>
           <a href={l('/events')} class="evzur">
             <T de="Zurück zu allen Events" en="Back to all events" />

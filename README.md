@@ -54,7 +54,7 @@ Put it behind a proxy that ends HTTPS. The website keeps content in memory and g
 Some things on the website follow from names in Core:
 
 - An event with "Sitzung" in its title is the team meeting. It stands on the page "Mitmachen" and in the calendar, not under "Events".
-- An event shows the drawing or image chosen in Core, separately for the overview and for its own page. The drawings are the ones in `DRAWINGS` (`src/lib/events.ts`), which has to know the names of Core's `EventDrawing`. Without a choice, or with an older Core, the title chooses the drawing (`modelOf`).
+- An event shows the drawing or image chosen in Core, separately for the overview and for its own page. An image with a text colour (`bannerTextColor`) fills the head of the page behind the text. The drawings are the ones in `DRAWINGS` (`src/lib/events.ts`), which has to know the names of Core's `EventDrawing`. Without a choice, or with an older Core, the title chooses the drawing (`modelOf`).
 - The type of a material is its kind, such as `PLA` or `Holz`, and the variant is the detail, such as `Matte` or `3 mm`. The page groups by kind, and known kinds have an order and a hint in `src/lib/material.ts`. Both can have a German and an English name for the website in Core (Website › Material); an older Core has only the names of the inventory.
 - The status of a machine shows on its device. The start page lists only the machines that are chosen for it in Core. If every machine for a competency is down, the calendar does not count those days for it.
 - A device whose kind contains "Mit Termin" gets a button to ask for an appointment instead of the next Open Day.

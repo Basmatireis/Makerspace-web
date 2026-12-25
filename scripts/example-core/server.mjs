@@ -213,6 +213,7 @@ const event = (n, title, titleEn, color, values) => ({
   timeZone: 'Europe/Vienna',
   publicSignupEnabled: true,
   hasBanner: false,
+  bannerTextColor: null,
   drawing: null,
   // Only for the overview; Core has no such fields here.
   overviewBanner: false,
@@ -293,6 +294,7 @@ const events = [
     description: 'Zwei Kurse, ein Blinker: Du nimmst ihn fertig mit.',
     descriptionEn: 'Two courses, one blinking light: you take it home with you.',
     hasBanner: true,
+    bannerTextColor: '#ffffff',
     overviewDrawing: 'multimeter',
     sessions: [
       session(3008, 'Zum ersten Mal löten', 'Soldering for the first time', '2027-03-12', '16:00', '17:00'),

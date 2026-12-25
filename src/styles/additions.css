@@ -1070,6 +1070,20 @@ html:not(.js) #ansicht {
   max-height: 440px;
   object-fit: contain;
 }
+/* The image fills the whole head, with the text on it in the colour chosen in Core. */
+.evhero.evvoll {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(380px, 38vw, 620px);
+}
+.evhero.evvoll img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
 .evk {
   display: inline-flex;
   align-items: center;

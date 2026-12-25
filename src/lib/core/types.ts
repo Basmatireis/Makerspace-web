@@ -185,6 +185,8 @@ export interface PublicEvent {
   status: EventStatus;
   publicSignupEnabled: boolean;
   hasBanner: boolean;
+  /** Colour of the text on the banner, which then fills the head of the page; without one it stands beside the text */
+  bannerTextColor?: string | null;
   /** The drawing chosen in Core; without one the title decides */
   drawing?: string | null;
   sessions: EventSession[];

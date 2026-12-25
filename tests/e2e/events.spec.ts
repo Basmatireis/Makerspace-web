@@ -38,6 +38,10 @@ test('the overview and the page of an event have their own banner', async ({ pag
   await expect(page.locator('.evhero canvas')).toHaveAttribute('data-m', 'sticken');
   await page.goto(event(5));
   await expect.poll(() => page.locator('.evhero img').evaluate(width)).toBeGreaterThan(0);
+  // It fills the head of the page, with the text on it in the chosen colour.
+  const box = (selector: string) => page.locator(selector).boundingBox();
+  expect(await box('.evhero img')).toEqual(await box('.evhero'));
+  await expect(page.locator('.evhero h1')).toHaveCSS('color', 'rgb(255, 255, 255)');
 });
 
 test('a visitor signs up with a code and cancels with the private link', async ({ page }) => {

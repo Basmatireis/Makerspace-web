@@ -1,5 +1,6 @@
 ---
 import Arrow from '../../components/Arrow.astro';
+import Pattern from '../../components/Pattern.astro';
 import Picture from '../../components/Picture.astro';
 import T from '../../components/T.astro';
 import Unavailable from '../../components/Unavailable.astro';
@@ -76,7 +77,7 @@ const to = (target: number) => href(lang, '/aktuelles' + (target > 1 ? `?seite=$
             {news.posts.map((post) => (
               <a class="karte" href={href(lang, `/aktuelles/${post.slug}`)}>
                 <div class="cover farbig" style={onColor(post.color)}>
-                  {post.coverImage && <Picture image={post.coverImage} decorative />}
+                  {post.coverImage ? <Picture image={post.coverImage} decorative /> : <Pattern post={post} />}
                 </div>
                 <p class="mono">
                   <T {...fullDate(post.publishedAt)} />

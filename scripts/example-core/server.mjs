@@ -70,6 +70,7 @@ const posts = [
     title: { de: 'Komm zur Sitzung', en: null },
     summary: { de: 'Einmal im Monat besprechen wir, was ansteht, und sammeln Ideen.', en: null },
     color: '#534ea6',
+    pattern: 'community',
     coverImage: null,
     bannerImage: null,
     publishedAt: '2026-12-01T09:00:00Z',

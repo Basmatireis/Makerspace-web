@@ -6,3 +6,5 @@ src/scripts/machines/mesh.js
 src/scripts/machines/models.js
 src/scripts/machines/room-model.js
 src/scripts/machines/drawings.js
+# Written by scripts/draw-machine-shapes.mjs
+src/lib/machine-shapes.json

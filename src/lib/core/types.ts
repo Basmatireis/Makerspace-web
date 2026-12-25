@@ -28,6 +28,8 @@ export interface PostSummary {
   summary: Text;
   color: string;
   coverImage: CoreImage | null;
+  /** The pattern chosen in Core for a post without a picture. Missing in an older Core; without one the title decides. */
+  pattern?: string | null;
   publishedAt: string;
 }
 export interface News {

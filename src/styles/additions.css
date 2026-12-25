@@ -627,7 +627,7 @@ main a.hinweis:not([data-soft]):hover {
   margin: 0;
   object-fit: cover;
 }
-.farbig.bild > div {
+.farbig.bild > div:not(.muster) {
   position: relative;
   background: inherit;
   padding: 24px 28px;
@@ -646,6 +646,18 @@ main a.hinweis:not([data-soft]):hover {
 }
 .cover {
   aspect-ratio: 3 / 2;
+}
+.muster {
+  height: 100%;
+  background: #171131 center / 760px;
+}
+.farbig.bild > .muster {
+  position: absolute;
+  inset: 0;
+  background-size: 1120px;
+}
+html.dunkel .muster {
+  filter: brightness(0.92);
 }
 .cover img {
   display: block;

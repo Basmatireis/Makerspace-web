@@ -41,7 +41,8 @@ test('the overview and the page of an event have their own banner', async ({ pag
   // It fills the head of the page, with the text on it in the chosen colour.
   const box = (selector: string) => page.locator(selector).boundingBox();
   expect(await box('.evhero img')).toEqual(await box('.evhero'));
-  await expect(page.locator('.evhero h1')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.evhero h1')).toHaveCSS('color', 'rgb(23, 17, 49)');
+  await expect(page.locator('.evhero > div')).toHaveCSS('background-color', 'rgb(112, 217, 214)');
 });
 
 test('a visitor signs up with a code and cancels with the private link', async ({ page }) => {

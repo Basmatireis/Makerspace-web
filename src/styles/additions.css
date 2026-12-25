@@ -1084,6 +1084,11 @@ html:not(.js) #ansicht {
   max-height: none;
   object-fit: cover;
 }
+/* A box in a chosen colour behind that text, like on the page of a post. */
+.evhero > .evfeld {
+  align-self: center;
+  padding: 24px 28px 28px;
+}
 .evk {
   display: inline-flex;
   align-items: center;

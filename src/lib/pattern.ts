@@ -15,7 +15,7 @@ const SHAPES: Record<string, Shape[]> = shapes;
 const GROUND = '#171131';
 const MUTED = '#514c9f';
 /** The machines of this makerspace. The bicycle on its stand is enough for bicycles. */
-const MACHINES = [...ALL_MODELS, 'bohrer', 'messgeraet'];
+const MACHINES = [...ALL_MODELS, 'messgeraet'];
 /** The general patterns. Core knows them by the same names (WebsitePostPattern in its api/openapi.yaml). */
 export const GENERAL: Record<string, string[]> = {
   machines: MACHINES,

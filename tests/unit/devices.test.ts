@@ -3,6 +3,7 @@ import { places } from '../../src/lib/core/places';
 import { devices } from '../../src/lib/devices';
 import { materialGroups } from '../../src/lib/material';
 import { PLACES, ZONES } from '../../src/scripts/machines/places.js';
+import { Raum } from '../../src/scripts/machines/room-model.js';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -24,5 +25,13 @@ describe('the content of this website', () => {
     const slugs = devices.map((device) => device.slug);
     for (const slug of [...Object.keys(PLACES), ...ZONES.flatMap((zone) => zone.devices)])
       expect(slugs).toContain(slug);
+  });
+  it('has something to draw in the room for every device', () => {
+    const models = Raum.GERAETE.map(([model]) => model);
+    for (const [slug, { model, parts = [] }] of Object.entries(PLACES)) {
+      expect(model || parts.length, slug).toBeTruthy();
+      if (model) expect(models).toContain(model);
+      for (const { draw } of parts) expect(Raum[draw as keyof typeof Raum], draw).toBeTypeOf('function');
+    }
   });
 });

@@ -826,6 +826,16 @@
           "de": "Montageständer, Drehmomentschlüssel, Zentrierständer",
           "en": "Repair stand, torque wrench, truing stand"
         }
+      },
+      {
+        "label": {
+          "de": "Werkzeug",
+          "en": "Tools"
+        },
+        "value": {
+          "de": "Im gelben Wagen",
+          "en": "In the yellow trolley"
+        }
       }
     ],
     "ideas": [
@@ -859,6 +869,58 @@
     "materialGroup": "fahrrad"
   },
   {
+    "slug": "werkbank",
+    "name": "Werkbank",
+    "category": {
+      "de": "Reparieren und bauen",
+      "en": "Repair and build"
+    },
+    "kind": {
+      "de": "Arbeitsplatz",
+      "en": "Workstation"
+    },
+    "summary": {
+      "de": "Bohren, sägen und schleifen direkt am Fenster.",
+      "en": "Drill, saw and sand right by the window."
+    },
+    "specs": [
+      {
+        "label": {
+          "de": "Da ist",
+          "en": "Available"
+        },
+        "value": {
+          "de": "Standbohrmaschine, Kappsäge, Tellerschleifer",
+          "en": "Drill press, mitre saw, disc sander"
+        }
+      }
+    ],
+    "ideas": [
+      {
+        "de": "Holz zuschneiden",
+        "en": "Cut wood to size"
+      },
+      {
+        "de": "Gerade Löcher bohren",
+        "en": "Drill straight holes"
+      },
+      {
+        "de": "Kanten schleifen",
+        "en": "Sand edges"
+      }
+    ],
+    "steps": [
+      {
+        "de": "Bring eine Skizze oder deine Maße mit.",
+        "en": "Bring a sketch or your measurements."
+      },
+      {
+        "de": "Wir zeigen dir, wie du sicher sägst, bohrst und schleifst.",
+        "en": "We show you how to saw, drill and sand safely."
+      }
+    ]
+  },
+  {
     "slug": "handwerkzeug",
     "name": "Handwerkzeug",
     "category": {
@@ -866,8 +928,8 @@
       "en": "Repair and build"
     },
     "kind": {
-      "de": "Werkstatt",
-      "en": "Workshop"
+      "de": "Werkzeug",
+      "en": "Tools"
     },
     "summary": {
       "de": "Für Holz, Metall und alles dazwischen.",
@@ -880,37 +942,43 @@
           "en": "Available"
         },
         "value": {
-          "de": "Kappsäge, Kreissäge, Bandschleifer, Bohrmaschinen, Dremel",
-          "en": "Mitre saw, circular saw, belt sander, drills, Dremel"
+          "de": "Kreissäge, Bandschleifer, Bohrmaschinen, Dremel",
+          "en": "Circular saw, belt sander, drills, Dremel"
+        }
+      },
+      {
+        "label": {
+          "de": "Wo",
+          "en": "Where"
+        },
+        "value": {
+          "de": "Im grünen Wagen und im Holzschrank rechts unten",
+          "en": "In the green trolley and at the bottom right of the wooden cupboard"
         }
       }
     ],
     "ideas": [
       {
-        "de": "Holz zuschneiden",
-        "en": "Cut wood to size"
-      },
-      {
         "de": "Bohren und schrauben",
         "en": "Drill and screw"
       },
       {
-        "de": "Kanten schleifen",
-        "en": "Sand edges"
-      },
-      {
         "de": "Kleines mit dem Dremel gravieren",
         "en": "Engrave small things with the Dremel"
+      },
+      {
+        "de": "Flächen schleifen",
+        "en": "Sand surfaces"
       }
     ],
     "steps": [
       {
-        "de": "Bring eine Skizze oder deine Maße mit.",
-        "en": "Bring a sketch or your measurements."
+        "de": "Sag uns, was du vorhast.",
+        "en": "Tell us what you want to do."
       },
       {
-        "de": "Wir zeigen dir, wie du sicher sägst, bohrst und schleifst.",
-        "en": "We show you how to saw, drill and sand safely."
+        "de": "Wir suchen mit dir das passende Werkzeug und zeigen dir, wie du sicher damit arbeitest.",
+        "en": "We find the right tool with you and show you how to use it safely."
       }
     ]
   }

@@ -99,7 +99,7 @@ function wandE(){K(0,T,0,106,T+9,H,wandF);K(381,T,0,B,T+9,H,wandF);K(106,T,222,3
 function hochL(){ // Spinde, Tafelschrank
  W(248,()=>{K(-45,0,0,45,50,180,GRAU);for(let i=0;i<3;i++)for(let j=0;j<5;j++){const x=-44+i*30,z=9+j*34;V(50,x+1,z,x+27,z+32.5,VIO);K(x+3,50,z+15,x+6,51.6,z+20,HELL)}
   karton(-42,8,180,32,30,24);karton(-6,8,180,38,32,28);karton(-36,10,204,26,24,16);K(-8,10,208,28,34,220,DUNKEL)});
- W(374,()=>{K(-80,0,0,80,45,212,GRAU);V(45,-78,6,0,100,HOLZ);V(45,2,6,78,100,DUNKEL);for(const z of[36,66])K(2,44,z,78,45.6,z+2,GRAU);for(const[x,z,f]of[[8,8,ROT],[30,8,GRUEN],[52,8,GRUEN],[8,38,GRAU],[40,38,METALL],[10,68,ROT],[44,68,GRAU]])V(45.4,x,z,x+18,z+20,f);
+ W(374,()=>{K(-80,0,0,80,45,212,GRAU);V(45,-78,6,0,100,HOLZ);
   for(const x of[-78,1]){V(45,x,108,x+77,208,HOLZ);V(45.3,x+6,113,x+71,203,INK,INK);const g=x<0?0:1;for(let i=0;i<4;i++)LV(45.6,Array.from({length:9},(_,j)=>[x+14+j*5,190-i*22-g*6+Math.sin(j*2+i)*2.5]),1,HELL)}
   K(-60,8,212,-10,12,250,BLAU);K(-4,8,212,40,11,244,HELL);K(48,8,212,70,28,236,KARTON);for(const[x,f]of[[52,GELB],[58,VIO],[64,GELB]])Z(x,18,3,236,262,f)})}
 // Siebdruckspinne: liegt oben auf dem grauen Schrank, Druckteller zeigt zum Eingang und steht über
@@ -175,11 +175,7 @@ an(98,684,0,0,1,()=>{tisch(180,90,74);an(62,72,0,180,1,()=>laden(42,56,60,4,DUNK
  an(318,64,0,0,1,()=>{for(const x of[-14,14])ZX(-10,6,6,x-2,x+2,INK);Z(0,0,18,5,24,GELB);Z(0,0,17,24,40,METALL);Z(0,0,18,40,54,INK);N.prisma(rund(-14,-15,14,15,6,4),54,62,GELB).mal(0);R(bez([0,17,30],[4,44,20],[24,34,60],[18,10,96]).concat([[14,-2,108],[8,-10,100],[8,-12,60]]),4.5,INK)});
  // Drehbank-Schrank, rechts in der Ecke
  an(401,5,0,0,1,()=>{K(-60,0,4,60,48,76,GRAU);V(48,-58,7,0,73,GRAU);V(48,0,7,58,73,GRAU);K(-6,48,38,-4,49.4,46,INK)});
- // Werkzeugwagen grün, Radio
- W(162,()=>{an(0,10,0,0,1,()=>{wagen(74,44,92,DUNKEL,GRUEN,[.26,.18,.14,.12,.1,.1,.1],HELL);N.zug(rund(-2,94,28,118,5,4),'y',12,30,DUNKEL,false,e=>{N.flaeche(rund(4,108,22,114,1,2).map(e),ROT,INK,.8);for(const x of[6,20])N.flaeche(N.kreis(x,101,4,14).map(e),MATT,INK,.8)}).mal(0)})});
  Z(455,106,11,0,26,ORA);for(const[a,b]of[[452,102],[459,106],[454,111]])R([[a,b,26],[a+3,b,76]],2,HOLZ);
- // Wagen gelb mit Koffer
- W(490,()=>{an(0,10,0,0,1,()=>{wagen(66,42,80,GELB,INK,[.3,.32,.14,.12,.12],GELB);K(-28,6,82,26,30,98,GRAU);for(const z of[87,92])LV(30,[[-26,z],[24,z]],1);K(-28,6,98,26,30,110,INK);R([[-8,18,110],[-6,18,114],[4,18,114],[6,18,110]],1.8,METALL)})});
  // Textildruck: Tisch quer in den Raum, Heizpresse, Tassenpresse
  an(377,722,0,0,1,()=>tisch(180,90,74));
  an(436,770,74,90,1,()=>{K(-24,-20,0,24,24,5,INK);K(-20,-18,5,20,22,8,DUNKEL);K(-5,-28,0,5,-18,30,INK);R([[0,-24,30],[0,2,32]],6,INK);K(-20,-16,20,20,22,25,DUNKEL);R([[0,2,25],[0,2,32]],5,METALL);R([[-13,6,32],[-13,34,44],[13,34,44],[13,6,32]],3,INK)});
@@ -237,8 +233,17 @@ function fahrrad(){
  // Montageständer an der Wand, Schlauchtrommel, Regalbrett
  W(48,()=>{K(-26,0,206,18,3,212,HOLZ);for(const x of[-14,10]){R([[x,6,208],[x,6,112]],5,ROT);R([[x-4,8,150],[x-4,8,110]],3,ROT);R([[x+4,8,150],[x+4,8,110]],3,ROT);R([[x-9,8,205],[x+9,8,205]],5,INK)}});
 }
+// Handwerkzeug: grüner Wagen mit Radio und das offene Fach rechts unten im Tafelschrank
+function werkzeugwagen(){
+ W(162,()=>{an(0,10,0,0,1,()=>{wagen(74,44,92,DUNKEL,GRUEN,[.26,.18,.14,.12,.1,.1,.1],HELL);N.zug(rund(-2,94,28,118,5,4),'y',12,30,DUNKEL,false,e=>{N.flaeche(rund(4,108,22,114,1,2).map(e),ROT,INK,.8);for(const x of[6,20])N.flaeche(N.kreis(x,101,4,14).map(e),MATT,INK,.8)}).mal(0)})});
+}
+function werkzeugfach(){W(374,()=>{K(2,45,6,78,45.5,100,DUNKEL);for(const z of[36,66])K(2,45.5,z,78,46.6,z+2,GRAU);for(const[x,z,f]of[[8,8,ROT],[30,8,GRUEN],[52,8,GRUEN],[8,38,GRAU],[40,38,METALL],[10,68,ROT],[44,68,GRAU]])V(46.2,x,z,x+18,z+20,f)})}
+// Gelber Wagen mit Koffer: Fahrradwerkzeug
+function fahrradwagen(){
+ W(490,()=>{an(0,10,0,0,1,()=>{wagen(66,42,80,GELB,INK,[.3,.32,.14,.12,.12],GELB);K(-28,6,82,26,30,98,GRAU);for(const z of[87,92])LV(30,[[-26,z],[24,z]],1);K(-28,6,98,26,30,110,INK);R([[-8,18,110],[-6,18,114],[4,18,114],[6,18,110]],1.8,METALL)})});
+}
 function siebdruck(){M(617.6,()=>an(0,0,212,0,1,siebdruckspinne))}
-return{B,T,H,FL,werkbank,elektronik,fahrrad,siebdruck,boden,wandM,wandL,wandFe,wandE,hochL,hochM,regal,inventar,GERAETE,
+return{B,T,H,FL,werkbank,werkzeugwagen,werkzeugfach,elektronik,fahrrad,fahrradwagen,siebdruck,boden,wandM,wandL,wandFe,wandE,hochL,hochM,regal,inventar,GERAETE,
 // Blickpunkte: [Titel, Mitte x,y,z, Drehung, Neigung, sichtbare Breite in cm, Text]
 STATIONEN:{
  raum:['Ganzer Raum',238,470,155,.62,.66,1080],

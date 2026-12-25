@@ -19,7 +19,7 @@ const type = groups?.some((group) => group.slug === Astro.url.searchParams.get('
 
 const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 function matches(group: MaterialGroup, item: MaterialItem): boolean {
-  const { name, detail } = kindOf(item, group.kindFrom);
+  const { name, detail } = kindOf(item);
   const texts = [group.name, item.name, name, detail].flatMap((text) => [text?.de, text?.en]);
   const text = [...texts, item.type, item.variant];
   const all = text.filter(Boolean).join(' ').toLowerCase();
@@ -37,8 +37,8 @@ const to = (art: string) => {
 };
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 // The kind is the heading, if there are headings; it adds nothing either where the name already says it.
-const detailOf = (group: MaterialGroup, item: MaterialItem, underHeading: boolean) => {
-  const { name, detail } = kindOf(item, group.kindFrom);
+const detailOf = (item: MaterialItem, underHeading: boolean) => {
+  const { name, detail } = kindOf(item);
   return [underHeading ? null : name, detail].filter((part): part is Text => !!part?.de && part.de !== item.name.de);
 };
 ---
@@ -130,7 +130,7 @@ const detailOf = (group: MaterialGroup, item: MaterialItem, underHeading: boolea
                           <strong>
                             <T {...(item.name.en ? item.name : known(item.name.de))} />
                           </strong>
-                          {detailOf(group, item, !!kind.name).map((part) => (
+                          {detailOf(item, !!kind.name).map((part) => (
                             <>
                               <br />
                               <T {...part} />

@@ -1047,6 +1047,23 @@ html:not(.js) #ansicht {
   /* About 0.44 em per letter */
   font-size: min(148px, 18cqi, calc(215cqi / var(--wort, 10)));
 }
+/* An uploaded image takes the place of the drawing. */
+.evgross img,
+.evliste img,
+.evheim img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.evgross img {
+  height: clamp(250px, 27vw, 390px);
+}
+.evliste img {
+  height: 210px;
+}
+.evheim img {
+  height: 170px;
+}
 .evhero img {
   display: block;
   width: 100%;
@@ -1107,6 +1124,13 @@ main a.evk.auf:hover {
   }
   .evheim {
     grid-auto-flow: row;
+  }
+  .evgross img {
+    height: 230px;
+  }
+  .evliste img,
+  .evheim img {
+    height: 150px;
   }
   .evhero img {
     order: -1;

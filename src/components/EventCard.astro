@@ -38,11 +38,20 @@ const text = eventColors(event.color).text;
         <T {...event.status} />
       </p>
     </div>
-    <canvas data-m={event.model} data-gross="" data-farbe={text} aria-hidden="true" />
+    {event.image ? (
+      <img src={event.image} alt="" />
+    ) : (
+      <canvas data-m={event.model} data-gross="" data-farbe={text} aria-hidden="true" />
+    )}
   </a>
 ) : (
   <a class="evf" href={link} style={style}>
-    {size === 'list' && <canvas data-m={event.model} data-farbe={text} aria-hidden="true" />}
+    {size === 'list' &&
+      (event.image ? (
+        <img src={event.image} alt="" />
+      ) : (
+        <canvas data-m={event.model} data-farbe={text} aria-hidden="true" />
+      ))}
     <p class="evdat">
       <T {...event.date} />
     </p>
@@ -60,7 +69,12 @@ const text = eventColors(event.color).text;
         <T {...event.short} />
       </p>
     )}
-    {size === 'home' && <canvas data-m={event.model} data-farbe={text} aria-hidden="true" />}
+    {size === 'home' &&
+      (event.image ? (
+        <img src={event.image} alt="" loading="lazy" />
+      ) : (
+        <canvas data-m={event.model} data-farbe={text} aria-hidden="true" />
+      ))}
     <p class="evst">
       <T {...event.status} />
     </p>

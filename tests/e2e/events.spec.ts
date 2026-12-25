@@ -22,6 +22,24 @@ test('events lead from the overview and the calendar to their page', async ({ pa
   await expect(page).toHaveURL(event(3));
 });
 
+test('the overview and the page of an event have their own banner', async ({ page }) => {
+  const width = (image: HTMLImageElement) => image.naturalWidth;
+  await page.goto('/events');
+  const card = (name: RegExp) => page.locator('a.evf').filter({ hasText: name });
+  await expect
+    .poll(() =>
+      card(/Stick-Workshop/)
+        .locator('img')
+        .evaluate(width),
+    )
+    .toBeGreaterThan(0);
+  await expect(card(/Löt-Workshop/).locator('canvas')).toHaveAttribute('data-m', 'messgeraet');
+  await page.goto(event(3));
+  await expect(page.locator('.evhero canvas')).toHaveAttribute('data-m', 'sticken');
+  await page.goto(event(5));
+  await expect.poll(() => page.locator('.evhero img').evaluate(width)).toBeGreaterThan(0);
+});
+
 test('a visitor signs up with a code and cancels with the private link', async ({ page }) => {
   await page.goto(event(3));
   await expect(page.locator('main')).toContainText('3 Plätze frei');

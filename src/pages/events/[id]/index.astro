@@ -115,7 +115,12 @@ const texts = (text: Text) => {
         {event.hasBanner ? (
           <img src={`/events/${id}/banner`} alt="" />
         ) : (
-          <canvas data-m={modelOf(event.title, id)} data-gross="" data-farbe={colors!.text} aria-hidden="true" />
+          <canvas
+            data-m={modelOf(event.title, id, event.drawing)}
+            data-gross=""
+            data-farbe={colors!.text}
+            aria-hidden="true"
+          />
         )}
       </header>
       <div class="evband">

@@ -127,6 +127,10 @@ export interface EventSummary {
   status: EventStatus;
   startsAt: string;
   endsAt: string;
+  /** Has an image for the overview. Missing in an older Core, like the drawing. */
+  hasBanner?: boolean;
+  /** The drawing chosen in Core; without one the title decides */
+  drawing?: string | null;
   registration: { state: 'open' | 'full' | 'members_only' | 'closed'; freePlaces: number | null } | null;
 }
 export type PublicSignup = 'none' | 'verified' | 'anonymous';
@@ -181,6 +185,8 @@ export interface PublicEvent {
   status: EventStatus;
   publicSignupEnabled: boolean;
   hasBanner: boolean;
+  /** The drawing chosen in Core; without one the title decides */
+  drawing?: string | null;
   sessions: EventSession[];
   shifts: EventShift[];
   files: { id: string; description: string | null; originalFilename: string; contentType: string; sizeBytes: number }[];

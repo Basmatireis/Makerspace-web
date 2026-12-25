@@ -213,6 +213,10 @@ const event = (n, title, titleEn, color, values) => ({
   timeZone: 'Europe/Vienna',
   publicSignupEnabled: true,
   hasBanner: false,
+  drawing: null,
+  // Only for the overview; Core has no such fields here.
+  overviewBanner: false,
+  overviewDrawing: null,
   sessions: [],
   shifts: [],
   files: [],
@@ -257,6 +261,8 @@ const events = [
     ],
   }),
   event(3, 'Stick-Workshop', 'Embroidery workshop', '#9f1853', {
+    overviewBanner: true,
+    drawing: 'embroidery_machine_small',
     description:
       'Du bringst ein einfaches Bild mit und gehst mit einem bestickten T-Shirt nach Hause. Vorwissen brauchst du keines.\n\nNimm ein T-Shirt aus fester Baumwolle mit. Garn ist da.',
     descriptionEn:
@@ -287,6 +293,7 @@ const events = [
     description: 'Zwei Kurse, ein Blinker: Du nimmst ihn fertig mit.',
     descriptionEn: 'Two courses, one blinking light: you take it home with you.',
     hasBanner: true,
+    overviewDrawing: 'multimeter',
     sessions: [
       session(3008, 'Zum ersten Mal löten', 'Soldering for the first time', '2027-03-12', '16:00', '17:00'),
       session(3009, 'Kleine Bauteile löten', 'Soldering small parts', '2027-03-12', '17:00', '18:00'),
@@ -309,6 +316,8 @@ function eventSummary(item) {
     description: textOf(item.description, item.descriptionEn),
     location: textOf(item.location, item.locationEn),
     color: item.color,
+    hasBanner: item.overviewBanner,
+    drawing: item.overviewDrawing,
     status: item.status,
     startsAt: item.sessions[0].startsAt,
     endsAt: item.sessions.at(-1).endsAt,

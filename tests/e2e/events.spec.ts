@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { quietUrl } from '../../playwright.config';
 
 const event = (n: number) => `/events/${String(n).padStart(43, 'E')}`;
 const CODE = '123456';
@@ -20,6 +21,16 @@ test('events lead from the overview and the calendar to their page', async ({ pa
   await expect(page.locator('.kwo')).toContainText('Stick-Workshop');
   await page.getByRole('link', { name: 'Zum Event' }).click();
   await expect(page).toHaveURL(event(3));
+});
+
+test('without a coming event the overview leads to the Open Day and the meeting', async ({ page }) => {
+  await page.goto(`${quietUrl}/events`);
+  const main = page.locator('main');
+  await expect(main.getByRole('heading', { level: 1 })).toContainText('Gerade nichts geplant');
+  await expect(main).toContainText('Do 14. Jänner, 19:00 Uhr');
+  await expect(main).toContainText('Schon vorbei');
+  await page.getByRole('link', { name: /Nächster Open Day/ }).click();
+  await expect(page).toHaveURL(/\/kalender\?tag=2027-01-07#t-2027-01-07$/);
 });
 
 test('the overview and the page of an event have their own banner', async ({ page }) => {

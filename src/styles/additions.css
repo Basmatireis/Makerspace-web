@@ -1052,6 +1052,69 @@ html:not(.js) #ansicht {
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
 }
+/* The overview while no event is planned */
+.evleer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  background: var(--gelb);
+  color: var(--tinte);
+  padding: clamp(36px, 5vw, 72px) clamp(20px, 5vw, 72px);
+}
+.evleer > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  container-type: inline-size;
+}
+.evleer h1 {
+  font-size: min(132px, 19cqi);
+}
+.evleer .path,
+.evleer .lead {
+  color: inherit;
+}
+.evleer canvas {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 34vw, 480px);
+  cursor: grab;
+}
+.evidee {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: var(--tinte);
+}
+.evidee > section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--lila1);
+  padding: clamp(28px, 3.4vw, 48px) clamp(20px, 3vw, 44px) clamp(28px, 3.4vw, 48px) clamp(20px, 5vw, 72px);
+}
+.evidee > section + section {
+  background: var(--lila2);
+  padding-left: clamp(20px, 3vw, 44px);
+}
+.evidee h2 {
+  font-size: clamp(40px, 4.4vw, 62px);
+}
+.evidee p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 19px;
+  line-height: 1.45;
+}
+.evidee .evst {
+  border: 1px solid currentColor;
+  padding: 7px 11px;
+}
+.evidee .link {
+  margin-top: auto;
+}
 .evliste .evf:nth-child(odd):last-child {
   grid-column: 1/-1;
 }
@@ -1155,6 +1218,16 @@ main a.evk.auf:hover {
   }
   .evheim {
     grid-auto-flow: row;
+  }
+  .evleer,
+  .evidee {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .evleer canvas {
+    height: 250px;
+  }
+  .evidee > section + section {
+    padding-left: 20px;
   }
   .evgross img {
     height: 230px;

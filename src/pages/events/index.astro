@@ -1,12 +1,16 @@
 ---
+import Arrow from '../../components/Arrow.astro';
 import EventCard from '../../components/EventCard.astro';
 import T from '../../components/T.astro';
 import Unavailable from '../../components/Unavailable.astro';
 import Page from '../../layouts/Page.astro';
-import { loadEvents, orNull } from '../../lib/core/public';
-import { cardOf } from '../../lib/events';
+import { now } from '../../lib/config';
+import { loadCalendar, loadEvents, loadOpenDays, orNull } from '../../lib/core/public';
+import { dayDate, dayOf, timeOf } from '../../lib/dates';
+import { cardOf, nextMeeting, recentlyOver } from '../../lib/events';
+import { openingAt } from '../../lib/opening';
 import { href } from '../../lib/routes';
-import { isMeeting } from '../../lib/site';
+import { isMeeting, site } from '../../lib/site';
 
 const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
@@ -15,7 +19,13 @@ if (!upcoming) Astro.response.status = 503;
 // Meetings of the team have their place on the page "Mitmachen".
 const cards = (events: typeof upcoming) => (events ?? []).filter((event) => !isMeeting(event.title.de)).map(cardOf);
 const [first, ...others] = cards(upcoming);
-const over = cards(past);
+const over = cards(past && recentlyOver(past, now()));
+
+// Without a coming event the page leads to what is on anyway: Open Days and the meeting.
+const [openDays, calendar] = first ? [null, null] : await Promise.all([orNull(loadOpenDays()), orNull(loadCalendar())]);
+const opening = openingAt(openDays ?? [], now());
+const openDay = opening.next && dayOf(opening.next.startsAt);
+const meeting = nextMeeting(calendar?.events ?? [], now());
 ---
 
 <Page
@@ -29,24 +39,82 @@ const over = cards(past);
     <Unavailable title={{ de: 'Events', en: 'Events' }} />
   ) : (
     <>
-      <section class="evkopf">
-        <p class="path">/events</p>
-        <h1 class="display">
-          <T de="Das steht an" en="What’s coming up" />
-        </h1>
-        {!first && (
-          <p class="lead">
-            <T
-              de="Gerade ist kein Event geplant. Zu den Open Days kannst du jederzeit kommen."
-              en="No event is planned right now. You can always come to the Open Days."
-            />{' '}
-            <a href={l('/kalender')}>
-              <T de="Zum Kalender" en="Go to calendar" free />
-            </a>
-          </p>
-        )}
-      </section>
-      {first && <EventCard event={first} size="first" />}
+      {first ? (
+        <>
+          <section class="evkopf">
+            <p class="path">/events</p>
+            <h1 class="display">
+              <T de="Das steht an" en="What’s coming up" />
+            </h1>
+          </section>
+          <EventCard event={first} size="first" />
+        </>
+      ) : (
+        <>
+          <section class="evleer">
+            <div>
+              <p class="path">/events</p>
+              <h1 class="display">
+                <T de="Gerade nichts geplant" en="No events planned" />
+              </h1>
+              <p class="lead">
+                <T
+                  de="Sobald das nächste Event fix ist, steht es hier. Bis dahin kannst du bei den Open Days deine eigenen Ideen umsetzen, ganz ohne Anmeldung."
+                  en="You’ll find the next event here as soon as it is fixed. Until then, come to the Open Days and work on your own ideas, no sign-up needed."
+                />
+              </p>
+              <a class="button" href={l(openDay ? `/kalender?tag=${openDay}#t-${openDay}` : '/kalender')}>
+                <T {...opening.action} /> <Arrow />
+              </a>
+            </div>
+            <canvas
+              data-m="pr1055x"
+              data-reihe="pr1055x,muse,x1c,werkbank,montage,sieb,minimill"
+              data-gross=""
+              data-farbe="#171131"
+              aria-hidden="true"
+            />
+          </section>
+          <div class="evidee">
+            <section>
+              <h2 class="display">
+                <T de="Idee für ein Event?" en="Idea for an event?" />
+              </h2>
+              <p>
+                <T
+                  de="Welchen Workshop hättest du gern? Schreib uns, was dich interessiert."
+                  en="Which workshop would you like to see? Write to us and tell us what interests you."
+                />
+              </p>
+              <a class="link" href={`mailto:${site.mail}`}>
+                {site.mail}
+              </a>
+            </section>
+            <section>
+              <h2 class="display">
+                <T de="Plan mit uns" en="Plan with us" />
+              </h2>
+              <p>
+                <T
+                  de="Einmal im Monat ist Sitzung. Dort planen wir auch die nächsten Events."
+                  en="We hold a meeting once a month. That is also where we plan the next events."
+                />
+              </p>
+              {meeting && (
+                <p class="evst">
+                  <T
+                    de={`${dayDate(dayOf(meeting.startsAt)).de}, ${timeOf(meeting.startsAt)} Uhr`}
+                    en={`${dayDate(dayOf(meeting.startsAt)).en}, ${timeOf(meeting.startsAt)}`}
+                  />
+                </p>
+              )}
+              <a class="link" href={l('/mitmachen')}>
+                <T de="Mehr zur Sitzung" en="More about the meeting" />
+              </a>
+            </section>
+          </div>
+        </>
+      )}
       {others.length > 0 && (
         <div class="evliste">
           {others.map((event) => (
@@ -73,17 +141,19 @@ const over = cards(past);
           </div>
         </section>
       )}
-      <section class="evsitz">
-        <p>
-          <T
-            de="Einmal im Monat ist Sitzung. Dort planen wir auch die nächsten Events."
-            en="We hold a meeting once a month. That is also where we plan the next events."
-          />
-        </p>
-        <a class="link" href={l('/mitmachen')}>
-          <T de="Mehr zur Sitzung" en="More about the meeting" />
-        </a>
-      </section>
+      {first && (
+        <section class="evsitz">
+          <p>
+            <T
+              de="Einmal im Monat ist Sitzung. Dort planen wir auch die nächsten Events."
+              en="We hold a meeting once a month. That is also where we plan the next events."
+            />
+          </p>
+          <a class="link" href={l('/mitmachen')}>
+            <T de="Mehr zur Sitzung" en="More about the meeting" />
+          </a>
+        </section>
+      )}
     </>
   )}
 </Page>

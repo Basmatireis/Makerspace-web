@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { quietUrl } from '../../playwright.config';
 
 for (const path of [
   '/',
@@ -9,6 +10,7 @@ for (const path of [
   '/kalender?tag=2027-01-13',
   '/kalender?was=fraesen',
   '/events',
+  `${quietUrl}/events`,
   `/events/${'2'.padStart(43, 'E')}`,
   `/events/${'5'.padStart(43, 'E')}`,
   '/events/absagen',

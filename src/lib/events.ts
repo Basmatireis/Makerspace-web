@@ -1,7 +1,7 @@
 // How events from Core are shown: overview, start page, event page and calendar.
 import type { CalendarEvent, EventStatus, EventSummary, PublicEvent } from './core/types';
 import { addDays, dayDate, dayOf, longDate, timeOf, timeRange, type Day } from './dates';
-import { modelFor } from './site';
+import { isMeeting, modelFor } from './site';
 import { pick, slugify, type Text } from './text';
 
 /** German text with an optional English version, as single fields in Core. */
@@ -147,6 +147,19 @@ export function cardOf(event: EventSummary): EventCard {
     status,
   };
 }
+
+/** Days an event stays in the overview after it is over: about six months. Its own page stays. */
+const PAST_DAYS = 183;
+export const recentlyOver = <T extends Pick<EventSummary, 'endsAt'>>(events: T[], now: Date): T[] => {
+  const since = addDays(dayOf(now), -PAST_DAYS);
+  return events.filter((event) => dayOf(event.endsAt) >= since);
+};
+
+/** The team meeting that is on or comes next. */
+export const nextMeeting = (events: CalendarEvent[], now: Date): CalendarEvent | undefined =>
+  events
+    .filter((event) => isMeeting(event.title) && new Date(event.endsAt) > now)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
 
 /** A place a visitor can take: as a guest or as a helper. */
 export interface Place {

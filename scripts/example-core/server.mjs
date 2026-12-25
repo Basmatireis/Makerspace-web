@@ -235,6 +235,7 @@ const shift = (n, name, day, from, to, description, requirements) => ({
   endsAt: vienna(day, to),
   requirements,
 });
+// With EXAMPLE_NO_EVENTS=1 only the meeting is still to come.
 const events = [
   event(1, 'Last Minute: Weihnachtsgeschenke', 'Last minute: Christmas presents', '#6929c4', {
     status: 'completed',
@@ -310,7 +311,7 @@ const events = [
     description: 'Wir suchen einen neuen Termin. Sobald er fix ist, steht er hier.',
     sessions: [session(3010, 'Drucken', 'Printing', '2027-05-26', '17:00', '20:00')],
   }),
-];
+].filter((item) => !process.env.EXAMPLE_NO_EVENTS || item.status === 'completed' || item.title.includes('Sitzung'));
 const textOf = (de, en) => (de === null ? null : { de, en });
 function eventSummary(item) {
   const free = item.attendance.map((place) => place.freePlaces);

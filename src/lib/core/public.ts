@@ -44,6 +44,10 @@ export async function orNull<T>(loading: Promise<T>): Promise<T | null> {
 export const PAGE_SIZE = 12;
 export const loadNews = (page = 1) =>
   get<News>(`/public/website/news?limit=${PAGE_SIZE}&offset=${(page - 1) * PAGE_SIZE}`);
+/** The banner of every page. It is an extra, so a page does not wait long for it while Core is slow or away. */
+export const loadNotice = async () =>
+  (await Promise.race([orNull(loadNews()), new Promise<null>((done) => setTimeout(done, 1500, null).unref())]))
+    ?.notice ?? null;
 export const loadMaterial = async () =>
   withTexts((await get<{ groups: CoreMaterialGroup[] }>('/public/website/material')).groups);
 export const loadMachines = async () => (await get<{ items: Machine[] }>('/public/website/machines', LIVE_MS)).items;

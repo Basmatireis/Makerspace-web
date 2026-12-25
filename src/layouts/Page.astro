@@ -10,9 +10,11 @@ import '../styles/site.css';
 import '../styles/additions.css';
 import T from '../components/T.astro';
 import { COOKIE } from '../lib/account/cookie';
+import { onColor } from '../lib/color';
 import { config } from '../lib/config';
 import type { CoreImage } from '../lib/core/types';
-import { imagePath } from '../lib/core/public';
+import { imagePath, loadNotice } from '../lib/core/public';
+import { safeLink } from '../lib/markdown';
 import { href } from '../lib/routes';
 import { site } from '../lib/site';
 import { pick, type Text } from '../lib/text';
@@ -55,6 +57,7 @@ const VIEWS = [
 const account = path === '/konto' || path.startsWith('/konto/') || path.startsWith('/anmelden');
 const signedIn = Astro.cookies.has(COOKIE);
 const imageUrl = image && imagePath(image.url);
+const notice = await loadNotice();
 const absolute = (target: string) => config.websiteUrl + target;
 ---
 
@@ -189,6 +192,23 @@ const absolute = (target: string) => config.websiteUrl + target;
           </span>
         </button>
       </header>
+      {/* Outside <main>, so "skip to content" passes it and changing the page without loading it leaves it alone. */}
+      {notice && (
+        <aside aria-label={say('Hinweis', 'Notice')}>
+          <a
+            class="hinweis farbig"
+            href={(notice.linkUrl && safeLink(notice.linkUrl, lang)) || l('/aktuelles')}
+            style={onColor(notice.color)}
+          >
+            <strong>
+              <T {...notice.title} />
+            </strong>
+            <span>
+              <T {...notice.description} />
+            </span>
+          </a>
+        </aside>
+      )}
       <main id="main" tabindex="-1">
         <slot />
       </main>

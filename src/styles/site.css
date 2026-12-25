@@ -3247,8 +3247,8 @@ html[lang='en'] .evf .evst [lang='de'] {
   --rechts: clamp(20px, 5vw, 72px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(400px, 37%, 530px);
-  height: calc(100vh - var(--wkopf));
-  height: calc(100dvh - var(--wkopf));
+  height: calc(100vh - var(--wkopf) - var(--whinweis, 0px));
+  height: calc(100dvh - var(--wkopf) - var(--whinweis, 0px));
   min-height: 480px;
   font:
     17px/1.5 'Sofia Sans',

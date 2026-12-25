@@ -16,6 +16,28 @@ test('the start page shows what is on, in both languages', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Just start');
 });
 
+test('the banner is at the top of every page', async ({ page }) => {
+  for (const path of [
+    '/kalender',
+    '/geraete',
+    '/material',
+    '/events',
+    '/aktuelles',
+    '/mitmachen',
+    '/anmelden',
+    '/nichts',
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('.hinweis'), path).toContainText('Wir machen Pause bis 6. Jänner');
+  }
+  await page.goto('/en/equipment');
+  await expect(page.locator('.hinweis')).toHaveAttribute('href', /^\/en\/calendar/);
+  // The banner and the room fit the window together.
+  const room = () =>
+    page.locator('.wr').evaluate((box) => Math.round(box.getBoundingClientRect().bottom - innerHeight));
+  await expect.poll(room).toBeCloseTo(0);
+});
+
 test('tells Core its devices and material groups at the start', async ({ request }) => {
   const answer = await request.get('http://127.0.0.1:4429/api/v1/website/places', {
     headers: { 'x-website-key': 'example-key' },

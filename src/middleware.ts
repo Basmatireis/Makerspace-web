@@ -1,6 +1,10 @@
 import { defineMiddleware } from 'astro:middleware';
 import { config } from './lib/config';
+import { tellPlaces } from './lib/core/places';
 import { parsePath } from './lib/routes';
+
+// This file is loaded with the first request, which is the health check of the container.
+tellPlaces();
 
 const HEADERS: Record<string, string> = {
   'content-security-policy': [

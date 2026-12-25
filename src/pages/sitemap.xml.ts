@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
 import { config } from '../lib/config';
-import { loadDevices, loadEvents, loadNews, orNull, PAGE_SIZE } from '../lib/core/public';
+import { loadEvents, loadNews, orNull, PAGE_SIZE } from '../lib/core/public';
+import { devices } from '../lib/devices';
 import { href } from '../lib/routes';
 
 export const GET: APIRoute = async () => {
-  const [devices, first, coming, past] = await Promise.all([
-    orNull(loadDevices()),
+  const [first, coming, past] = await Promise.all([
     orNull(loadNews()),
     orNull(loadEvents('upcoming')),
     orNull(loadEvents('past')),
@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
   const posts = [first, ...more].flatMap((news) => news?.posts ?? []);
   const paths = [
     ...['/', '/kalender', '/events', '/geraete', '/material', '/aktuelles', '/mitmachen'],
-    ...(devices ?? []).map((device) => `/geraete/${device.slug}`),
+    ...devices.map((device) => `/geraete/${device.slug}`),
     ...[...(coming ?? []), ...(past ?? [])].map((event) => `/events/${event.publicId}`),
     ...posts.map((post) => `/aktuelles/${post.slug}`),
   ];

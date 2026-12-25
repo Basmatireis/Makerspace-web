@@ -1,8 +1,9 @@
 import { config, now } from '../config';
 import { addDays, dayOf } from '../dates';
 import { Cache } from './cache';
+import { withTexts } from '../material';
 import { onlyShown } from '../opening';
-import type { Calendar, Device, EventSummary, Machine, MaterialGroup, News, OpenDay, Post, PublicEvent } from './types';
+import type { Calendar, CoreMaterialGroup, EventSummary, Machine, News, OpenDay, Post, PublicEvent } from './types';
 
 const CONTENT_MS = 60_000;
 const LIVE_MS = 30_000;
@@ -43,8 +44,8 @@ export async function orNull<T>(loading: Promise<T>): Promise<T | null> {
 export const PAGE_SIZE = 12;
 export const loadNews = (page = 1) =>
   get<News>(`/public/website/news?limit=${PAGE_SIZE}&offset=${(page - 1) * PAGE_SIZE}`);
-export const loadMaterial = async () => (await get<{ groups: MaterialGroup[] }>('/public/website/material')).groups;
-export const loadDevices = async () => (await get<{ items: Device[] }>('/public/website/devices')).items;
+export const loadMaterial = async () =>
+  withTexts((await get<{ groups: CoreMaterialGroup[] }>('/public/website/material')).groups);
 export const loadMachines = async () => (await get<{ items: Machine[] }>('/public/website/machines', LIVE_MS)).items;
 export async function loadOpenDays(): Promise<OpenDay[]> {
   const [{ items }, calendar] = await Promise.all([

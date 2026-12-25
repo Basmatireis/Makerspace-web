@@ -55,7 +55,7 @@ export const areasOf = (day: Pick<OpenDay, 'competencies'>) =>
     .map(({ label }) => ({ label, ...areaOf(label) }))
     .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'de'));
 
-// The drawn machine for a device, by the slug it has in Core. Others show their photo only.
+// The drawn machine for a device, by its slug.
 const MODELS: Record<string, string> = {
   'bambu-lab-h2d': 'h2d',
   'bambu-lab-x1-carbon': 'x1c',
@@ -75,7 +75,7 @@ const MODELS: Record<string, string> = {
 };
 export const ALL_MODELS = Object.values(MODELS);
 
-/** The drawn machine of a device in Core, if this website has one. */
+/** The drawn machine of a device, if this website has one. */
 const drawnDevice = (slug: string) => Object.entries(MODELS).find(([device]) => slug.includes(device))?.[1];
 
 /** Whether something can be done with a device, by the label of the competency and the slug of the device. */

@@ -10,7 +10,7 @@ export const TOKEN = 'example-token';
 const SESSION = 'example-session';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url));
-const { devices, material } = JSON.parse(read('content.json'));
+const { material } = JSON.parse(read('content.json'));
 const timelapse = read('timelapse.mp4');
 
 // ---------- Contents
@@ -471,7 +471,7 @@ const machines = [
   machine('EinScan-SP V2', 'einscan-sp-v2', 'available'),
   machine('Muse A3', 'muse-a3', 'in_use'),
   { ...machine('Vinylcutter', 'vinylcutter', 'maintenance'), availableFrom: '2027-01-12' },
-  { ...machine('MINImill PRO', 'minimill-pro', 'out_of_order'), availableFrom: '2027-01-20' },
+  { ...machine('MINImill PRO', 'minimill', 'out_of_order'), availableFrom: '2027-01-20' },
   machine('Drehbank', 'drehbank', 'available'),
   { ...machine('eufyMake E1', 'eufymake-e1', 'available'), limited: true },
   machine('Epson SC-F100', 'epson-sc-f100', 'available'),
@@ -668,12 +668,7 @@ function publicAnswer(path, url) {
   }
   return {
     '/public/website/material': { groups: material },
-    '/public/website/devices': {
-      items: devices.map((device, n) => (n % 2 ? { ...device, sceneImage: image(1 + (n % 4), device.name) } : device)),
-    },
-    '/public/website/machines': {
-      items: machines.map((item) => ({ ...item, onStartPage: /^(bambu|prusa)/.test(item.device) })),
-    },
+    '/public/website/machines': { items: machines },
     '/public/website/calendar': calendar,
     '/public/open-days': { items: openDays },
   }[path];
@@ -703,6 +698,8 @@ const bodyOf = async (request) => {
 };
 
 export function startExampleCore(port = 4400) {
+  // What the website said it has.
+  let places = null;
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://core');
     const path = url.pathname.replace(/^\/api\/v1/, '');
@@ -733,6 +730,10 @@ export function startExampleCore(port = 4400) {
       return json(answer ? 200 : 404, answer);
     }
     if (request.headers['x-website-key'] !== KEY) return json(401, { code: 'unauthorized' });
+    if (path === '/website/places') {
+      if (request.method === 'PUT') places = await bodyOf(request);
+      return json(request.method === 'PUT' ? 204 : 200, request.method === 'PUT' ? undefined : places);
+    }
     if (path === '/website-account/sign-in-links') {
       await bodyOf(request);
       console.log(`Example mail: /account/sign-in#token=${TOKEN}`);

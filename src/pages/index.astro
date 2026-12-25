@@ -6,18 +6,11 @@ import T from '../components/T.astro';
 import Page from '../layouts/Page.astro';
 import { onColor } from '../lib/color';
 import { now } from '../lib/config';
-import {
-  loadCalendar,
-  loadDevices,
-  loadEvents,
-  loadMachines,
-  loadMaterial,
-  loadNews,
-  loadOpenDays,
-  orNull,
-} from '../lib/core/public';
-import { dayNumber, dayOf, daysBetween, fullDate, longDate, monthName, timeSpan, weekdayLong } from '../lib/dates';
+import { loadEvents, loadMachines, loadMaterial, loadNews, loadOpenDays, orNull } from '../lib/core/public';
+import { dayNumber, dayOf, fullDate, monthName, timeSpan, weekdayLong } from '../lib/dates';
+import { devices } from '../lib/devices';
 import { cardOf } from '../lib/events';
+import { safeLink } from '../lib/markdown';
 import { colorsOf, devicesFor, kindNames } from '../lib/material';
 import { openingAt } from '../lib/opening';
 import { href } from '../lib/routes';
@@ -25,13 +18,11 @@ import { forStartPage } from '../lib/machines';
 import { areasOf, isMeeting } from '../lib/site';
 import { inner, join, known, slugify } from '../lib/text';
 
-const [news, openDays, machines, devices, material, calendar, events] = await Promise.all([
+const [news, openDays, machines, material, events] = await Promise.all([
   orNull(loadNews()),
   orNull(loadOpenDays()),
   orNull(loadMachines()),
-  orNull(loadDevices()),
   orNull(loadMaterial()),
-  orNull(loadCalendar()),
   orNull(loadEvents('upcoming')),
 ]);
 const live = forStartPage(machines ?? []);
@@ -40,6 +31,7 @@ const l = (path: string) => href(lang, path);
 const opening = openDays && openingAt(openDays, now());
 const next = (openDays ?? []).filter((day) => new Date(day.endsAt) > now()).slice(0, 4);
 const notice = news?.notice;
+const noticeLink = notice?.linkUrl && safeLink(notice.linkUrl, lang);
 
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 const tiles = [
@@ -92,21 +84,13 @@ const tiles = [
     textEn: 'Saw, drill, sand',
   },
 ];
-const categories = [...new Set((devices ?? []).map((device) => slugify(device.category.de)))];
+const categories = [...new Set(devices.map((device) => slugify(device.category.de)))];
 const tileHref = (find: RegExp) => {
   const category = categories.find((slug) => find.test(slug));
   return l('/geraete' + (category ? `?bereich=${category}` : ''));
 };
 // Meetings of the team have their place on the page "Mitmachen".
 const coming = (events ?? []).filter((event) => !isMeeting(event.title.de)).slice(0, 3);
-
-// A break that begins soon or is going on. Only one thing stands on top, so a notice from Core goes first.
-const today = dayOf(now());
-const pause = [...(calendar?.breaks ?? [])]
-  .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
-  .find((item) => item.endsOn >= today && daysBetween(today, item.startsOn) < 8);
-const back = pause && openDays?.find((day) => dayOf(day.startsAt) > pause.endsOn);
-const backDay = back && dayOf(back.startsAt);
 ---
 
 <Page
@@ -117,38 +101,13 @@ const backDay = back && dayOf(back.startsAt);
   }}
 >
   {notice && (
-    <a class="hinweis farbig" href={l('/aktuelles')} style={onColor(notice.color)}>
+    <a class="hinweis farbig" href={noticeLink || l('/aktuelles')} style={onColor(notice.color)}>
       <strong>
         <T {...notice.title} />
       </strong>
       <span>
         <T {...notice.description} />
       </span>
-    </a>
-  )}
-  {!notice && pause && (
-    <a class="hinweis" href={l(backDay ? `/kalender?tag=${backDay}#t-${backDay}` : '/kalender')}>
-      <strong>
-        {pause.startsOn === pause.endsOn ? (
-          <T
-            de={`${pause.name} am ${longDate(pause.startsOn).de}`}
-            en={`${known(pause.name).en ?? pause.name} on ${longDate(pause.startsOn).en}`}
-          />
-        ) : (
-          <T
-            de={`${pause.name} von ${longDate(pause.startsOn).de} bis ${longDate(pause.endsOn).de}`}
-            en={`${known(pause.name).en ?? pause.name} from ${longDate(pause.startsOn).en} to ${longDate(pause.endsOn).en}`}
-          />
-        )}
-      </strong>
-      {backDay && (
-        <span>
-          <T
-            de={`Der nächste Open Day danach ist am ${weekdayLong(backDay).de}, ${longDate(backDay).de}.`}
-            en={`The next Open Day after that is on ${weekdayLong(backDay).en}, ${longDate(backDay).en}.`}
-          />
-        </span>
-      )}
     </a>
   )}
   <section class="start">
@@ -292,7 +251,7 @@ const backDay = back && dayOf(back.startsAt);
     </div>
     {live.length ? (
       <div data-part={`/teile/live?lang=${lang}`} data-every="30">
-        <Live machines={live} devices={devices ?? []} />
+        <Live machines={live} />
       </div>
     ) : null}
     <div class="kategorien">
@@ -344,7 +303,7 @@ const backDay = back && dayOf(back.startsAt);
         {material.map((group) => {
           const kinds = kindNames(group);
           const colors = colorsOf(group);
-          const forDevices = devicesFor(group, devices ?? []);
+          const forDevices = devicesFor(group, devices);
           return (
             <a class="dzeile" href={l(`/material?art=${group.slug}`)}>
               <h3 class="display">

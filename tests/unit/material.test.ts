@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { MaterialGroup, MaterialItem } from '../../src/lib/core/types';
-import { byKind, colorsOf, devicesFor, kindNames, kindOf } from '../../src/lib/material';
+import type { MaterialItem } from '../../src/lib/core/types';
+import { byKind, colorsOf, devicesFor, kindNames, kindOf, withTexts, type MaterialGroup } from '../../src/lib/material';
 
 const item = (type: string, colorHex: string | null = null, values: Partial<MaterialItem> = {}): MaterialItem => ({
   name: { de: 'Name' },
@@ -62,5 +62,20 @@ describe('materials', () => {
     expect(devicesFor(group([]), [device('Bambu Lab H2D')])?.de).toBe('Bambu Lab H2D');
     expect(devicesFor(group([]), [device('Bambu Lab H2D'), device('Prusa Core One')])?.de).toBe('H2D\u00a0· Core One');
     expect(devicesFor(group([]), [])).toBeNull();
+  });
+  it('adds the texts and the order of this website to the groups of Core', () => {
+    const items = [item('PLA')];
+    const core = [
+      { slug: 'neu', name: { de: 'Neues' }, items },
+      { slug: 'folie', name: { de: 'Folie in Core' }, items },
+      { slug: 'filament', name: { de: 'Filament' }, items },
+    ];
+    const groups = withTexts(core);
+    expect(groups.map((entry) => [entry.slug, entry.name.de, entry.shape])).toEqual([
+      ['filament', 'Filament', 'spool'],
+      ['folie', 'Folien', 'roll'],
+      ['neu', 'Neues', 'part'],
+    ]);
+    expect(groups[2]!.description).toBeNull();
   });
 });

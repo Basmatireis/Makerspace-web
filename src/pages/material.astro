@@ -4,8 +4,8 @@ import T from '../components/T.astro';
 import Unavailable from '../components/Unavailable.astro';
 import Page from '../layouts/Page.astro';
 import { loadMaterial, orNull } from '../lib/core/public';
-import type { MaterialGroup, MaterialItem } from '../lib/core/types';
-import { byKind, kindOf } from '../lib/material';
+import type { MaterialItem } from '../lib/core/types';
+import { byKind, kindOf, type MaterialGroup } from '../lib/material';
 import { href } from '../lib/routes';
 import { known, type Text } from '../lib/text';
 

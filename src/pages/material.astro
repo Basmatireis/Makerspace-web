@@ -31,6 +31,8 @@ const shown = (groups ?? [])
   .map((group) => ({ group, items: group.items.filter((item) => matches(group, item)) }))
   .filter(({ items }) => items.length)
   .map(({ group, items }) => ({ ...group, kinds: byKind(group, items, group.items) }));
+// Only the first row explains how the rows work.
+const firstFan = shown.flatMap((group) => group.kinds.filter((kind) => isFan(group, kind.items)))[0];
 
 const to = (art: string) => {
   const search = [art && `art=${art}`, query && `q=${encodeURIComponent(query)}`].filter(Boolean);
@@ -63,28 +65,12 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
         <h1 class="display gross-titel">
           <T de="Was ist da?" en="What's here?" />
         </h1>
-        <div class="matsuche">
-          <p class="lead">
-            <T
-              de="Schau vor dem Weg nach, ob wir dein Material haben. Was nicht hier steht, kannst du auch selbst mitbringen."
-              en="Check before you come whether we have your material. You can also bring anything that isn't listed."
-            />
-          </p>
-          <form method="get" data-soft role="search">
-            {type && <input type="hidden" name="art" value={type} />}
-            <label for="suche">
-              <T de="Suchen" en="Search" />
-            </label>
-            <input
-              id="suche"
-              name="q"
-              type="search"
-              value={query}
-              autocomplete="off"
-              placeholder={say('z. B. PLA blau oder Schlauch', 'e.g. PLA blue or inner tube')}
-            />
-          </form>
-        </div>
+        <p class="lead">
+          <T
+            de="Schau vor dem Weg nach, ob wir dein Material haben. Was nicht hier steht, kannst du auch selbst mitbringen."
+            en="Check before you come whether we have your material. You can also bring anything that isn't listed."
+          />
+        </p>
       </section>
       <section class="section matwahl">
         <div class="kfilter" role="group" aria-label={say('Material filtern', 'Filter materials')}>
@@ -97,6 +83,17 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
             </a>
           ))}
         </div>
+        <form method="get" data-soft role="search">
+          {type && <input type="hidden" name="art" value={type} />}
+          <input
+            name="q"
+            type="search"
+            value={query}
+            autocomplete="off"
+            aria-label={say('Suchen', 'Search')}
+            placeholder={say('Suchen, z. B. PLA blau', 'Search, e.g. PLA blue')}
+          />
+        </form>
       </section>
       <section class="section matliste">
         {shown.map((group) => (
@@ -113,7 +110,6 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
             </div>
             {group.kinds.map((kind) => {
               const fan = isFan(group, kind.items);
-              const there = kind.items.filter((item) => item.available).length;
               return (
                 <div class="art">
                   {kind.name && (
@@ -128,26 +124,47 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                       )}
                       {fan && (
                         <span>
-                          <T de={`${there} zur Auswahl`} en={`${there} to choose from`} />
+                          <T de={`${kind.items.length} zur Auswahl`} en={`${kind.items.length} to choose from`} />
                         </span>
                       )}
                     </h3>
                   )}
                   {fan ? (
-                    <ul class="faecher" role="radiogroup" aria-label={say(...namesOf(kind.name ?? group.name))}>
-                      {kind.items.map((item, index) => {
-                        const id = `${group.slug}-${kind.items[0]!.type}-${index}`.replace(/\s+/g, '-');
-                        return (
-                          <li role="presentation" style={`--ort:${(index / (kind.items.length - 1)).toFixed(3)}`}>
-                            <input type="radio" name={id.replace(/-\d+$/, '')} id={id} checked={index === 0} />
-                            <label for={id}>
-                              <MaterialMark shape={group.shape} item={item} />
-                              <MaterialName item={item} details={detailOf(item, !!kind.name)} />
-                            </label>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                    <div>
+                      {' '}
+                      <ul class="faecher" role="radiogroup" aria-label={say(...namesOf(kind.name ?? group.name))}>
+                        {kind.items.map((item, index) => {
+                          const id = `${group.slug}-${kind.items[0]!.type}-${index}`.replace(/\s+/g, '-');
+                          return (
+                            <li role="presentation" style={`--ort:${(index / (kind.items.length - 1)).toFixed(3)}`}>
+                              <input type="radio" name={id.replace(/-\d+$/, '')} id={id} />
+                              <label for={id}>
+                                <MaterialMark shape={group.shape} item={item} />
+                                <MaterialName item={item} details={detailOf(item, !!kind.name)} />
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {kind === firstFan && (
+                        <p class="hinfahren" aria-hidden="true">
+                          <span class="maus">
+                            <T
+                              de="Fahr über die Farben, um ihre Namen zu sehen"
+                              en="Move over the colours to see their names"
+                              free
+                            />
+                          </span>
+                          <span class="finger">
+                            <T
+                              de="Tipp auf eine Farbe, um ihren Namen zu sehen"
+                              en="Tap a colour to see its name"
+                              free
+                            />
+                          </span>
+                        </p>
+                      )}
+                    </div>
                   ) : (
                     <ul class="stuecke">
                       {kind.items.map((item) => (

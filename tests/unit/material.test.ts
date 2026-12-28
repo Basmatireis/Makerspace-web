@@ -50,17 +50,9 @@ describe('materials', () => {
     expect(kindOf(item('Wood', null, { typeName: { de: 'Holz' } })).name).toEqual({ de: 'Holz', en: 'Wood' });
   });
   it('keeps the order of Core for the kinds, and puts what is out or has no kind last', () => {
-    const items = [
-      item('3 mm'),
-      item('Zeta'),
-      item('Alpha'),
-      item('TPU'),
-      item('PLA', null, { available: false }),
-      item('PLA'),
-    ];
+    const items = [item('3 mm'), item('Zeta'), item('Alpha'), item('TPU'), item('PLA'), item('PLA')];
     const kinds = byKind(group(items), items);
     expect(kinds.map((kind) => kind.name?.de)).toEqual(['Zeta', 'Alpha', 'TPU', 'PLA', undefined]);
-    expect(kinds[3]!.items.map((entry) => entry.available)).toEqual([true, false]);
     // A search does not change the order.
     const found = [items[5]!, items[1]!];
     expect(byKind(group(items), found, items).map((kind) => kind.name?.de)).toEqual(['Zeta', 'PLA']);
@@ -118,12 +110,15 @@ describe('materials', () => {
     ]);
     expect(groups[2]!.description).toBeNull();
   });
-  it('leaves out groups without material, but not those where everything is out', () => {
+  it('leaves out what is out, and groups without anything', () => {
     const core = [
-      { slug: 'filament', name: { de: 'Filament' }, items: [item('PLA', null, { available: false })] },
+      { slug: 'filament', name: { de: 'Filament' }, items: [item('PLA', null, { available: false }), item('PETG')] },
+      { slug: 'folie', name: { de: 'Folien' }, items: [item('Vinyl', null, { available: false })] },
       { slug: 'stickgarn', name: { de: 'Stickgarn' }, items: [] },
       { slug: 'neu', name: { de: 'Neues' }, items: [] },
     ];
-    expect(withTexts(core).map((entry) => entry.slug)).toEqual(['filament']);
+    expect(withTexts(core).map((entry) => [entry.slug, entry.items.map(({ type }) => type)])).toEqual([
+      ['filament', ['PETG']],
+    ]);
   });
 });

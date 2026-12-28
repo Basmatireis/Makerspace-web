@@ -478,9 +478,6 @@ a.hinweis:hover {
   width: 100%;
   display: block;
 }
-.mark.aus {
-  opacity: 0.35;
-}
 .zwei,
 .spalten {
   display: flex;
@@ -520,42 +517,58 @@ a.hinweis:hover {
 }
 
 /* ---------- Material */
-.matsuche {
-  display: flex;
-  flex-flow: row wrap;
-  gap: 20px 40px;
-  align-items: end;
-  justify-content: space-between;
-}
-.matsuche .lead {
-  flex: 0 1 58ch;
-}
-.matsuche form {
-  flex: 0 1 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+/* Filters and search always share one line. Where the filters are too long they scroll. */
 .matwahl {
   padding-bottom: 0;
+  flex-direction: row;
+  gap: 16px;
 }
-/* Always one line. Where it is too long it scrolls to the edge of the page. */
 .matwahl .kfilter {
+  flex: 0 1 auto;
+  min-width: 0;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
-  margin-inline: calc(-1 * clamp(20px, 5vw, 72px));
-  padding: 4px clamp(20px, 5vw, 72px);
 }
 .matwahl .kfilter a {
   flex: none;
 }
-:is(.matsuche, .feld) label {
+.matwahl form {
+  flex: 1 0 200px;
+  max-width: 340px;
+  margin-left: auto;
+}
+.matwahl input[type='search'] {
+  min-height: 48px;
+  font-size: 17px;
+}
+@media (max-width: 1240px) {
+  .matwahl .kfilter {
+    padding-right: 28px;
+    mask-image: linear-gradient(to left, transparent, #000 28px);
+  }
+}
+@media (max-width: 640px) {
+  .matwahl {
+    flex-direction: column;
+  }
+  .matwahl form {
+    flex: none;
+    order: -1;
+    max-width: none;
+    margin: 0;
+  }
+  .matwahl .kfilter {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+}
+.feld label {
   font:
     600 14px 'JetBrains Mono',
     monospace;
 }
-:is(.matsuche, .feld) input {
+:is(.matwahl, .feld) input {
   font: inherit;
   font-size: 18px;
   min-height: 52px;
@@ -662,7 +675,6 @@ a.hinweis:hover {
   flex: 1 1 0;
   min-width: 0;
   max-width: calc(var(--gross) + 6px);
-  transition: flex-basis 0.16s ease-out;
 }
 .faecher li:has(+ li > :checked),
 .faecher li:has(> :checked) + li {
@@ -693,9 +705,9 @@ a.hinweis:hover {
   display: none;
   position: absolute;
   top: calc(100% + 8px);
+  left: 0;
   /* From the left edge of the first colour to the right edge of the last one, so the name never leaves the row. */
-  left: calc(var(--ort) * 100%);
-  transform: translateX(calc(var(--ort) * -100%));
+  transform: translateX(calc(var(--zug, 0px) - var(--ort) * (100% - var(--gross))));
   white-space: nowrap;
 }
 .faecher :checked + label > span {
@@ -704,20 +716,46 @@ a.hinweis:hover {
 .faecher label > span > span {
   margin-left: 1ch;
 }
-/* What is out stays solid, or the colours below would show through. */
-.faecher .mark.aus {
-  opacity: 1;
-  filter: contrast(0.3) brightness(1.45);
+/* Says quietly, where the name will stand, that there is one. */
+.hinfahren {
+  font:
+    13.5px/1.35 'JetBrains Mono',
+    monospace;
+  color: var(--grau2);
+  margin: -20px 0 0;
+  height: 20px;
+  pointer-events: none;
+  transition: opacity 0.2s;
 }
-@media (prefers-reduced-motion: reduce) {
-  .faecher li {
-    transition: none;
+.faecher:has(:checked) + .hinfahren {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .hinfahren .finger {
+    display: none;
   }
 }
-.fehlt {
-  color: var(--warntx);
+@media (hover: none) {
+  .hinfahren .maus {
+    display: none;
+  }
 }
-
+/* With scripts every colour has its own place, see fan.ts. */
+.faecher.offen {
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--gross) + 28px);
+}
+.faecher.offen label > span {
+  opacity: var(--auf, 0);
+}
+.faecher.offen li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  will-change: transform;
+}
 /* ---------- News and posts */
 .meldung {
   display: flex;

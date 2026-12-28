@@ -20,9 +20,11 @@ export interface MaterialGroup extends GroupTexts {
 /** The groups of the page "Material" in their order. Staff choose in Core which material belongs to which. */
 export const materialGroups = list as GroupTexts[];
 
-/** Adds the texts to the groups of Core that have material, even if all of it is out. One that this website does not have comes last, under its name in Core. */
+/** Adds the texts to the groups of Core that have material. What is out is not shown until it is back. One that this website does not have comes last, under its name in Core. */
 export function withTexts(all: CoreMaterialGroup[]): MaterialGroup[] {
-  const groups = all.filter((group) => group.items.length);
+  const groups = all
+    .map((group) => ({ ...group, items: group.items.filter((item) => item.available) }))
+    .filter((group) => group.items.length);
   const own = materialGroups.flatMap((texts) => {
     const group = groups.find((item) => item.slug === texts.slug);
     return group ? [{ ...texts, items: group.items }] : [];
@@ -126,12 +128,7 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
     .map(([kind, list]) => ({
       name: kind ? kindOf(list[0]!).name : null,
       hint: KINDS[kind]?.hint ?? null,
-      items: [...list].sort(
-        (a, b) =>
-          Number(b.available) - Number(a.available) ||
-          (group.shape === 'part' ? 0 : byColor(a.colorHex, b.colorHex)) ||
-          byName(a, b),
-      ),
+      items: [...list].sort((a, b) => (group.shape === 'part' ? 0 : byColor(a.colorHex, b.colorHex)) || byName(a, b)),
     }));
 }
 
@@ -139,10 +136,10 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
 export const isFan = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
   group.shape !== 'part' && items.length > 8;
 
-/** Kinds of which something is there, for the overview. */
+/** The kinds of a group, for the overview. */
 export function kindNames(group: MaterialGroup): Text | null {
   const names = byKind(group, group.items)
-    .filter((kind) => kind.name && kind.items.some((item) => item.available))
+    .filter((kind) => kind.name)
     .map((kind) => kind.name!);
   return names.length ? join(names, '\u00a0· ') : null;
 }
@@ -150,7 +147,7 @@ export function kindNames(group: MaterialGroup): Text | null {
 /** Every colour that is there once: white to black first, then around the colour wheel. */
 export function colorsOf(group: MaterialGroup): string[] {
   if (group.shape === 'part') return [];
-  const there = group.items.filter((item) => item.available && /^#[0-9a-f]{6}/i.test(item.colorHex ?? ''));
+  const there = group.items.filter((item) => /^#[0-9a-f]{6}/i.test(item.colorHex ?? ''));
   return [...new Set(there.map((item) => item.colorHex!.slice(0, 7).toLowerCase()))].sort(byColor);
 }
 

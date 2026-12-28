@@ -99,21 +99,23 @@ test('many colours share one row and show their name when chosen', async ({ page
   await page.goto('/material?art=stickgarn');
   const fan = page.getByRole('radiogroup').first();
   const colors = fan.getByRole('radio');
-  await expect(colors.first()).toBeChecked();
+  const chosen = page.getByRole('radio', { checked: true });
+  await expect(chosen).toHaveCount(0);
   await fan.scrollIntoViewIfNeeded();
   const box = (await fan.boundingBox())!;
   await page.mouse.move(box.x + box.width - 5, box.y + 20);
   await expect(colors.last()).toBeChecked();
   await expect(fan.locator('label > span').last()).toBeVisible();
   await expect(fan.locator('label > span').first()).toBeHidden();
+  // Nothing is chosen without a pointer, and the keyboard opens the row too.
   await page.mouse.move(0, 0);
-  await colors.last().press('ArrowLeft');
-  await expect(colors.nth(-2)).toBeChecked();
-  // Another list starts with its first colour again.
+  await expect(chosen).toHaveCount(0);
+  await colors.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(colors.nth(1)).toBeChecked();
   await page.getByRole('link', { name: 'Alles', exact: true }).click();
   await expect(page).toHaveURL('/material');
-  await expect(page.getByRole('radiogroup').getByRole('radio', { checked: true })).toHaveCount(1);
-  await expect(page.getByRole('radio').first()).toBeChecked();
+  await expect(chosen).toHaveCount(0);
 });
 
 test('posts show their text and pictures from this website only', async ({ page }) => {

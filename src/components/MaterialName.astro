@@ -1,5 +1,5 @@
 ---
-// The name of a material with its details, and whether it is out.
+// The name of a material with its details.
 import type { MaterialItem } from '../lib/core/types';
 import { known, type Text } from '../lib/text';
 import T from './T.astro';
@@ -20,9 +20,4 @@ const { item, details } = Astro.props;
       <T {...part} />
     </span>
   ))}
-  {!item.available && (
-    <span class="fehlt">
-      <T de="gerade aus" en="currently out" />
-    </span>
-  )}
 </span>

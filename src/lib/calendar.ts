@@ -182,7 +182,7 @@ export function buildCalendar(
   const areasAt = (item: OpenDay): AreaView[] =>
     areasOf(item).flatMap((area) => {
       const found = areas.get(area.slug);
-      return found ? { ...found, missing: missingOn(found.name.de, dayOf(item.startsAt), machines) } : [];
+      return found ? { ...found, missing: missingOn(found.name.de, dayOf(item.startsAt), machines, found.model) } : [];
     });
   const fits = (item: OpenDay) => !chosen || areasAt(item).some((area) => area.chosen && !area.missing);
   const breakAt = (day: Day) => calendar.breaks.findLast((item) => day >= item.startsOn && day <= item.endsOn);
@@ -251,6 +251,7 @@ export function buildCalendar(
       chosen.name.de,
       planned.map((item) => dayOf(item.startsAt)),
       machines,
+      chosen.model,
     );
 
   // ---------- One day
@@ -491,7 +492,7 @@ export function buildCalendar(
     areas: allAreas,
     chosen,
     outage,
-    still: !!chosen && !!missingOn(chosen.name.de, today, machines),
+    still: !!chosen && !!missingOn(chosen.name.de, today, machines, chosen.model),
     answer,
     more: !firstMore ? null : rest.length > 1 ? join([firstMore, { de: 'bis', en: 'to' }, lastMore!], ' ') : firstMore,
   };

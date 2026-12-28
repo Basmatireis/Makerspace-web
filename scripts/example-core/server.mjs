@@ -114,6 +114,8 @@ const AREAS = {
   hilfe: 'Erste Hilfe',
 };
 const competency = (word) => ({ id: id(2000 + Object.keys(AREAS).indexOf(word)), label: AREAS[word] });
+// Chosen by staff; the others follow their name.
+const LOOK = { fahrrad: { drawing: 'bicycle' }, bohren: { icon: 'milling_cutter', drawing: 'cordless_drill' } };
 const PLAN = {
   '2026-12-15': '',
   '2026-12-16': 'am',
@@ -157,7 +159,7 @@ const openDays = [...Object.entries(PLAN), ...MORE].map(([day, plan], n) => {
 const calendar = {
   competencies: Object.keys(AREAS)
     .filter((word) => word !== 'hilfe')
-    .map(competency),
+    .map((word) => ({ ...competency(word), icon: null, drawing: null, ...LOOK[word] })),
   breaks: [
     { name: 'Weihnachtspause', startsOn: '2026-12-24', endsOn: '2027-01-06' },
     { name: 'Semesterferien', startsOn: '2027-02-01', endsOn: '2027-02-28' },

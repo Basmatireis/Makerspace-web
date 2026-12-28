@@ -1,5 +1,6 @@
 // What belongs to this makerspace and not to Core: contact, partners, and how the website draws things Core only names.
-import type { OpenDay } from './core/types';
+import type { Competency, OpenDay } from './core/types';
+import { DRAWINGS } from './drawings';
 import { slugify } from './text';
 
 export const site = {
@@ -53,10 +54,31 @@ export function areaOf(label: string): Area & { slug: string; order: number } {
   return { slug, order: order < 0 ? AREAS.length : order, ...(AREAS[order]?.[1] ?? OTHER) };
 }
 
+// The icons that can be chosen in Core (CompetencyIcon in its api/openapi.yaml) and what they are called here.
+const ICONS: Record<string, string> = {
+  printer: 'druck',
+  laser: 'laser',
+  needle: 'sticken',
+  milling_cutter: 'fraesen',
+  lathe: 'drehen',
+  bicycle: 'fahrrad',
+  soldering_iron: 'loeten',
+  uv_printer: 'uv',
+  mug: 'subli',
+  vinyl: 'folie',
+  scanner: 'scan',
+  drill: 'bohren',
+};
+/** What staff chose for a competency, else what fits its name. */
+function lookOf({ label, icon, drawing }: Competency) {
+  const area = areaOf(label);
+  return { icon: ICONS[icon ?? ''] ?? area.icon, model: DRAWINGS[drawing ?? ''] ?? area.model };
+}
+
 /** The competencies of an Open Day in the order of the list. */
 export const areasOf = (day: Pick<OpenDay, 'competencies'>) =>
   day.competencies
-    .map(({ label }) => ({ label, ...areaOf(label) }))
+    .map((item) => ({ label: item.label, ...areaOf(item.label), ...lookOf(item) }))
     .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'de'));
 
 // The drawn machine for a device, by its slug.
@@ -83,9 +105,16 @@ export const ALL_MODELS = Object.values(MODELS);
 /** The drawn machine of a device, if this website has one. */
 const drawnDevice = (slug: string) => Object.entries(MODELS).find(([device]) => slug.includes(device))?.[1];
 
-/** Whether something can be done with a device, by the label of the competency and the slug of the device. */
-export function usesDevice(label: string, device: string): boolean {
-  const { model, models = [model] } = areaOf(label);
+/**
+ * Whether something can be done with a device, by the label of the competency and the slug of the device. If the label
+ * says nothing, the drawing chosen for the competency does.
+ */
+export function usesDevice(label: string, device: string, chosen = ''): boolean {
+  const named = areaOf(label);
+  const { model, models = [model] } =
+    named.order < AREAS.length
+      ? named
+      : (AREAS.find(([, area]) => area.model === chosen || area.models?.includes(chosen))?.[1] ?? named);
   return models.includes(drawnDevice(device) ?? '');
 }
 

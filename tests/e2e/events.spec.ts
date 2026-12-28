@@ -86,7 +86,7 @@ test('a visitor signs up with a code and cancels with the private link', async (
 
 test('with an account it takes no code, and cancelling is on the page', async ({ page }) => {
   await page.goto('/account/sign-in#token=example-token');
-  await page.getByRole('button', { name: 'Jetzt anmelden' }).click();
+  await page.getByRole('button', { name: 'Lieber auf diesem Gerät anmelden' }).click();
   await page.goto(event(2));
   await page.getByRole('link', { name: 'Mithelfen: Vor dem Start, Empfang' }).click();
   await expect(page.locator('#platz')).toContainText('Angemeldet als Lena Beispiel.');

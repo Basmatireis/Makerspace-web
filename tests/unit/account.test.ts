@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isAccountPath, seal, unseal } from '../../src/lib/account/cookie';
+import { deviceOf } from '../../src/lib/account/device';
 import { clientOf, Limit } from '../../src/lib/account/limit';
 import { amountOf, euro, history } from '../../src/lib/account/view';
 
@@ -16,6 +17,20 @@ describe('session cookie', () => {
     expect(isAccountPath('/konto/drucke/0193f5a0-0000')).toBe(true);
     for (const path of ['//evil.example', '/konto//evil', 'https://evil.example', '/konto/..', '/'])
       expect(isAccountPath(path)).toBe(false);
+  });
+});
+
+describe('name of a device', () => {
+  const of = (agent: string) => deviceOf(new Request('http://x', { headers: { 'user-agent': agent } }));
+  it('says browser and system and nothing else of the header', () => {
+    const chrome = 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+    expect(of(`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${chrome}`)).toBe('Chrome, Windows');
+    expect(of(`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${chrome} Edg/140.0`)).toBe('Edge, Windows');
+    expect(of('Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')).toBe('Firefox, Linux');
+    expect(of('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Version/19.0 Mobile/15E148 Safari/604.1')).toBe(
+      'Safari, iPhone',
+    );
+    expect(of('<b>visit evil.example</b>')).toBeUndefined();
   });
 });
 

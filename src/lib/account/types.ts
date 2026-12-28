@@ -13,6 +13,16 @@ export interface Profile {
   machineSeconds: number;
   openAmount: Money;
 }
+export interface SignInRequest {
+  requestToken: string;
+  expiresAt: string;
+}
+export interface SignInLink {
+  device: string | null;
+  requestedAt: string;
+  /** This browser asked for the link itself. */
+  sameBrowser: boolean;
+}
 export interface WebsiteSession {
   token: string;
   expiresAt: string;

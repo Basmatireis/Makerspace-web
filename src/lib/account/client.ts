@@ -1,8 +1,8 @@
-import type { APIContext, AstroGlobal } from 'astro';
+import type { APIContext, AstroCookies, AstroGlobal } from 'astro';
 import { call } from '../core/call';
 import { CoreError } from '../core/public';
 import { href } from '../routes';
-import { dropSession, isAccountPath, readSession, rememberReturn } from './cookie';
+import { dropSession, isAccountPath, readRequest, readSession, rememberReturn, writeSession } from './cookie';
 import type {
   Costs,
   EventSignup,
@@ -11,23 +11,54 @@ import type {
   NotificationSettings,
   Print,
   Profile,
+  SignInLink,
+  SignInRequest,
   WebsiteSession,
 } from './types';
 
 type Context = APIContext | AstroGlobal;
 
-/** Asks Core to mail a link. Core answers the same whether there is an account or not. */
-export async function requestLink(email: string): Promise<void> {
-  const response = await call('/website-account/sign-in-links', { method: 'POST', body: JSON.stringify({ email }) });
-  if (!response.ok) throw new CoreError(response.status, '/website-account/sign-in-links');
+/** Null if Core knows no such link or request: used already, too old, not confirmed yet or never there. */
+async function post(path: string, body: Record<string, string | null | undefined>): Promise<Response | null> {
+  const response = await call(path, {
+    method: 'POST',
+    body: JSON.stringify(body, (_, value: unknown) => value ?? undefined),
+  });
+  if (response.status === 401 || response.status === 400) return null;
+  if (!response.ok) throw new CoreError(response.status, path);
+  return response;
 }
 
-/** Null if the link was used already, is too old or never existed. */
-export async function createSession(token: string): Promise<WebsiteSession | null> {
-  const response = await call('/website-account/sessions', { method: 'POST', body: JSON.stringify({ token }) });
-  if (response.status === 401 || response.status === 400) return null;
-  if (!response.ok) throw new CoreError(response.status, '/website-account/sessions');
-  return (await response.json()) as WebsiteSession;
+/** Asks Core to mail a link. Core answers the same whether there is an account or not. */
+export async function requestLink(email: string, device?: string): Promise<SignInRequest> {
+  const response = await post('/website-account/sign-in-links', { email, device });
+  if (!response) throw new CoreError(400, '/website-account/sign-in-links');
+  return (await response.json()) as SignInRequest;
+}
+
+/** Who asked for the link. Does not use it up. */
+export async function readLink(token: string, requestToken: string | null): Promise<SignInLink | null> {
+  const response = await post('/website-account/sign-in-links/lookup', { token, requestToken });
+  return response && ((await response.json()) as SignInLink);
+}
+
+/** Lets the browser that asked for the link sign in. Only after a press: mail scanners open links too. */
+export const confirmLink = async (token: string) =>
+  (await post('/website-account/sign-in-links/approve', { token })) !== null;
+
+/** Signs this browser in, with the link it opened or with its own request. False if that does not work (yet). */
+async function signIn(cookies: AstroCookies, proof: { token: string } | { requestToken: string }): Promise<boolean> {
+  const response = await post('/website-account/sessions', proof);
+  if (!response) return false;
+  const session = (await response.json()) as WebsiteSession;
+  writeSession(cookies, session.token, session.expiresAt);
+  return true;
+}
+export const signInWithLink = (cookies: AstroCookies, token: string) => signIn(cookies, { token });
+/** Signs this browser in if the link it asked for was confirmed, on whatever device. */
+export async function finishSignIn(cookies: AstroCookies): Promise<boolean> {
+  const requestToken = readRequest(cookies);
+  return requestToken !== null && (await signIn(cookies, { requestToken }));
 }
 
 export class Account {

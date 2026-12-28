@@ -24,21 +24,25 @@ interface Area {
   /** All drawn machines it can be done with, if there are several */
   models?: string[];
 }
-// Competencies of Core, by the slug of their name: icon in public/images/icons.svg and drawn machine.
+// Competencies of Core, by the slug of their name, which staff write in German or English: icon in
+// public/images/icons.svg and drawn machine.
 const AREAS: [RegExp, Area][] = [
-  [/3d-?druck/, { icon: 'druck', model: 'x1c', models: ['x1c', 'h2d', 'core'] }],
+  [/3d-?(druck|print)/, { icon: 'druck', model: 'x1c', models: ['x1c', 'h2d', 'core'] }],
   [/laser/, { icon: 'laser', model: 'muse' }],
-  [/stick/, { icon: 'sticken', model: 'pr1055x' }],
-  [/fraes|cnc/, { icon: 'fraesen', model: 'minimill' }],
-  [/^drehen|drehbank|drehmaschine/, { icon: 'drehen', model: 'drehbank' }],
-  [/fahrrad|rad-/, { icon: 'fahrrad', model: 'montage' }],
-  [/loet|elektronik/, { icon: 'loeten', model: 'werkbank' }],
+  [/stick|embroider/, { icon: 'sticken', model: 'pr1055x' }],
+  [/fraes|cnc|(^|-)mill(ing)?(-|$)/, { icon: 'fraesen', model: 'minimill' }],
+  [/^drehen|drehbank|drehmaschine|^turning|(^|-)lathe/, { icon: 'drehen', model: 'drehbank' }],
+  [/fahrrad|rad-|(^|-)bikes?(-|$)|bicycle/, { icon: 'fahrrad', model: 'montage' }],
+  [/loet|elektronik|solder|electronic/, { icon: 'loeten', model: 'werkbank' }],
   [/uv/, { icon: 'uv', model: 'uv' }],
   [/sublimation/, { icon: 'subli', model: 'subli' }],
-  [/siebdruck/, { icon: 'subli', model: 'sieb' }],
+  [/siebdruck|screen-?print/, { icon: 'subli', model: 'sieb' }],
   [/folie|vinyl|plott/, { icon: 'folie', model: 'folie' }],
   [/scan/, { icon: 'scan', model: 'einscan' }],
-  [/bohr|werkzeug|holz/, { icon: 'bohren', model: 'bohrmaschine', models: ['bohrmaschine', 'bohrer'] }],
+  [
+    /bohr|werkzeug|holz|drill|(^|-)(hand-?|power-?)?tools?(-|$)|wood/,
+    { icon: 'bohren', model: 'bohrmaschine', models: ['bohrmaschine', 'bohrer'] },
+  ],
 ];
 const OTHER: Area = { icon: 'bohren', model: 'werkbank', models: [] };
 

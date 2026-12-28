@@ -76,7 +76,7 @@ export function modelInTitle(title: string): string | null {
   if (/repair|reparier/.test(slug)) return 'messgeraet';
   if (/fahrrad|bike/.test(slug)) return 'fahrrad';
   const found = modelFor(slug);
-  return found !== 'werkbank' || /loet|elektronik/.test(slug) ? found : null;
+  return found !== 'werkbank' || /loet|elektronik|solder|electronic/.test(slug) ? found : null;
 }
 export const modelOf = (title: string, id: string, drawing?: string | null): string =>
   (drawing && DRAWINGS[drawing]) || (modelInTitle(title) ?? OTHERS[pickFor(id, OTHERS.length)]!);

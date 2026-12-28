@@ -804,6 +804,20 @@ a.hinweis:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Colours that tell their names stand apart, each with its name below. */
+.stuecke.benannt {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--mass) + 46px), 1fr));
+  gap: 20px 16px;
+  align-content: start;
+}
+.benannt li {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.benannt li > span {
+  max-width: 100%;
+}
 /* Parts with the same drawing: it stands once, the names in columns next to it. */
 .gleiche {
   display: flex;
@@ -900,20 +914,6 @@ a.hinweis:hover {
   }
 }
 /* At rest all names of the row, where the chosen one will stand. */
-.namen {
-  font:
-    13.5px/1.35 'JetBrains Mono',
-    monospace;
-  margin: -20px 0 0;
-  transition: opacity 0.15s;
-}
-.namen span + span::before {
-  content: '· ';
-  color: var(--grau2);
-}
-.faecher:has(:checked) + .namen {
-  opacity: 0;
-}
 @media (hover: hover) {
   .hinfahren .finger {
     display: none;

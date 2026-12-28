@@ -39,7 +39,7 @@ const kindName = chosenKind ? chosenKind.name : null;
 const detailName = details.find((item) => item.value === choice.detail)?.name;
 const color = COLORS.find((item) => item.slug === choice.color);
 
-// Sheets look alike and who searches wants to know what it is, so these rows tell all names.
+// Sheets look alike and who searches wants to know what it is, so these stand apart, each with its name below.
 const telling = (group: MaterialGroup, items: MaterialItem[]) =>
   group.shape === 'sheet' || (!!(query || choice.detail || choice.color) && items.length <= 8);
 
@@ -239,7 +239,8 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
               )}
             </div>
             {group.kinds.map((kind) => {
-              const fan = isFan(group, kind.items);
+              const named = telling(group, kind.items);
+              const fan = isFan(group, kind.items) && !named;
               return (
                 <div class="art">
                   {kind.name && (
@@ -280,21 +281,6 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                           );
                         })}
                       </ul>
-                      {telling(group, kind.items) && (
-                        <p class="namen" aria-hidden="true">
-                          {kind.items.map((item) => (
-                            <span>
-                              <T {...(item.name.en ? item.name : known(item.name.de))} free />
-                              {detailOf(item, !!kind.name).map((part) => (
-                                <>
-                                  {' '}
-                                  <T {...part} free />
-                                </>
-                              ))}
-                            </span>
-                          ))}
-                        </p>
-                      )}
                     </div>
                   ) : isAlike(group, kind.items) ? (
                     <div class="gleiche">
@@ -308,7 +294,7 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                       </ul>
                     </div>
                   ) : (
-                    <ul class="stuecke">
+                    <ul class:list={['stuecke', { benannt: named && group.shape !== 'part' }]}>
                       {kind.items.map((item) => (
                         <li>
                           <MaterialMark shape={group.shape} item={item} />

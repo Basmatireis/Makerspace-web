@@ -495,8 +495,65 @@ function minimill(p,t){const T=[],NS=30,WX=54,WY=27,ZT=44,R0=27,q=kl(p/.97)*NS,k
  T.push(quad([-B[0]+9,B[1],8,B[0]-9,B[1]+8,B[2]],()=>{const f=AY(B[1]);for(const[a,b]of[[-B[0]+10,-.8],[.8,B[0]-10]])linie([...vier(a,10,b,B[2]-2),[a,10]].map(q=>f(...q)),INK,.8);for(const a of[-7,7]){const o=[pr(a,B[1],18),pr(a,B[1]+7,18),pr(a,B[1]+7,48),pr(a,B[1],48)];rohr([o],2.4)}poly(f,kreis(B[0]-24,B[2]-20,9,22),1);poly(AY(B[1]+6),kreis(B[0]-24,B[2]-20,6,20),1)}));
  return{T}}
 
+// ---------- Scenes of the page for joining (not from the prototype). They run for JOB+HALT seconds and end as they begin.
+// 0 to 1 between the seconds a and b, and back again between d and e
+const spanne=(t,a,b,d=1e3,e=1e3+1)=>weich((t-a)/(b-a))-weich((t-d)/(e-d));
+// A part that fades: mal is drawn with the strength g
+const blende=(b,g,mal)=>quad(b,()=>{if(g<.02)return;const a=c.globalAlpha;c.globalAlpha=a*Math.min(1,g);mal();c.globalAlpha=a});
+// A person like a playing piece. arm: where the hand is, seen from the feet
+function person(x,y,{arm=null,g=1}={}){const PROFIL=[[24,0],[23,30],[21.5,48],[18.5,58],[13,65],[6,68]];
+ return blende([x-24,y-24,0,x+24,y+24,108],g,()=>{const[a,b]=pr(x,y,0),ort=(r,z)=>[a+r*S,b-z*CN*S],boden=Array.from({length:17},(_,i)=>{const w=i/16*Math.PI;return[a+24*S*Math.cos(w),b+24*S*SN*Math.sin(w)]});
+  const hand=()=>rohr([bez([x+Math.sign(arm[0])*15,y+4,54],[x+arm[0]*.6,y+arm[1]*.4,46],[x+arm[0]*.9,y+arm[1]*.8,mix(50,arm[2],.5)],[x+arm[0],y+arm[1],arm[2]],14).map(q=>pr(...q))],8);
+  if(arm)hand();flaeche([...boden,...PROFIL.slice(1).map(([r,z])=>ort(-r,z)),...[...PROFIL].reverse().slice(0,-1).map(([r,z])=>ort(r,z))],HELL);
+  const k=ort(0,90);flaeche(kreis(k[0],k[1],18*S,36),HELL)})}
+// A speech bubble over the point [x,y,z], always facing the viewer; inhalt draws around its middle in the same scale
+function blase(x,y,z,g,inhalt){return blende([x-12,y-12,z,x+12,y+12,z+56],g,()=>{const[a,b]=pr(x,y,z),k=S*mix(.7,1,g),q=(u,v)=>[a+u*k,b-v*k],o=rund(-32,12,32,52,11,6);
+ const i=o.findIndex(([u,v],n)=>v===12&&o[(n+1)%o.length][1]===12);flaeche([...o.slice(0,i+1),[-9,12],[-3,0],[5,12],...o.slice(i+1)].map(e=>q(...e)),HELL);inhalt((u,v)=>q(u,32+v))})}
+const punkte=f=>{for(const u of[-14,0,14])flaeche(kreis(u,0,3.4,14).map(e=>f(...e)),HELL)};
+const zahnrad=w=>f=>{const n=8;flaeche(Array.from({length:n*4},(_,i)=>{const a=w+(i-.5)*Math.PI/(n*2),r=i%4<2?15:10.5;return f(r*Math.cos(a),r*Math.sin(a))}),HELL);flaeche(kreis(0,0,4.6,18).map(e=>f(...e)),HELL)};
+const hakerl=(f,x,y,g,u=1)=>{const P=[[-1,0],[-.3,-.75],[1.1,.85]],a=Math.min(1,u*2),b=kl(u*2-1),l=[P[0],P[0].map((v,i)=>mix(v,P[1][i],a))];if(u<.02)return;if(b)l.push(P[1].map((v,i)=>mix(v,P[2][i],b)));linie(l.map(e=>f(x+e[0]*g,y+e[1]*g)),INK,1.2)};
+const frage=f=>{linie([...Array.from({length:14},(_,i)=>{const a=Math.PI*(.95-i/13*1.35);return[8*Math.cos(a),6+7*Math.sin(a)]}),[0,-3],[0,-6]].map(e=>f(...e)),INK,1.2);flaeche(kreis(0,-12,1.6,10).map(e=>f(...e)),HELL)};
+const becher=(x,y,z)=>[zyl(x,y,6,z,z+13,HELL)];
+
+// Step 1: the team around a table, one after the other has something to say
+function sitzung(p,t){const H=62,T=[],wort=(a,b)=>spanne(t,a,a+.35,b-.35,b);
+ T.push(zyl(0,0,34,0,4,HELL),zyl(0,0,7,4,H-6,HELL),prisma(rund(-92,-44,92,44,30,8),H-6,H,HELL,true));
+ T.push(person(-46,-78),person(46,-78,{arm:spanne(t,5,5.5,10.2,10.7)>.02?[30,8,mix(58,112,spanne(t,5,5.5,10.2,10.7))]:null}),person(-126,0),person(126,0),person(-20,82));
+ // Laptop, notes and cups
+ T.push(kasten(-66,-24,H,-30,-2,H+2,HELL),quad([-66,-2,H,-30,4,H+26],()=>{const f=(u,v)=>pr(u,-1+v*.18,H+1+v);flaeche(vier(-66,0,-30,25).map(e=>f(...e)),HELL);flaeche(vier(-63,3,-33,22).map(e=>f(...e)),HELL,INK,.8)}));
+ T.push(quad([18,-16,H,48,18,H+.5],()=>{const f=AZ(H+.3);poly(f,vier(18,-16,42,18),1);for(let i=0;i<4;i++)strich(f,[[22,-9+i*7],[i===3?31:38,-9+i*7]])}),...becher(66,14,H),...becher(2,-28,H),...becher(-72,20,H));
+ T.push(blase(-126,0,114,wort(.4,4.6),punkte),blase(46,-78,114,wort(5.6,10.2),zahnrad(t*.8)),blase(126,0,114,wort(10.8,15.6),f=>hakerl(f,0,0,12,spanne(t,11.2,11.9))));
+ return{T}}
+
+// Step 2: the lab rules get ticked off, then the student ID opens the door to the workshop
+function einschulung(p,t){const T=[],auf=spanne(t,6.4,7.6,13.4,14.4),karte=spanne(t,4.7,5.7,12.6,13.6),W=[-128,104],TUER=[-34,38],HOCH=136,D=6;
+ T.push(kasten(W[0],-D,0,TUER[0],D,172,HELL,()=>{const f=AY(D);poly(f,rund(-114,54,-52,142,5),1.2);poly(f,rund(-94,137,-72,147,3),1);for(let i=0;i<3;i++){const z=120-i*24;poly(f,rund(-107,z-7,-93,z+7,2),1);strich(f,[[-86,z+3],[-59,z+3]]);strich(f,[[-86,z-4],[-68,z-4]]);hakerl(f,-100,z,7,spanne(t,.8+i*1.2,1.4+i*1.2,14.6,15.4))}}));
+ T.push(kasten(TUER[1],-D,0,W[1],D,172,HELL),kasten(TUER[0],-D,HOCH,TUER[1],D,172,HELL));
+ // Door leaf, hinged on the left, opens into the workshop
+ const w=-auf*1.25,B=TUER[1]-TUER[0],o=[TUER[0],-D],r=(u,v)=>[o[0]+u*Math.cos(w)-v*Math.sin(w),o[1]+u*Math.sin(w)+v*Math.cos(w)];
+ T.push(mit(prisma([r(0,-4),r(B,-4),r(B,0),r(0,0)],0,HOCH,HELL,false),()=>{const f=(u,z)=>pr(...r(u,0),z);poly(f,rund(14,80,B-14,HOCH-14,4),1);poly(f,rund(B-13,62,B-6,78,3),1);linie([pr(...r(B-10,0),70),pr(...r(B-10,5),70),pr(...r(B-24,5),70)],INK,1.2)}));
+ T.push(kasten(56,D,82,80,D+5,116,HELL,()=>{const f=AY(D+5),ok=spanne(t,5.8,6.2,12.8,13.2);poly(f,kreis(68,104,6.5,20),1);hakerl(f,68,104,4,ok);for(const q of[88,92])strich(f,[[62,q],[74,q]])}));
+ // The card in front of the reader, and whoever holds it
+ const x=mix(86,70,karte),y=mix(46,24,karte),z=mix(62,88,karte);
+ T.push(person(142,44,{arm:[x+20-142,y-44,z]}),quad([x-20,y-1,z-12,x+20,y+1,z+14],()=>{const f=AY(y);poly(f,rund(x-19,z-11,x+19,z+13,3),1.2);poly(f,vier(x-15,z-5,x-5,z+8),.9);for(const q of[6,1,-4])strich(f,[[x,z+q],[x+(q<0?9:14),z+q]])}));
+ return{T}}
+
+// Step 3: an Open Day. Someone of the team looks after the printer, a visitor comes with a question
+const OPEN=[[0,[[0,0],[0,1],[1,1],[1,0],[0,0]]],[1,[[0,0],[0,1],[1,1],[1,.48],[0,.48]]],[2,[[1,0],[0,0],[0,1],[1,1]]],[2,[[0,.5],[.8,.5]]],[3,[[0,0],[0,1],[1,0],[1,1]]]];
+function schicht(p,t){const T=[],H=62,da=spanne(t,.3,1.5,14.4,15.6),x=mix(142,116,da);
+ for(const a of[-70,62])for(const b of[-26,18])T.push(kasten(a,b,0,a+8,b+8,H-6,HELL));
+ T.push(kasten(-78,-34,H-6,78,34,H,HELL),person(44,-66,{arm:spanne(t,5.6,6.2,10,10.6)>.02?[-mix(20,44,spanne(t,5.6,6.2,10,10.6)),26,mix(58,92,spanne(t,5.6,6.2,10,10.6))]:null}));
+ // The real printer, smaller. It is built only here, because its window already holds places on the canvas
+ const k=.42,G=[-36,0,H],HOCH=224;
+ T.push(quad([-74,-30,H,0,30,H+HOCH*k],()=>{const a=[S,X0,Y0,DICK],m=pr(...G);S*=k;[X0,Y0]=m;DICK*=.85;for(const q of sortiert(coreone(p,t).T))q.mal(0);[S,X0,Y0,DICK]=a}));
+ T.push(person(x,6,{g:da}),blase(116,6,114,spanne(t,1.8,2.2,5,5.4),frage),blase(44,-66,114,spanne(t,6,6.4,10,10.4),zahnrad(t*.8)),blase(116,6,114,spanne(t,10.8,11.2,13.8,14.2),f=>hakerl(f,0,0,12,spanne(t,11.2,11.9))));
+ // Sandwich board
+ const f=(u,v)=>pr(u-164,88-v*.2,v);T.push(quad([-138,52,0,-66,88,96],()=>{const h=(u,v)=>pr(u-164,52+v*.16,v);flaeche(vier(26,0,98,92).map(e=>h(...e)),HELL);flaeche(rund(26,0,98,96,4).map(e=>f(...e)),HELL);flaeche(rund(32,14,92,90,3).map(e=>f(...e)),HELL,INK,.9);
+  for(const[i,P]of OPEN)linie(P.map(([a,b])=>f(38+i*13+a*9,58+b*20)),INK,1.2);linie([[42,36],[80,36]].map(e=>f(...e)),INK,1.2);linie([[71,44],[80,36],[71,28]].map(e=>f(...e)),INK,1.2)}));
+ return{T}}
+
 // [Modell(p,t), Drehung, Standbild-Zeit]; bei großen Modellen läuft t weiter
-const KACHEL={fraese:[fraese,-.1,.8],drucker:[drucker,0,.8],laser:[laser,0,.55],sticken:[sticken,0,.8],scanner:[scanner,0,.8],messgeraet:[messgeraet,.1],fahrrad:[fahrrad,-.33],bohrer:[bohrschrauber,-.2],h2d:[h2d,-.38,.8,.4],x1c:[x1c,-.38,.7,.4],core:[coreone,-.33,.7,.36],einscan:[einscan,.12,.4],muse:[muse,-.36,.85],folie:[schneideplotter,-.36,.8],uv:[e1,-.3,.75],subli:[scf100,-.42,.85],pr1055x:[pr1055x,-.42,.85,.46],sieb:[karussell,-.36,0,.52],werkbank:[werkbank,-.42,.6,.5],montage:[montagerad,-.33],bohrmaschine:[staenderbohrer,-.3,.1,.5],drehbank:[drehbank,-.42,.9,.48],minimill:[minimill,-.44,.7,.36]};
+const KACHEL={fraese:[fraese,-.1,.8],drucker:[drucker,0,.8],laser:[laser,0,.55],sticken:[sticken,0,.8],scanner:[scanner,0,.8],messgeraet:[messgeraet,.1],fahrrad:[fahrrad,-.33],bohrer:[bohrschrauber,-.2],h2d:[h2d,-.38,.8,.4],x1c:[x1c,-.38,.7,.4],core:[coreone,-.33,.7,.36],einscan:[einscan,.12,.4],muse:[muse,-.36,.85],folie:[schneideplotter,-.36,.8],uv:[e1,-.3,.75],subli:[scf100,-.42,.85],pr1055x:[pr1055x,-.42,.85,.46],sieb:[karussell,-.36,0,.52],werkbank:[werkbank,-.42,.6,.5],montage:[montagerad,-.33],bohrmaschine:[staenderbohrer,-.3,.1,.5],drehbank:[drehbank,-.42,.9,.48],minimill:[minimill,-.44,.7,.36],sitzung:[sitzung,-.4,.62,.5],einschulung:[einschulung,-.42,.78,.42],schicht:[schicht,-.42,.62,.46]};
 function kachel(cv,dreh=0,t=null){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(3,devicePixelRatio||1),k=cv._nun||cv.dataset.m;if(!w||!h||!KACHEL[k])return;const[f,y0,p0=0,nk=NICK]=KACHEL[k],modell=v=>f(kl(v/JOB),v),ruhe=p0*JOB;
  cv.width=Math.round(w*d);cv.height=Math.round(h*d);c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.lineJoin=c.lineCap='round';{const f=cv.dataset.farbe||VIO,n={[INK]:'--ink',[VIO]:'--vtext'}[f];L=n&&getComputedStyle(cv).getPropertyValue(n).trim()||f}DICK=cv.hasAttribute('data-gross')?1.35:1;neig(nk);
  try{const dreher=v=>{yaw=.785+v;sy=Math.sin(yaw);cy=Math.cos(yaw)};

@@ -625,9 +625,6 @@ figcaption > span {
   background: var(--lila1);
   color: var(--tinte);
 }
-.mstufen li:first-child {
-  padding-left: clamp(20px, 5vw, 72px);
-}
 .mstufen li:nth-child(2) {
   background: var(--warn);
 }
@@ -650,7 +647,7 @@ figcaption > span {
   height: 100%;
 }
 .mstufen h2 {
-  font-size: min(54px, 3.6vw);
+  font-size: min(54px, 12.4cqi);
   white-space: nowrap;
   margin: 24px 0 14px !important;
 }
@@ -664,8 +661,7 @@ figcaption > span {
   .mstufen {
     grid-template-columns: minmax(0, 1fr);
   }
-  .mstufen li,
-  .mstufen li:first-child {
+  .mstufen li {
     padding: 24px 20px 30px;
   }
   .mbild {
@@ -673,9 +669,6 @@ figcaption > span {
   }
   .mbild span {
     font-size: min(150px, 34vw) !important;
-  }
-  .mstufen h2 {
-    font-size: min(54px, 10.4vw);
   }
 }
 @media (max-width: 560px) {

@@ -16,21 +16,21 @@ const day = meeting && dayOf(meeting.startsAt);
 const days = day ? daysBetween(dayOf(now()), day) : 0;
 const steps = [
   {
-    model: 'werkbank',
+    model: 'sitzung',
     de: 'Zur Sitzung kommen',
     en: 'Come to a meeting',
     textDe: 'Einmal im Monat erzählen wir, was ansteht, und du lernst Team und Werkstatt kennen.',
     textEn: "Once a month we share what's coming up, and you get to know the team and the workshop.",
   },
   {
-    model: 'muse',
+    model: 'einschulung',
     de: 'Einschulung machen',
     en: 'Do the training',
     textDe: 'Wir gehen mit dir die Laborordnung und die Geräte durch. Danach öffnet dein Studierendenausweis die Tür.',
     textEn: 'We go through the lab rules and the machines with you. After that, your student ID opens the door.',
   },
   {
-    model: 'h2d',
+    model: 'schicht',
     de: 'Erste Schicht machen',
     en: 'Run your first shift',
     textDe: 'Du betreust einen Open Day mit und gehörst damit fix zum Team.',

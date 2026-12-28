@@ -13,3 +13,14 @@ export function spread(distance: number, count: number, step: number, full: numb
   const first = (step * count - far * (count - near(count))) / near(count);
   return far * (distance - near(distance)) + first * near(distance);
 }
+
+/** How many colours a wave passes in a second, and how long one of them hops */
+export const RIPPLE_SPEED = 20;
+export const RIPPLE_TIME = 0.6;
+
+/** How many pixels a colour is up, `time` seconds after the wave started `distance` colours away. It gets flatter on its way. */
+export function ripple(distance: number, time: number): number {
+  const part = (time - distance / RIPPLE_SPEED) / RIPPLE_TIME;
+  if (part <= 0 || part >= 1) return 0;
+  return 7 * Math.exp(-distance / 16) * Math.sin(Math.PI * part) ** 2;
+}

@@ -10,7 +10,7 @@ import { COLORS } from '../lib/colors';
 import { byKind, isAlike, isFan, kindOf, type MaterialGroup } from '../lib/material';
 import { choose, colorOptions, detailOptions, groupOptions, type MaterialChoice } from '../lib/material-filter';
 import { href } from '../lib/routes';
-import { known, type Text } from '../lib/text';
+import { type Text } from '../lib/text';
 
 const { lang } = Astro.locals;
 const groups = await orNull(loadMaterial());
@@ -226,6 +226,14 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
               )}
               {group.kinds.some((kind) => isFan(group, kind.items) && !telling(group, kind.items)) && (
                 <p class="hinfahren">
+                  {group.kinds.some(
+                    (kind) =>
+                      !telling(group, kind.items) && isFan(group, kind.items) && kind.items.some((item) => item.low),
+                  ) && (
+                    <span class="rest">
+                      <T de="Nur noch wenig da" en="Running low" />
+                    </span>
+                  )}
                   <span class="maus">
                     <T
                       de="Fahr über die Farben, um ihre Namen zu sehen"
@@ -271,7 +279,11 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                         {kind.items.map((item, index) => {
                           const id = `${group.slug}-${kind.items[0]!.type}-${index}`.replace(/\s+/g, '-');
                           return (
-                            <li role="presentation" style={`--ort:${(index / (kind.items.length - 1)).toFixed(3)}`}>
+                            <li
+                              role="presentation"
+                              class:list={{ knapp: item.low }}
+                              style={`--ort:${(index / (kind.items.length - 1)).toFixed(3)}`}
+                            >
                               <input type="radio" name={id.replace(/-\d+$/, '')} id={id} />
                               <label for={id}>
                                 <MaterialMark shape={group.shape} item={item} />

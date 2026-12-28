@@ -66,7 +66,7 @@ Some things on the website follow from names in Core:
 ### What belongs to this website
 
 - **Devices** are in `src/data/devices.json`: texts, order and the group of material that fits. The slug of a device links it to its place in the 3D room (`src/scripts/machines/places.js`) and its drawing (`src/lib/site.ts`).
-- **Groups of the page "Material"** are in `src/data/material-groups.json`: texts, order and how the entries are drawn. Which material is in them comes from Core; what is out is not shown until it is back, nor is a group without any.
+- **Groups of the page "Material"** are in `src/data/material-groups.json`: texts, order and how the entries are drawn. Which material is in them comes from Core; what is out is not shown until it is back, nor is a group without any. What is at or below its low-stock threshold in Core's inventory gets a mark; an older Core does not tell it (`low`).
 - With `WEBSITE_KEY` the website tells Core the names of both when it starts, and tries again until Core has answered. Staff then choose from them in the app. A slug that changes here has to be chosen anew there.
 - Contact, partners and legal links are in `src/lib/site.ts`.
 

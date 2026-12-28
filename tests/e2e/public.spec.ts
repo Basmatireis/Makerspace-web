@@ -118,6 +118,27 @@ test('many colours share one row and show their name when chosen', async ({ page
   await expect(chosen).toHaveCount(0);
 });
 
+test('a wave runs through a row, but not under the pointer', async ({ page }) => {
+  await page.goto('/material?art=stickgarn');
+  const fan = page.getByRole('radiogroup').first();
+  const moving = fan.locator('li[style*="translate:"]');
+  await fan.scrollIntoViewIfNeeded();
+  await expect(moving.first()).toBeAttached({ timeout: 20_000 });
+  await fan.hover();
+  await expect(moving).toHaveCount(0);
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(1);
+});
+
+test('what runs low is marked', async ({ page }) => {
+  await page.goto('/material?art=stickgarn');
+  const group = page.locator('.matliste > div');
+  await expect(group.locator('.hinfahren').getByText('Nur noch wenig da')).toBeVisible();
+  await expect(group.locator('li.knapp')).toHaveCount(1);
+  await page.goto('/material?art=stickgarn&farbe=gruen');
+  await expect(page.locator('.benannt li', { hasText: 'Mint' })).toContainText('Wenig da');
+  await expect(page.locator('.benannt li', { hasText: 'Oliv' })).not.toContainText('Wenig da');
+});
+
 test('filters go together, and a colour finds all its shades', async ({ page }) => {
   await page.goto('/material');
   const filters = page.getByRole('group', { name: 'Material filtern' });

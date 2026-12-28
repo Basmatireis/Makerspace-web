@@ -913,7 +913,37 @@ a.hinweis:hover {
     flex: 1 0 100%;
   }
 }
-/* At rest all names of the row, where the chosen one will stand. */
+/* Little is left of it: a dot below the colour in a row, explained in the heading, and a line at its name. */
+.rest::before,
+.faecher .knapp::after {
+  content: '';
+  flex: none;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: var(--gelb);
+}
+.rest::before {
+  margin-right: 0.7ch;
+}
+.stuecke li > span > .rest {
+  display: flex;
+  align-items: center;
+}
+.hinfahren .rest {
+  margin-right: 3ch;
+}
+.faecher .knapp {
+  position: relative;
+}
+.faecher .knapp::after {
+  position: absolute;
+  top: calc(var(--hoch, var(--gross)) + 8px);
+  left: calc(var(--schritt, 100%) / 2 - 4.5px);
+  opacity: calc(1 - var(--auf, 0) * 4);
+}
 @media (hover: hover) {
   .hinfahren .finger {
     display: none;

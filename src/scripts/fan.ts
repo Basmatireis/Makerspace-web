@@ -1,6 +1,6 @@
 // Rows of overlapping colours on the page "Material". At rest they lie evenly. They open around the pointer like
 // a magnifier: the colours glide with it, and the one under it shows its name. Without scripts a click shows it.
-import { spread } from '../lib/spread';
+import { ripple, RIPPLE_SPEED, RIPPLE_TIME, spread } from '../lib/spread';
 
 interface Fan {
   row: HTMLElement;
@@ -18,9 +18,6 @@ const fans = new Map<HTMLElement, Fan>();
 /** The row under the pointer, or the one where a colour was tapped or chosen with the keyboard */
 let active: Fan | null = null;
 let touch: { fan: Fan; x: number; moved: boolean } | null = null;
-/** Whether a row was opened, so nobody needs to be shown how */
-let known = false;
-const waved = new WeakSet<HTMLElement>();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 function measure({ row, items }: Fan) {
@@ -29,10 +26,10 @@ function measure({ row, items }: Fan) {
   return { size, full: size + 6, step: Math.min(size * 0.62, (row.clientWidth - size) / (items.length - 1)) };
 }
 
-function draw({ row, items, inputs, at, width }: Fan, choose = true) {
+function draw({ row, items, inputs, at, width }: Fan) {
   const { full, step } = measure({ row, items } as Fan);
   const last = items.length - 1;
-  const chosen = choose && width > 0 ? Math.round(at) : -1;
+  const chosen = width > 0 ? Math.round(at) : -1;
   items.forEach((item, index) => {
     const away = index - at;
     const offset = away < 0 ? -spread(-away, at, step, full) : spread(away, last - at, step, full);
@@ -44,7 +41,8 @@ function draw({ row, items, inputs, at, width }: Fan, choose = true) {
     item.style.setProperty('--ort', (last && at / last).toFixed(4));
     if (inputs[index]!.checked !== (index === chosen)) inputs[index]!.checked = index === chosen;
   });
-  row.style.setProperty('--auf', choose ? width.toFixed(3) : '0');
+  row.style.setProperty('--auf', width.toFixed(3));
+  row.style.setProperty('--schritt', `${Math.min(step, full - 6).toFixed(2)}px`);
 }
 
 /** Glides to where the row should be open, or closed. */
@@ -68,7 +66,6 @@ function glide(fan: Fan) {
 function open(fan: Fan, target: number) {
   if (active !== fan) close();
   active = fan;
-  known = true;
   fan.target = Math.min(fan.items.length - 1, Math.max(0, target));
   // A closed row opens right where the pointer comes in.
   if (fan.width < 0.05) fan.at = fan.target;
@@ -80,50 +77,70 @@ function close() {
   active.wide = false;
   glide(active);
   active = null;
+  plan();
 }
 
-/** When the first row of a group comes into view, a quiet wave runs through it once and shows that it can open. */
-function wave(fan: Fan) {
-  waved.add(fan.row);
-  const start = performance.now() + 500;
-  const move = (now: number) => {
-    const time = Math.min(1, Math.max(0, (now - start) / 1700));
-    fan.at = fan.target = time * (fan.items.length - 1);
-    fan.width = 0.55 * Math.sin(Math.PI * time) ** 2;
-    draw(fan, false);
-    if (time < 1 && fan.row.isConnected) fan.frame = requestAnimationFrame(move);
-    else {
-      fan.width = fan.frame = 0;
-      draw(fan);
-    }
-  };
-  fan.frame = requestAnimationFrame(move);
-}
-const seen = new IntersectionObserver(
+/** The rows in view, for the waves */
+const seen = new Set<HTMLElement>();
+const view = new IntersectionObserver(
   (entries) => {
-    for (const { isIntersecting, target } of entries) {
-      const fan = fans.get(target as HTMLElement);
-      if (isIntersecting && fan && !known && !calm.matches && !waved.has(fan.row)) wave(fan);
-    }
+    for (const { isIntersecting, target } of entries)
+      if (isIntersecting) seen.add(target as HTMLElement);
+      else seen.delete(target as HTMLElement);
   },
-  { threshold: 1, rootMargin: '-80px 0px -40px' },
+  { threshold: 0.6, rootMargin: '-80px 0px 0px' },
 );
+
+/** A colour somewhere in the row hops, and its neighbours follow in both directions. */
+function wave({ row, items }: Fan) {
+  const from = Math.floor(Math.random() * items.length);
+  const start = performance.now();
+  const end = Math.max(from, items.length - 1 - from) / RIPPLE_SPEED + RIPPLE_TIME;
+  const move = (now: number) => {
+    const fan = fans.get(row);
+    // It makes way for the pointer.
+    const strength = 1 - (fan?.width ?? 1);
+    const time = (now - start) / 1000;
+    const done = time >= end || !strength;
+    items.forEach((item, index) => {
+      const up = done ? 0 : strength * ripple(Math.abs(index - from), time);
+      item.style.translate = up ? `0 ${(-up).toFixed(2)}px` : '';
+    });
+    if (!done) requestAnimationFrame(move);
+  };
+  requestAnimationFrame(move);
+}
+/** Now and then a wave runs through one row in view, while nobody uses the rows or the filters. */
+let next = 0;
+function plan(wait = 9000 + Math.random() * 7000) {
+  clearTimeout(next);
+  if (!fans.size) return;
+  next = window.setTimeout(() => {
+    const rows = [...seen].filter((row) => row.childElementCount > 3);
+    const row = rows[Math.floor(Math.random() * rows.length)];
+    const busy = active || calm.matches || document.hidden || document.querySelector('.auswahl [open]');
+    if (row && !busy) wave(fans.get(row)!);
+    plan();
+  }, wait);
+}
 
 /** After every change of the page, which also takes the places of the colours away, and of its size. */
 export function showFans(): void {
   active = touch = null;
   for (const { frame } of fans.values()) cancelAnimationFrame(frame);
   fans.clear();
-  seen.disconnect();
+  view.disconnect();
+  seen.clear();
   for (const row of document.querySelectorAll<HTMLElement>('.faecher')) {
     const items = [...row.children] as HTMLElement[];
     const inputs = [...row.querySelectorAll('input')];
     const fan = { row, items, inputs, at: 0, target: 0, width: 0, wide: false, frame: 0 };
-    if (row === row.closest('.matliste > div')?.querySelector('.faecher')) seen.observe(row);
+    view.observe(row);
     fans.set(row, fan);
     row.classList.add('offen');
     draw(fan);
   }
+  plan(2500);
 }
 
 const fanOf = (target: EventTarget | null) =>

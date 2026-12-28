@@ -20,4 +20,9 @@ const { item, details } = Astro.props;
       <T {...part} />
     </span>
   ))}
+  {item.low && (
+    <span class="rest">
+      <T de="Wenig da" en="Running low" free />
+    </span>
+  )}
 </span>

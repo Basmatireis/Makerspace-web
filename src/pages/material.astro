@@ -8,7 +8,7 @@ import { loadMaterial, orNull } from '../lib/core/public';
 import type { MaterialItem } from '../lib/core/types';
 import { byKind, isFan, kindOf, type MaterialGroup } from '../lib/material';
 import { href } from '../lib/routes';
-import type { Text } from '../lib/text';
+import { known, type Text } from '../lib/text';
 
 const { lang } = Astro.locals;
 const groups = await orNull(loadMaterial());
@@ -31,8 +31,9 @@ const shown = (groups ?? [])
   .map((group) => ({ group, items: group.items.filter((item) => matches(group, item)) }))
   .filter(({ items }) => items.length)
   .map(({ group, items }) => ({ ...group, kinds: byKind(group, items, group.items) }));
-// Only the first row explains how the rows work.
-const firstFan = shown.flatMap((group) => group.kinds.filter((kind) => isFan(group, kind.items)))[0];
+// Parts and sheets look alike and a search looks for names, so these rows tell them all.
+const telling = (group: MaterialGroup, items: MaterialItem[]) =>
+  ['part', 'sheet'].includes(group.shape) || (!!query && items.length <= 8);
 
 const to = (art: string) => {
   const search = [art && `art=${art}`, query && `q=${encodeURIComponent(query)}`].filter(Boolean);
@@ -107,9 +108,22 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                   <T {...group.description} />
                 </p>
               )}
+              {group.kinds.some((kind) => isFan(kind.items) && !telling(group, kind.items)) && (
+                <p class="hinfahren">
+                  <span class="maus">
+                    <T
+                      de="Fahr über die Farben, um ihre Namen zu sehen"
+                      en="Move over the colours to see their names"
+                    />
+                  </span>
+                  <span class="finger">
+                    <T de="Tippen zeigt die Namen" en="Tap to see the names" />
+                  </span>
+                </p>
+              )}
             </div>
             {group.kinds.map((kind) => {
-              const fan = isFan(group, kind.items);
+              const fan = isFan(kind.items);
               return (
                 <div class="art">
                   {kind.name && (
@@ -122,7 +136,7 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                           <T {...kind.hint} />
                         </span>
                       )}
-                      {fan && (
+                      {kind.items.length > 8 && (
                         <span>
                           <T de={`${kind.items.length} zur Auswahl`} en={`${kind.items.length} to choose from`} />
                         </span>
@@ -132,7 +146,11 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                   {fan ? (
                     <div>
                       {' '}
-                      <ul class="faecher" role="radiogroup" aria-label={say(...namesOf(kind.name ?? group.name))}>
+                      <ul
+                        class:list={['faecher', { klein: kind.items.length <= 8 }]}
+                        role="radiogroup"
+                        aria-label={say(...namesOf(kind.name ?? group.name))}
+                      >
                         {kind.items.map((item, index) => {
                           const id = `${group.slug}-${kind.items[0]!.type}-${index}`.replace(/\s+/g, '-');
                           return (
@@ -146,22 +164,19 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                           );
                         })}
                       </ul>
-                      {kind === firstFan && (
-                        <p class="hinfahren" aria-hidden="true">
-                          <span class="maus">
-                            <T
-                              de="Fahr über die Farben, um ihre Namen zu sehen"
-                              en="Move over the colours to see their names"
-                              free
-                            />
-                          </span>
-                          <span class="finger">
-                            <T
-                              de="Tipp auf eine Farbe, um ihren Namen zu sehen"
-                              en="Tap a colour to see its name"
-                              free
-                            />
-                          </span>
+                      {telling(group, kind.items) && (
+                        <p class="namen" aria-hidden="true">
+                          {kind.items.map((item) => (
+                            <span>
+                              <T {...(item.name.en ? item.name : known(item.name.de))} free />
+                              {detailOf(item, !!kind.name).map((part) => (
+                                <>
+                                  {' '}
+                                  <T {...part} free />
+                                </>
+                              ))}
+                            </span>
+                          ))}
                         </p>
                       )}
                     </div>

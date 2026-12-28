@@ -652,7 +652,7 @@ a.hinweis:hover {
 }
 .stuecke .mark {
   flex: none;
-  width: 40px;
+  width: 60px;
 }
 .stuecke li > span {
   min-width: 0;
@@ -662,7 +662,7 @@ a.hinweis:hover {
 .stuecke li > span > span {
   display: block;
 }
-/* Many colours overlap like the people of an event. The chosen one lies free, its neighbours make room, and the others
+/* Several of a kind overlap like the people of an event. The chosen one lies free, its neighbours make room, and the others
    share what is left, so all of them always fit into the row. */
 .faecher {
   --gross: clamp(50px, 7vw, 84px);
@@ -671,10 +671,13 @@ a.hinweis:hover {
   touch-action: pan-y;
   user-select: none;
 }
+.faecher.klein {
+  --gross: 60px;
+}
 .faecher li {
   flex: 1 1 0;
   min-width: 0;
-  max-width: calc(var(--gross) + 6px);
+  max-width: calc(var(--gross) * 0.62);
 }
 .faecher li:has(+ li > :checked),
 .faecher li:has(> :checked) + li {
@@ -716,18 +719,32 @@ a.hinweis:hover {
 .faecher label > span > span {
   margin-left: 1ch;
 }
-/* Says quietly, where the name will stand, that there is one. */
-.hinfahren {
+/* Every group says quietly that its colours have names. */
+.gkopf .hinfahren {
   font:
     13.5px/1.35 'JetBrains Mono',
     monospace;
   color: var(--grau2);
-  margin: -20px 0 0;
-  height: 20px;
-  pointer-events: none;
-  transition: opacity 0.2s;
+  margin-left: auto;
 }
-.faecher:has(:checked) + .hinfahren {
+@media (max-width: 860px) {
+  .gkopf .hinfahren {
+    flex: 1 0 100%;
+  }
+}
+/* At rest all names of the row, where the chosen one will stand. */
+.namen {
+  font:
+    13.5px/1.35 'JetBrains Mono',
+    monospace;
+  margin: -20px 0 0;
+  transition: opacity 0.15s;
+}
+.namen span + span::before {
+  content: '· ';
+  color: var(--grau2);
+}
+.faecher:has(:checked) + .namen {
   opacity: 0;
 }
 @media (hover: hover) {

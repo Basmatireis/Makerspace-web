@@ -1,4 +1,4 @@
-// Rows of many overlapping colours on the page "Material". At rest they lie evenly. They open around the pointer like
+// Rows of overlapping colours on the page "Material". At rest they lie evenly. They open around the pointer like
 // a magnifier: the colours glide with it, and the one under it shows its name. Without scripts a click shows it.
 import { spread } from '../lib/spread';
 
@@ -18,14 +18,15 @@ const fans = new Map<HTMLElement, Fan>();
 /** The row under the pointer, or the one where a colour was tapped or chosen with the keyboard */
 let active: Fan | null = null;
 let touch: { fan: Fan; x: number; moved: boolean } | null = null;
-let shown = false;
+/** Whether a row was opened, so nobody needs to be shown how */
+let known = false;
+const waved = new WeakSet<HTMLElement>();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 function measure({ row, items }: Fan) {
   const size = items[0]!.querySelector('label')!.offsetWidth;
-  const full = size + 6;
-  // Where there is room for all of them, nothing has to move.
-  return { size, full, step: Math.min(full, (row.clientWidth - size) / (items.length - 1)) };
+  // Short rows overlap too, so all of them can open.
+  return { size, full: size + 6, step: Math.min(size * 0.62, (row.clientWidth - size) / (items.length - 1)) };
 }
 
 function draw({ row, items, inputs, at, width }: Fan, choose = true) {
@@ -67,7 +68,7 @@ function glide(fan: Fan) {
 function open(fan: Fan, target: number) {
   if (active !== fan) close();
   active = fan;
-  shown = true;
+  known = true;
   fan.target = Math.min(fan.items.length - 1, Math.max(0, target));
   // A closed row opens right where the pointer comes in.
   if (fan.width < 0.05) fan.at = fan.target;
@@ -81,25 +82,29 @@ function close() {
   active = null;
 }
 
-/** Once, when the first row comes into view, a quiet wave runs through it and shows that it can open. */
+/** When the first row of a group comes into view, a quiet wave runs through it once and shows that it can open. */
+function wave(fan: Fan) {
+  waved.add(fan.row);
+  const start = performance.now() + 500;
+  const move = (now: number) => {
+    const time = Math.min(1, Math.max(0, (now - start) / 1700));
+    fan.at = fan.target = time * (fan.items.length - 1);
+    fan.width = 0.55 * Math.sin(Math.PI * time) ** 2;
+    draw(fan, false);
+    if (time < 1 && fan.row.isConnected) fan.frame = requestAnimationFrame(move);
+    else {
+      fan.width = fan.frame = 0;
+      draw(fan);
+    }
+  };
+  fan.frame = requestAnimationFrame(move);
+}
 const seen = new IntersectionObserver(
   (entries) => {
-    const fan = entries.map((entry) => entry.isIntersecting && fans.get(entry.target as HTMLElement)).find(Boolean);
-    if (!fan || shown || calm.matches) return;
-    shown = true;
-    const start = performance.now() + 500;
-    const wave = (now: number) => {
-      const time = Math.min(1, Math.max(0, (now - start) / 1700));
-      fan.at = fan.target = time * (fan.items.length - 1);
-      fan.width = 0.55 * Math.sin(Math.PI * time) ** 2;
-      draw(fan, false);
-      if (time < 1 && fan.row.isConnected) fan.frame = requestAnimationFrame(wave);
-      else {
-        fan.width = fan.frame = 0;
-        draw(fan);
-      }
-    };
-    fan.frame = requestAnimationFrame(wave);
+    for (const { isIntersecting, target } of entries) {
+      const fan = fans.get(target as HTMLElement);
+      if (isIntersecting && fan && !known && !calm.matches && !waved.has(fan.row)) wave(fan);
+    }
   },
   { threshold: 1, rootMargin: '-80px 0px -40px' },
 );
@@ -114,7 +119,7 @@ export function showFans(): void {
     const items = [...row.children] as HTMLElement[];
     const inputs = [...row.querySelectorAll('input')];
     const fan = { row, items, inputs, at: 0, target: 0, width: 0, wide: false, frame: 0 };
-    if (!fans.size && !shown) seen.observe(row);
+    if (row === row.closest('.matliste > div')?.querySelector('.faecher')) seen.observe(row);
     fans.set(row, fan);
     row.classList.add('offen');
     draw(fan);
@@ -123,20 +128,19 @@ export function showFans(): void {
 
 const fanOf = (target: EventTarget | null) =>
   target instanceof Element ? fans.get(target.closest<HTMLElement>('.faecher')!) : undefined;
-function follow(fan: Fan, x: number) {
-  const { size, full, step } = measure(fan);
+function follow(fan: Fan, x: number, touched = false) {
+  const { size, step } = measure(fan);
   const place = (x - fan.row.getBoundingClientRect().left - size / 2) / step;
-  // Where all have room the row does not follow between two colours.
-  if (step < full) open(fan, place);
-  else if (Math.round(place) < fan.items.length) open(fan, Math.round(place));
-  else close();
+  // A short row ends before its box does.
+  if (!touched && place > fan.items.length - 1 + size / 2 / step) close();
+  else open(fan, place);
 }
 document.addEventListener('pointermove', (event) => {
   if (event.pointerType === 'mouse') {
     const fan = fanOf(event.target);
     if (fan) follow(fan, event.clientX);
     else close();
-  } else if (touch && (touch.moved ||= Math.abs(event.clientX - touch.x) > 6)) follow(touch.fan, event.clientX);
+  } else if (touch && (touch.moved ||= Math.abs(event.clientX - touch.x) > 6)) follow(touch.fan, event.clientX, true);
 });
 document.documentElement.addEventListener('pointerleave', (event) => {
   if (event.pointerType === 'mouse') close();

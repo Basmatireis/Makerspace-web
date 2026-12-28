@@ -132,9 +132,8 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
     }));
 }
 
-/** Many colours overlap in one row that shows the name of the chosen one. Few of them, and parts, stand with their names. */
-export const isFan = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
-  group.shape !== 'part' && items.length > 8;
+/** Several of a kind overlap in one row that shows the name of the chosen one. A single one stands with its name. */
+export const isFan = (items: MaterialItem[]): boolean => items.length > 1;
 
 /** The kinds of a group, for the overview. */
 export function kindNames(group: MaterialGroup): Text | null {

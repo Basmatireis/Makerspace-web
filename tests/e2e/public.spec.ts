@@ -118,6 +118,15 @@ test('many colours share one row and show their name when chosen', async ({ page
   await expect(chosen).toHaveCount(0);
 });
 
+test('every group with colours says how to see their names', async ({ page }) => {
+  await page.goto('/material');
+  for (const name of ['Filament', 'Stickgarn', 'Folien']) {
+    const group = page.locator('.matliste > div', { has: page.getByRole('heading', { name, exact: true }) });
+    await expect(group.getByText('Fahr über die Farben, um ihre Namen zu sehen')).toBeVisible();
+    await expect(group.getByRole('radio').first()).toBeAttached();
+  }
+});
+
 test('posts show their text and pictures from this website only', async ({ page }) => {
   const elsewhere: string[] = [];
   page.on('request', (request) => {

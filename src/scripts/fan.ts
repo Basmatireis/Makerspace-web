@@ -1,5 +1,6 @@
 // Rows of overlapping colours on the page "Material". At rest they lie evenly. They open around the pointer like
 // a magnifier: the colours glide with it, and the one under it shows its name. Without scripts a click shows it.
+// Thread on its wall and vinyl on its rod need no script to do so; the waves run through them too.
 import { ripple, RIPPLE_SPEED, RIPPLE_TIME, spread } from '../lib/spread';
 
 interface Fan {
@@ -42,7 +43,6 @@ function draw({ row, items, inputs, at, width }: Fan) {
     if (inputs[index]!.checked !== (index === chosen)) inputs[index]!.checked = index === chosen;
   });
   row.style.setProperty('--auf', width.toFixed(3));
-  row.style.setProperty('--schritt', `${Math.min(step, full - 6).toFixed(2)}px`);
 }
 
 /** Glides to where the row should be open, or closed. */
@@ -80,6 +80,8 @@ function close() {
   plan();
 }
 
+const ROWS = '.faecher, .wand, .haenge';
+const inUse = () => active || document.querySelector(':is(.wand, .haenge):is(:hover, :has(:checked))');
 /** The rows in view, for the waves */
 const seen = new Set<HTMLElement>();
 const view = new IntersectionObserver(
@@ -91,20 +93,27 @@ const view = new IntersectionObserver(
   { threshold: 0.6, rootMargin: '-80px 0px 0px' },
 );
 
-/** A colour somewhere in the row hops, and its neighbours follow in both directions. */
-function wave({ row, items }: Fan) {
+/** A colour somewhere in the row or on the wall hops, and its neighbours follow in all directions. */
+function wave(row: HTMLElement) {
+  const items = [...row.children] as HTMLElement[];
   const from = Math.floor(Math.random() * items.length);
   const start = performance.now();
-  const end = Math.max(from, items.length - 1 - from) / RIPPLE_SPEED + RIPPLE_TIME;
+  // In a fan all of them start at the same place.
+  const { offsetLeft: x, offsetTop: y, offsetWidth: size } = items[from]!;
+  const distances = items.map((item, index) =>
+    fans.has(row) ? Math.abs(index - from) : Math.hypot(item.offsetLeft - x, item.offsetTop - y) / size,
+  );
+  const end = Math.max(...distances) / RIPPLE_SPEED + RIPPLE_TIME;
+  let strength = 1;
   const move = (now: number) => {
-    const fan = fans.get(row);
     // It makes way for the pointer.
-    const strength = 1 - (fan?.width ?? 1);
+    if (inUse()) strength *= 0.8;
     const time = (now - start) / 1000;
-    const done = time >= end || !strength;
+    const done = time >= end || strength < 0.05 || !row.isConnected;
     items.forEach((item, index) => {
-      const up = done ? 0 : strength * ripple(Math.abs(index - from), time);
-      item.style.translate = up ? `0 ${(-up).toFixed(2)}px` : '';
+      const up = done ? 0 : strength * ripple(distances[index]!, time);
+      if (up) item.style.setProperty('--welle', up.toFixed(2));
+      else item.style.removeProperty('--welle');
     });
     if (!done) requestAnimationFrame(move);
   };
@@ -114,12 +123,12 @@ function wave({ row, items }: Fan) {
 let next = 0;
 function plan(wait = 9000 + Math.random() * 7000) {
   clearTimeout(next);
-  if (!fans.size) return;
+  if (!document.querySelector(ROWS)) return;
   next = window.setTimeout(() => {
     const rows = [...seen].filter((row) => row.childElementCount > 3);
     const row = rows[Math.floor(Math.random() * rows.length)];
-    const busy = active || calm.matches || document.hidden || document.querySelector('.auswahl [open]');
-    if (row && !busy) wave(fans.get(row)!);
+    const busy = inUse() || calm.matches || document.hidden || document.querySelector('.auswahl [open]');
+    if (row && !busy) wave(row);
     plan();
   }, wait);
 }
@@ -135,14 +144,25 @@ export function showFans(): void {
     const items = [...row.children] as HTMLElement[];
     const inputs = [...row.querySelectorAll('input')];
     const fan = { row, items, inputs, at: 0, target: 0, width: 0, wide: false, frame: 0 };
-    view.observe(row);
     fans.set(row, fan);
     row.classList.add('offen');
     draw(fan);
   }
+  for (const row of document.querySelectorAll<HTMLElement>(ROWS)) view.observe(row);
+  // On a wall the names keep inside of it, wherever their line breaks.
+  for (const row of document.querySelectorAll<HTMLElement>('.wand, .haenge'))
+    for (const item of row.children as HTMLCollectionOf<HTMLElement>)
+      item.style.setProperty(
+        '--ort',
+        ((item.offsetLeft - row.offsetLeft) / Math.max(1, row.clientWidth - item.offsetWidth)).toFixed(3),
+      );
   plan(2500);
 }
 
+const letGo = (except?: Element | null) => {
+  for (const input of document.querySelectorAll<HTMLInputElement>(':is(.wand, .haenge) :checked'))
+    if (!except?.contains(input) && !input.matches(':focus-visible')) input.checked = false;
+};
 const fanOf = (target: EventTarget | null) =>
   target instanceof Element ? fans.get(target.closest<HTMLElement>('.faecher')!) : undefined;
 function follow(fan: Fan, x: number, touched = false) {
@@ -157,6 +177,9 @@ document.addEventListener('pointermove', (event) => {
     const fan = fanOf(event.target);
     if (fan) follow(fan, event.clientX);
     else close();
+    // A click on a wall does not keep its name open once the pointer is gone.
+    const row = event.target instanceof Element && event.target.closest('.wand, .haenge');
+    if (!row) letGo();
   } else if (touch && (touch.moved ||= Math.abs(event.clientX - touch.x) > 6)) follow(touch.fan, event.clientX, true);
 });
 document.documentElement.addEventListener('pointerleave', (event) => {
@@ -167,6 +190,7 @@ document.addEventListener('pointerdown', (event) => {
   if (event.pointerType === 'mouse') return;
   const fan = fanOf(event.target);
   if (fan !== active) close();
+  letGo(event.target instanceof Element ? event.target.closest('.wand, .haenge') : null);
   touch = fan ? { fan, x: event.clientX, moved: false } : null;
 });
 for (const end of ['pointerup', 'pointercancel'])

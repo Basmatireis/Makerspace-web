@@ -96,14 +96,14 @@ test('material is found while typing', async ({ page }) => {
 });
 
 test('many colours share one row and show their name when chosen', async ({ page }) => {
-  await page.goto('/material?art=stickgarn');
+  await page.goto('/material?art=filament');
   const fan = page.getByRole('radiogroup').first();
   const colors = fan.getByRole('radio');
   const chosen = page.getByRole('radio', { checked: true });
   await expect(chosen).toHaveCount(0);
   await fan.scrollIntoViewIfNeeded();
-  const box = (await fan.boundingBox())!;
-  await page.mouse.move(box.x + box.width - 5, box.y + 20);
+  const box = (await fan.locator('.mark').last().boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 20);
   await expect(colors.last()).toBeChecked();
   await expect(fan.locator('label > span').last()).toBeVisible();
   await expect(fan.locator('label > span').first()).toBeHidden();
@@ -118,22 +118,36 @@ test('many colours share one row and show their name when chosen', async ({ page
   await expect(chosen).toHaveCount(0);
 });
 
+test('thread hangs on a wall and tells its name', async ({ page }) => {
+  await page.goto('/material?art=stickgarn');
+  const names = page.locator('.wand label > span:visible');
+  await expect(names).toHaveCount(0);
+  await page.locator('.wand label').nth(1).hover();
+  await expect(names).toHaveCount(1);
+  // A click does not keep it once the pointer is gone, and the keyboard finds it too.
+  await page.locator('.wand label').nth(1).click();
+  await page.mouse.move(0, 0);
+  await expect(names).toHaveCount(0);
+  await page.locator('.wand input').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(names).toHaveCount(1);
+});
+
 test('a wave runs through a row, but not under the pointer', async ({ page }) => {
   await page.goto('/material?art=stickgarn');
   const fan = page.getByRole('radiogroup').first();
-  const moving = fan.locator('li[style*="translate:"]');
+  const moving = fan.locator('li[style*="--welle"]');
   await fan.scrollIntoViewIfNeeded();
   await expect(moving.first()).toBeAttached({ timeout: 20_000 });
-  await fan.hover();
+  await fan.locator('label').first().hover();
   await expect(moving).toHaveCount(0);
-  await expect(page.getByRole('radio', { checked: true })).toHaveCount(1);
 });
 
 test('what runs low is marked', async ({ page }) => {
   await page.goto('/material?art=stickgarn');
   const group = page.locator('.matliste > div');
   await expect(group.locator('.hinfahren').getByText('Nur noch wenig da')).toBeVisible();
-  await expect(group.locator('li.knapp')).toHaveCount(1);
+  await expect(group.getByText('Wenig da', { exact: true })).toHaveCount(1);
   await page.goto('/material?art=stickgarn&farbe=gruen');
   await expect(page.locator('.benannt li', { hasText: 'Mint' })).toContainText('Wenig da');
   await expect(page.locator('.benannt li', { hasText: 'Oliv' })).not.toContainText('Wenig da');

@@ -7,17 +7,19 @@ import T from './T.astro';
 interface Props {
   item: MaterialItem;
   details: Text[];
+  /** Without room for the other language, where nothing stands next to it */
+  free?: boolean;
 }
-const { item, details } = Astro.props;
+const { item, details, free } = Astro.props;
 ---
 
 <span>
   <strong>
-    <T {...(item.name.en ? item.name : known(item.name.de))} />
+    <T {...(item.name.en ? item.name : known(item.name.de))} free={free} />
   </strong>
   {details.map((part) => (
     <span>
-      <T {...part} />
+      <T {...part} free={free} />
     </span>
   ))}
   {item.low && (

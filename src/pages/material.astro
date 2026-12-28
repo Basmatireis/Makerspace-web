@@ -7,7 +7,7 @@ import Page from '../layouts/Page.astro';
 import { loadMaterial, orNull } from '../lib/core/public';
 import type { MaterialItem } from '../lib/core/types';
 import { COLORS } from '../lib/colors';
-import { byKind, isAlike, isFan, kindOf, type MaterialGroup } from '../lib/material';
+import { byKind, isAlike, isFan, kindOf, type MaterialGroup, type MaterialShape } from '../lib/material';
 import { choose, colorOptions, detailOptions, groupOptions, type MaterialChoice } from '../lib/material-filter';
 import { href } from '../lib/routes';
 import { type Text } from '../lib/text';
@@ -39,9 +39,15 @@ const kindName = chosenKind ? chosenKind.name : null;
 const detailName = details.find((item) => item.value === choice.detail)?.name;
 const color = COLORS.find((item) => item.slug === choice.color);
 
-// Sheets look alike and who searches wants to know what it is, so these stand apart, each with its name below.
+// Everything is shown the way it is kept: thread on a pegboard, vinyl on a rod, sheets in a stack.
+const PLACES: Partial<Record<MaterialShape, string>> = { thread: 'wand', roll: 'haenge' };
+// Who searches wants to know what it is, so these stand apart, each with its name below.
 const telling = (group: MaterialGroup, items: MaterialItem[]) =>
-  group.shape === 'sheet' || (!!(query || choice.detail || choice.color) && items.length <= 8);
+  (!!PLACES[group.shape] && items.length === 1) || (!!(query || choice.detail || choice.color) && items.length <= 8);
+
+/** Whether names only show on the colour someone points at. */
+const hiding = (group: MaterialGroup, items: MaterialItem[]) =>
+  !telling(group, items) && (!!PLACES[group.shape] || isFan(group, items));
 
 /** The address with other filters. */
 const to = (change: Partial<MaterialChoice>) => {
@@ -224,13 +230,14 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                   <T {...group.description} />
                 </p>
               )}
-              {group.kinds.some((kind) => isFan(group, kind.items) && !telling(group, kind.items)) && (
+              {group.kinds.some((kind) => hiding(group, kind.items)) && (
                 <p class="hinfahren">
-                  {group.kinds.some(
-                    (kind) =>
-                      !telling(group, kind.items) && isFan(group, kind.items) && kind.items.some((item) => item.low),
-                  ) && (
+                  {group.kinds.some((kind) => hiding(group, kind.items) && kind.items.some((item) => item.low)) && (
                     <span class="rest">
+                      <MaterialMark
+                        shape={group.shape}
+                        item={{ name: group.name, type: '', colorHex: '#8f8ba6', low: true }}
+                      />
                       <T de="Nur noch wenig da" en="Running low" />
                     </span>
                   )}
@@ -248,7 +255,8 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
             </div>
             {group.kinds.map((kind) => {
               const named = telling(group, kind.items);
-              const fan = isFan(group, kind.items) && !named;
+              const place = PLACES[group.shape] ?? (hiding(group, kind.items) && 'faecher');
+              const Hold = named ? 'div' : 'label';
               return (
                 <div class="art">
                   {kind.name && (
@@ -268,27 +276,27 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                       )}
                     </h3>
                   )}
-                  {fan ? (
+                  {place ? (
                     <div>
                       {' '}
                       <ul
-                        class:list={['faecher', { rollen: group.shape === 'roll' }]}
-                        role="radiogroup"
+                        class:list={[place, { benannt: named }]}
+                        role={named ? undefined : 'radiogroup'}
                         aria-label={say(...namesOf(kind.name ?? group.name))}
                       >
                         {kind.items.map((item, index) => {
                           const id = `${group.slug}-${kind.items[0]!.type}-${index}`.replace(/\s+/g, '-');
                           return (
                             <li
-                              role="presentation"
-                              class:list={{ knapp: item.low }}
-                              style={`--ort:${(index / (kind.items.length - 1)).toFixed(3)}`}
+                              role={named ? undefined : 'presentation'}
+
+                              style={`--ort:${(index / (kind.items.length - 1 || 1)).toFixed(3)}`}
                             >
-                              <input type="radio" name={id.replace(/-\d+$/, '')} id={id} />
-                              <label for={id}>
+                              {!named && <input type="radio" name={id.replace(/-\d+$/, '')} id={id} />}
+                              <Hold class="ding" for={named ? undefined : id}>
                                 <MaterialMark shape={group.shape} item={item} />
-                                <MaterialName item={item} details={detailOf(item, !!kind.name)} />
-                              </label>
+                                <MaterialName item={item} details={detailOf(item, !!kind.name)} free />
+                              </Hold>
                             </li>
                           );
                         })}
@@ -306,9 +314,14 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                       </ul>
                     </div>
                   ) : (
-                    <ul class:list={['stuecke', { benannt: named && group.shape !== 'part' }]}>
-                      {kind.items.map((item) => (
-                        <li>
+                    <ul
+                      class:list={[
+                        group.shape === 'sheet' ? 'stapel' : 'stuecke',
+                        { benannt: named && group.shape === 'spool' },
+                      ]}
+                    >
+                      {kind.items.map((item, index) => (
+                        <li style={group.shape === 'sheet' && `z-index:${kind.items.length - index}`}>
                           <MaterialMark shape={group.shape} item={item} />
                           {/* The heading already says a name that is the same. */}
                           {(item.name.de !== kind.name?.de || detailOf(item, true).length > 0) && (

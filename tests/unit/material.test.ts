@@ -82,6 +82,7 @@ describe('materials', () => {
     );
     expect(isAlike(group(chains), chains)).toBe(false);
     expect(isFan(group(chains, 'part'), chains)).toBe(false);
+    expect(isFan(group(chains, 'thread'), chains)).toBe(false);
   });
   it('leaves headings out where every kind has one item, or none has a kind', () => {
     const items = [item('Holz'), item('Acryl')];

@@ -1,12 +1,12 @@
 ---
-// The drawing for a material: spool, thread, sheet, roll or a part from the workshop.
+// The drawing for a material: spool, thread, sheet, roll or a part from the workshop. What runs low is nearly used up.
 import type { MaterialItem } from '../lib/core/types';
 import type { MaterialShape } from '../lib/material';
 import { partDrawing } from '../lib/parts';
 
 interface Props {
   shape: MaterialShape;
-  item: MaterialItem;
+  item: Pick<MaterialItem, 'name' | 'type' | 'typeName' | 'colorHex' | 'low'>;
 }
 const { shape, item } = Astro.props;
 const color = /^#[0-9a-f]{6}/i.test(item.colorHex ?? '') ? item.colorHex!.slice(0, 7) : '#ffffff';
@@ -15,13 +15,13 @@ const line = r * 0.3 + g * 0.59 + b * 0.11 > 95 ? '#17113166' : '#ffffff77';
 const outline = { stroke: 'var(--ink)', 'stroke-width': '1.6', 'stroke-linejoin': 'round' } as const;
 ---
 
-<svg aria-hidden="true" viewBox={shape === 'roll' ? '0 0 56 100' : '0 0 100 100'} class:list={['mark', shape]}>
+<svg aria-hidden="true" viewBox="0 0 100 100" class:list={['mark', shape]}>
   {shape === 'spool' && (
     <>
       <circle cx="50" cy="50" r="47" fill="var(--grund)" stroke="var(--ink)" stroke-width="1.5" />
-      <circle cx="50" cy="50" r="40" fill={color} stroke="var(--ink)" />
-      <circle cx="50" cy="50" r="34" fill="none" stroke={line} stroke-width=".8" />
-      <circle cx="50" cy="50" r="28" fill="none" stroke={line} stroke-width=".8" />
+      <circle cx="50" cy="50" r={item.low ? 28 : 40} fill={color} stroke="var(--ink)" />
+      {!item.low && <circle cx="50" cy="50" r="34" fill="none" stroke={line} stroke-width=".8" />}
+      {!item.low && <circle cx="50" cy="50" r="28" fill="none" stroke={line} stroke-width=".8" />}
       <circle cx="50" cy="50" r="21" fill="var(--grund)" stroke="var(--ink)" stroke-width="1.5" />
       <circle cx="50" cy="50" r="8" fill="none" stroke="var(--ink)" stroke-width="1.5" />
     </>
@@ -29,9 +29,17 @@ const outline = { stroke: 'var(--ink)', 'stroke-width': '1.6', 'stroke-linejoin'
   {shape === 'thread' && (
     <>
       <path d="M43 4h14l2 12H41Z" fill="var(--feld)" {...outline} />
-      <path d="M36 16h28l14 68c-14 6-42 6-56 0Z" fill={color} {...outline} />
       <path
-        d="M35 24 68 36M32 36l40 16M29 50l46 18M26 64l45 20M65 24 32 36M68 38 28 52M71 52 25 68M74 66 30 86"
+        d={item.low ? 'M43 16h14l5 72c-7 1-17 1-24 0Z' : 'M36 16h28l14 68c-14 6-42 6-56 0Z'}
+        fill={color}
+        {...outline}
+      />
+      <path
+        d={
+          item.low
+            ? 'M42 26 59 38M41 40l19 12M40 54l21 13M58 26 41 38M59 40 40 52M60 54 39 67'
+            : 'M35 24 68 36M32 36l40 16M29 50l46 18M26 64l45 20M65 24 32 36M68 38 28 52M71 52 25 68M74 66 30 86'
+        }
         fill="none"
         stroke={line}
         stroke-width="1.1"
@@ -51,12 +59,24 @@ const outline = { stroke: 'var(--ink)', 'stroke-width': '1.6', 'stroke-linejoin'
   )}
   {shape === 'roll' && (
     <>
-      <path d="M3 12v77c0 5 11 9 25 9s25-4 25-9V12Z" fill={color} {...outline} />
-      <path d="M11 27v60" fill="none" stroke={line} stroke-width="2" stroke-linecap="round" />
-      <path d="M42 20v74" fill="none" stroke={line} stroke-width="1.2" />
-      <ellipse cx="28" cy="12" rx="25" ry="9" fill={color} {...outline} />
-      <ellipse cx="28" cy="12" rx="14" ry="4.8" fill="var(--feld)" {...outline} />
-      <ellipse cx="28" cy="12.6" rx="8.5" ry="2.6" fill="var(--ink)" />
+      {/* The end that hangs down, with a corner that comes off its paper. It moves behind the roll. */}
+      <g class="bahn">
+        <path d="M16 30v58h54l14-14V30Z" fill={color} {...outline} />
+        <path d="M70 88V74h14Z" fill="var(--feld)" {...outline} />
+      </g>
+      <path d="M8 17h84v10H8Z" fill="var(--feld)" {...outline} />
+      {item.low ? (
+        <rect x="14" y="13" width="72" height="18" rx="4" fill={color} {...outline} />
+      ) : (
+        <rect x="14" y="6" width="72" height="32" rx="5" fill={color} {...outline} />
+      )}
+      <path
+        d={item.low ? 'M22 26h40' : 'M22 14h56M22 31h40'}
+        fill="none"
+        stroke={line}
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
     </>
   )}
   {shape === 'part' &&

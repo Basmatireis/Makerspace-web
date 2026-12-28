@@ -133,9 +133,9 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
     }));
 }
 
-/** Colours of a kind overlap in one row that shows the name of the chosen one. A single one and parts stand with their names. */
+/** Spools of a kind overlap in one row that shows the name of the chosen one. A single one stands with its name. */
 export const isFan = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
-  group.shape !== 'part' && items.length > 1;
+  group.shape === 'spool' && items.length > 1;
 
 /** Whether several parts have the same drawing, such as chains, so that one of them is enough. */
 export const isAlike = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>

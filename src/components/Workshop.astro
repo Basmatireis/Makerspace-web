@@ -4,11 +4,11 @@ import DeviceHead from './DeviceHead.astro';
 import StatusSign from './StatusSign.astro';
 import T from './T.astro';
 import { now } from '../lib/config';
-import { loadMachines, loadMaterial, loadOpenDays, orNull } from '../lib/core/public';
+import { loadCalendar, loadMachines, loadMaterial, loadOpenDays, orNull } from '../lib/core/public';
 import { timeOf } from '../lib/dates';
 import { devices, type Device } from '../lib/devices';
 import { deviceState, isDown, viewMachine } from '../lib/machines';
-import { openingAt } from '../lib/opening';
+import { openingFor } from '../lib/opening';
 import { href } from '../lib/routes';
 import { needsAppointment, site } from '../lib/site';
 import { join, slugify, untranslated } from '../lib/text';
@@ -24,9 +24,10 @@ const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
 
-const [machines, openDays, material] = await Promise.all([
+const [machines, openDays, calendar, material] = await Promise.all([
   orNull(loadMachines()),
   device ? orNull(loadOpenDays()) : null,
+  device ? orNull(loadCalendar()) : null,
   device?.materialGroup ? orNull(loadMaterial()) : null,
 ]);
 const machinesOf = (item: Device) => (machines ?? []).filter((machine) => machine.device === item.slug);
@@ -52,16 +53,16 @@ const names = byAppointment.map((item) => item.name).join(', ');
 const intro = names
   ? join([some, { de: ', nur mit Termin geht: ', en: ', but by appointment only: ' }, names, '.'])
   : join([some, '.']);
-const actionFor = (item: Device) =>
-  needsAppointment(item.kind)
-    ? {
-        href: `mailto:${site.mail}?subject=${encodeURIComponent(item.name)}`,
-        text: { de: 'Termin anfragen', en: 'Ask for a date' },
-      }
-    : {
-        href: l('/kalender'),
-        text: openDays ? openingAt(openDays, now()).action : { de: 'Zum Kalender', en: 'Go to calendar' },
-      };
+const actionFor = (item: Device) => {
+  if (needsAppointment(item.kind))
+    return {
+      href: `mailto:${site.mail}?subject=${encodeURIComponent(item.name)}`,
+      text: { de: 'Termin anfragen', en: 'Ask for a date' },
+    };
+  if (!openDays) return { href: l('/kalender'), text: { de: 'Zum Kalender', en: 'Go to calendar' } };
+  const { path, text } = openingFor(item.slug, openDays, calendar?.competencies ?? [], machines ?? [], now());
+  return { href: l(path), text };
+};
 const at = device ? devices.indexOf(device) : 0;
 const chosen = device && {
   device,

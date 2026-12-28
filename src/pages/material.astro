@@ -1,13 +1,14 @@
 ---
 import MaterialMark from '../components/MaterialMark.astro';
+import MaterialName from '../components/MaterialName.astro';
 import T from '../components/T.astro';
 import Unavailable from '../components/Unavailable.astro';
 import Page from '../layouts/Page.astro';
 import { loadMaterial, orNull } from '../lib/core/public';
 import type { MaterialItem } from '../lib/core/types';
-import { byKind, kindOf, type MaterialGroup } from '../lib/material';
+import { byKind, isFan, kindOf, type MaterialGroup } from '../lib/material';
 import { href } from '../lib/routes';
-import { known, type Text } from '../lib/text';
+import type { Text } from '../lib/text';
 
 const { lang } = Astro.locals;
 const groups = await orNull(loadMaterial());
@@ -36,6 +37,7 @@ const to = (art: string) => {
   return href(lang, '/material' + (search.length ? `?${search.join('&')}` : ''));
 };
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
+const namesOf = (text: Text): [string, string] => [text.de, text.en ?? text.de];
 // The kind is the heading, if there are headings; it adds nothing either where the name already says it.
 const detailOf = (item: MaterialItem, underHeading: boolean) => {
   const { name, detail } = kindOf(item);
@@ -101,15 +103,17 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
               <h2 class="display">
                 <T {...group.name} />
               </h2>
-              {group.description && (
+              {group.description && !group.kinds.some((kind) => kind.hint) && (
                 <p>
                   <T {...group.description} />
                 </p>
               )}
             </div>
-            <div class="sorten">
-              {group.kinds.map((kind) => (
-                <div class={kind.columns ? `art k${kind.columns}` : 'art'}>
+            {group.kinds.map((kind) => {
+              const fan = isFan(group, kind.items);
+              const there = kind.items.filter((item) => item.available).length;
+              return (
+                <div class="art">
                   {kind.name && (
                     <h3>
                       <b class="display">
@@ -120,37 +124,41 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                           <T {...kind.hint} />
                         </span>
                       )}
+                      {fan && (
+                        <span>
+                          <T de={`${there} zur Auswahl`} en={`${there} to choose from`} />
+                        </span>
+                      )}
                     </h3>
                   )}
-                  <ul class:list={['raster', { garn: group.shape === 'thread' }]}>
-                    {kind.items.map((item) => (
-                      <li>
-                        <MaterialMark shape={group.shape} item={item} />
-                        <p>
-                          <strong>
-                            <T {...(item.name.en ? item.name : known(item.name.de))} />
-                          </strong>
-                          {detailOf(item, !!kind.name).map((part) => (
-                            <>
-                              <br />
-                              <T {...part} />
-                            </>
-                          ))}
-                          {!item.available && (
-                            <>
-                              <br />
-                              <span class="fehlt">
-                                <T de="gerade aus" en="currently out" />
-                              </span>
-                            </>
-                          )}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
+                  {fan ? (
+                    <ul class="faecher" role="radiogroup" aria-label={say(...namesOf(kind.name ?? group.name))}>
+                      {kind.items.map((item, index) => {
+                        const id = `${group.slug}-${kind.items[0]!.type}-${index}`.replace(/\s+/g, '-');
+                        return (
+                          <li role="presentation" style={`--ort:${(index / (kind.items.length - 1)).toFixed(3)}`}>
+                            <input type="radio" name={id.replace(/-\d+$/, '')} id={id} checked={index === 0} />
+                            <label for={id}>
+                              <MaterialMark shape={group.shape} item={item} />
+                              <MaterialName item={item} details={detailOf(item, !!kind.name)} />
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <ul class="stuecke">
+                      {kind.items.map((item) => (
+                        <li>
+                          <MaterialMark shape={group.shape} item={item} />
+                          <MaterialName item={item} details={detailOf(item, !!kind.name)} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         ))}
         {shown.length === 0 && (

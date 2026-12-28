@@ -1,0 +1,28 @@
+---
+// The name of a material with its details, and whether it is out.
+import type { MaterialItem } from '../lib/core/types';
+import { known, type Text } from '../lib/text';
+import T from './T.astro';
+
+interface Props {
+  item: MaterialItem;
+  details: Text[];
+}
+const { item, details } = Astro.props;
+---
+
+<span>
+  <strong>
+    <T {...(item.name.en ? item.name : known(item.name.de))} />
+  </strong>
+  {details.map((part) => (
+    <span>
+      <T {...part} />
+    </span>
+  ))}
+  {!item.available && (
+    <span class="fehlt">
+      <T de="gerade aus" en="currently out" />
+    </span>
+  )}
+</span>

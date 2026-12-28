@@ -89,8 +89,6 @@ export function kindOf(item: Pick<MaterialItem, 'type' | 'variant' | 'typeName' 
 export interface KindView {
   name: Text | null;
   hint: Text | null;
-  /** Few items take only as many columns, so several kinds stand side by side */
-  columns: number | null;
   items: MaterialItem[];
 }
 
@@ -119,7 +117,7 @@ const byName = (a: MaterialItem, b: MaterialItem) =>
 export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[], all = items): KindView[] {
   const kinds = all.map((item) => kindOf(item).kind);
   // Headings say nothing if every kind has only one item.
-  if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, columns: null, items }];
+  if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, items }];
   const order = [...new Set(kinds)];
   // What has no kind comes last.
   const rank = (kind: string) => (kind ? order.indexOf(kind) : order.length);
@@ -128,7 +126,6 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
     .map(([kind, list]) => ({
       name: kind ? kindOf(list[0]!).name : null,
       hint: KINDS[kind]?.hint ?? null,
-      columns: kind && list.length <= 6 ? Math.max(2, list.length) : null,
       items: [...list].sort(
         (a, b) =>
           Number(b.available) - Number(a.available) ||
@@ -137,6 +134,10 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
       ),
     }));
 }
+
+/** Many colours overlap in one row that shows the name of the chosen one. Few of them, and parts, stand with their names. */
+export const isFan = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
+  group.shape !== 'part' && items.length > 8;
 
 /** Kinds of which something is there, for the overview. */
 export function kindNames(group: MaterialGroup): Text | null {

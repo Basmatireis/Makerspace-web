@@ -552,36 +552,151 @@ a.hinweis:hover {
   appearance: none;
 }
 .section + .matliste {
-  gap: 44px;
+  gap: 48px;
   border-top: 0;
-}
-.matliste > div {
-  border-top: 1px solid var(--ink);
-  padding-top: 22px;
-  display: grid;
-  gap: 26px;
+  padding-top: 36px;
 }
 .matliste h2 {
-  font-size: 46px;
+  font-size: 40px;
 }
-.matliste h2 + p {
+.gkopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 28px;
+  padding-bottom: 14px;
+}
+.gkopf p {
   font-size: 17px;
   line-height: 1.45;
   margin: 0;
   color: var(--grau1);
+}
+/* One row for each kind: its name on the left, everything there is of it on the right. */
+.art {
+  border-top: 1px solid var(--rand);
+  padding: 18px 0;
+  display: grid;
+  gap: 14px 32px;
+}
+.art h3 {
+  margin: 0;
+  font-weight: 400;
+}
+.art h3 b {
+  display: block;
+  font-size: 28px;
+  hyphens: auto;
+}
+.art h3 > span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+  margin-top: 5px;
+  color: var(--grau1);
+}
+@media (min-width: 860px) {
+  .art:has(h3) {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
 }
 .matliste ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.matliste li p {
+.matliste li {
   font:
     13.5px/1.35 'JetBrains Mono',
     monospace;
-  margin: 9px 0 0;
+}
+.stuecke {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 14px 18px;
+  align-content: center;
+}
+.stuecke li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.stuecke .mark {
+  flex: none;
+  width: 40px;
+}
+.stuecke li > span {
+  min-width: 0;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+.stuecke li > span > span {
+  display: block;
+}
+/* Many colours overlap like the people of an event. The chosen one lies free, its neighbours make room, and the others
+   share what is left, so all of them always fit into the row. */
+.faecher {
+  --gross: clamp(50px, 7vw, 84px);
+  display: flex;
+  padding-bottom: 28px !important;
+  touch-action: pan-y;
+  user-select: none;
+}
+.faecher li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: calc(var(--gross) + 6px);
+  transition: flex-basis 0.16s ease-out;
+}
+.faecher li:has(+ li > :checked),
+.faecher li:has(> :checked) + li {
+  flex-basis: calc(var(--gross) * 0.55);
+}
+.faecher li:has(> :checked) {
+  flex: 0 0 calc(var(--gross) + 6px);
+}
+.faecher li:last-child {
+  flex: 0 0 var(--gross);
+}
+.faecher label {
+  display: block;
+  width: var(--gross);
+  position: relative;
+  cursor: pointer;
+}
+.faecher input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.faecher :focus-visible + label .mark {
+  outline: 3px solid var(--akz);
+  outline-offset: 2px;
+}
+.faecher label > span {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  /* From the left edge of the first colour to the right edge of the last one, so the name never leaves the row. */
+  left: calc(var(--ort) * 100%);
+  transform: translateX(calc(var(--ort) * -100%));
+  white-space: nowrap;
+}
+.faecher :checked + label > span {
+  display: block;
+}
+.faecher label > span > span {
+  margin-left: 1ch;
+}
+/* What is out stays solid, or the colours below would show through. */
+.faecher .mark.aus {
+  opacity: 1;
+  filter: contrast(0.3) brightness(1.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .faecher li {
+    transition: none;
+  }
 }
 .fehlt {
   color: var(--warntx);

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { MaterialItem } from '../../src/lib/core/types';
-import { byKind, colorsOf, devicesFor, kindNames, kindOf, withTexts, type MaterialGroup } from '../../src/lib/material';
+import {
+  byKind,
+  isFan,
+  colorsOf,
+  devicesFor,
+  kindNames,
+  kindOf,
+  withTexts,
+  type MaterialGroup,
+} from '../../src/lib/material';
 
 const item = (type: string, colorHex: string | null = null, values: Partial<MaterialItem> = {}): MaterialItem => ({
   name: { de: 'Name' },
@@ -52,7 +61,6 @@ describe('materials', () => {
     const kinds = byKind(group(items), items);
     expect(kinds.map((kind) => kind.name?.de)).toEqual(['Zeta', 'Alpha', 'TPU', 'PLA', undefined]);
     expect(kinds[3]!.items.map((entry) => entry.available)).toEqual([true, false]);
-    expect(kinds[3]!.columns).toBe(2);
     // A search does not change the order.
     const found = [items[5]!, items[1]!];
     expect(byKind(group(items), found, items).map((kind) => kind.name?.de)).toEqual(['Zeta', 'PLA']);
@@ -72,6 +80,12 @@ describe('materials', () => {
       '16 Zoll',
       '28 Zoll',
     ]);
+  });
+  it('overlaps many colours, but never parts', () => {
+    const items = Array.from({ length: 9 }, () => item('PLA'));
+    expect(isFan(group(items), items)).toBe(true);
+    expect(isFan(group(items), items.slice(1))).toBe(false);
+    expect(isFan(group(items, 'part'), items)).toBe(false);
   });
   it('leaves headings out where every kind has one item, or none has a kind', () => {
     const items = [item('Holz'), item('Acryl')];

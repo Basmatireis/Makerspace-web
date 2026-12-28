@@ -95,6 +95,27 @@ test('material is found while typing', async ({ page }) => {
   await expect(search).toHaveValue('garn blau');
 });
 
+test('many colours share one row and show their name when chosen', async ({ page }) => {
+  await page.goto('/material?art=stickgarn');
+  const fan = page.getByRole('radiogroup').first();
+  const colors = fan.getByRole('radio');
+  await expect(colors.first()).toBeChecked();
+  await fan.scrollIntoViewIfNeeded();
+  const box = (await fan.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 5, box.y + 20);
+  await expect(colors.last()).toBeChecked();
+  await expect(fan.locator('label > span').last()).toBeVisible();
+  await expect(fan.locator('label > span').first()).toBeHidden();
+  await page.mouse.move(0, 0);
+  await colors.last().press('ArrowLeft');
+  await expect(colors.nth(-2)).toBeChecked();
+  // Another list starts with its first colour again.
+  await page.getByRole('link', { name: 'Alles', exact: true }).click();
+  await expect(page).toHaveURL('/material');
+  await expect(page.getByRole('radiogroup').getByRole('radio', { checked: true })).toHaveCount(1);
+  await expect(page.getByRole('radio').first()).toBeChecked();
+});
+
 test('posts show their text and pictures from this website only', async ({ page }) => {
   const elsewhere: string[] = [];
   page.on('request', (request) => {

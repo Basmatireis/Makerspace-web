@@ -258,6 +258,33 @@ document.addEventListener('submit', (event) => {
   void navigate(searchOf(form), 'replace');
 });
 
+// ---------- Many colours in one row: the one at the pointer comes forward, a finger slides through them
+let slide: { fan: HTMLElement; x: number; moved: boolean } | null = null;
+function chooseAt(fan: HTMLElement, x: number) {
+  const inputs = fan.querySelectorAll<HTMLInputElement>('input');
+  const first = fan.firstElementChild!.getBoundingClientRect().left;
+  const last = fan.lastElementChild!.getBoundingClientRect();
+  // Measured on evenly spread colours, so the row does not run away from the pointer while it makes room.
+  const place = (x - first - last.width / 2) / (last.left - first);
+  inputs[Math.round(Math.min(1, Math.max(0, place)) * (inputs.length - 1))]!.checked = true;
+}
+document.addEventListener('pointerdown', (event) => {
+  const fan = event.target instanceof Element && event.target.closest<HTMLElement>('.faecher');
+  slide = fan && event.pointerType !== 'mouse' ? { fan, x: event.clientX, moved: false } : null;
+});
+document.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'mouse') {
+    const fan = event.target instanceof Element && event.target.closest<HTMLElement>('.faecher');
+    if (fan) chooseAt(fan, event.clientX);
+  } else if (slide && (slide.moved ||= Math.abs(event.clientX - slide.x) > 6)) chooseAt(slide.fan, event.clientX);
+});
+for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, () => (slide = null));
+/** After a search other colours stand in the row. */
+function chooseFirst() {
+  for (const fan of document.querySelectorAll('.faecher'))
+    if (!fan.querySelector(':checked')) fan.querySelector<HTMLInputElement>('input')!.checked = true;
+}
+
 // ---------- Settings are saved with every switch, one after the other
 let saving: Promise<void> = Promise.resolve();
 document.addEventListener('change', (event) => {
@@ -324,6 +351,7 @@ function refresh() {
   measure();
   sameHeight();
   showTab();
+  chooseFirst();
   draw();
 }
 refresh();

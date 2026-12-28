@@ -260,12 +260,26 @@ document.addEventListener('submit', (event) => {
   void navigate(searchOf(form), 'replace');
 });
 
-/** The chosen filter may stand beyond the edge of a phone. */
-function showFilter() {
-  const chosen = document.querySelector<HTMLElement>('.matwahl [aria-current]');
-  const row = chosen?.parentElement;
-  if (chosen && row) row.scrollLeft = chosen.offsetLeft - row.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
-}
+// ---------- Lists of the filters close like menus
+const closeLists = (except?: Element | null) => {
+  for (const list of document.querySelectorAll<HTMLDetailsElement>('.auswahl [open]'))
+    if (list !== except) list.open = false;
+};
+document.addEventListener('pointerdown', (event) => {
+  if (event.target instanceof Element) closeLists(event.target.closest('.auswahl details'));
+});
+document.addEventListener('click', (event) => {
+  const list = event.target instanceof Element && event.target.closest('a') && event.target.closest('details');
+  if (!list || !list.matches('.auswahl details')) return;
+  list.open = false;
+  list.querySelector('summary')!.focus({ preventScroll: true });
+});
+document.addEventListener('keydown', (event) => {
+  const list = document.querySelector<HTMLDetailsElement>('.auswahl [open]');
+  if (event.key !== 'Escape' || !list) return;
+  list.open = false;
+  list.querySelector('summary')!.focus();
+});
 
 // ---------- Settings are saved with every switch, one after the other
 let saving: Promise<void> = Promise.resolve();
@@ -334,7 +348,6 @@ function refresh() {
   sameHeight();
   showTab();
   showFans();
-  showFilter();
   draw();
 }
 refresh();

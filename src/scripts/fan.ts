@@ -41,7 +41,7 @@ function draw({ row, items, inputs, at, width }: Fan, choose = true) {
     item.style.zIndex = index === chosen ? '1' : '0';
     // The name stays with the pointer while the colours glide below it.
     item.style.setProperty('--zug', `${(at * step - left).toFixed(2)}px`);
-    item.style.setProperty('--ort', (at / last).toFixed(4));
+    item.style.setProperty('--ort', (last && at / last).toFixed(4));
     if (inputs[index]!.checked !== (index === chosen)) inputs[index]!.checked = index === chosen;
   });
   row.style.setProperty('--auf', choose ? width.toFixed(3) : '0');

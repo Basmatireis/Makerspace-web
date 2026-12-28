@@ -113,9 +113,29 @@ test('many colours share one row and show their name when chosen', async ({ page
   await colors.first().focus();
   await page.keyboard.press('ArrowRight');
   await expect(colors.nth(1)).toBeChecked();
-  await page.getByRole('link', { name: 'Alles', exact: true }).click();
+  await page.getByRole('link', { name: 'Filter löschen' }).click();
   await expect(page).toHaveURL('/material');
   await expect(chosen).toHaveCount(0);
+});
+
+test('filters go together, and a colour finds all its shades', async ({ page }) => {
+  await page.goto('/material');
+  const filters = page.getByRole('group', { name: 'Material filtern' });
+  await filters.locator('summary', { hasText: 'Farbe' }).click();
+  await filters.getByRole('link', { name: /^Grün/ }).click();
+  await expect(page).toHaveURL('/material?farbe=gruen');
+  await expect(filters.locator('[open]')).toHaveCount(0);
+  await filters.locator('summary', { hasText: 'Material' }).click();
+  await filters.getByRole('link', { name: /^Stickgarn/ }).click();
+  await expect(page).toHaveURL('/material?art=stickgarn&farbe=gruen');
+  for (const name of ['Grün', 'Dunkelgrün', 'Mint', 'Oliv'])
+    await expect(page.locator('.matliste li').getByText(name, { exact: true })).toBeAttached();
+  await expect(page.locator('.matliste li').getByText('Rot', { exact: true })).toHaveCount(0);
+  await filters.getByRole('link', { name: 'Filter löschen' }).click();
+  await filters.locator('summary', { hasText: 'Material' }).click();
+  await filters.getByRole('link', { name: /^PLA/ }).click();
+  await expect(page).toHaveURL('/material?art=filament&sorte=PLA');
+  await expect(page.locator('.matliste h3')).toHaveCount(1);
 });
 
 test('every group with colours says how to see their names', async ({ page }) => {

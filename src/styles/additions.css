@@ -517,50 +517,183 @@ a.hinweis:hover {
 }
 
 /* ---------- Material */
-/* Filters and search always share one line. Where the filters are too long they scroll. */
+/* Filters and search share one line. Each filter opens a list below it. */
 .matwahl {
   padding-bottom: 0;
   flex-direction: row;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 8px 24px;
+  position: relative;
+  z-index: 3;
 }
-.matwahl .kfilter {
-  flex: 0 1 auto;
+.auswahl {
+  display: flex;
+  gap: 8px;
   min-width: 0;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.matwahl .kfilter a {
+.auswahl details {
+  position: relative;
+  min-width: 0;
+}
+.auswahl :is(summary, .weg) {
+  font:
+    600 15px 'JetBrains Mono',
+    monospace;
+  height: 48px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--ink);
+  background: var(--feld);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.auswahl summary::-webkit-details-marker {
+  display: none;
+}
+.auswahl summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.auswahl summary::after {
+  content: '';
   flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.auswahl [open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.auswahl summary.an {
+  background: var(--an);
+  color: var(--antx);
+}
+.auswahl .weg {
+  flex: none;
+  width: 48px;
+  padding: 0;
+  justify-content: center;
+}
+.auswahl details > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 230px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--feld);
+  border: 1px solid var(--ink);
+}
+.auswahl details > div a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 10px;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
+}
+.auswahl details a:hover {
+  background: var(--hover);
+}
+.auswahl details a[aria-current] {
+  background: var(--lila1);
+}
+.auswahl i {
+  margin-left: auto;
+  padding-left: 12px;
+  font:
+    13px 'JetBrains Mono',
+    monospace;
+  color: var(--grau2);
+}
+.auswahl .sorten {
+  width: min(760px, 86vw);
+  columns: 3;
+  column-gap: 16px;
+}
+.sorten > div {
+  break-inside: avoid;
+  padding-bottom: 12px;
+}
+.sorten .gruppe {
+  font-weight: 700;
+}
+.auswahl .toene {
+  width: 290px;
+}
+/* The shades that are there, overlapping like in the rows below */
+.proben {
+  display: flex;
+  width: 56px;
+}
+.proben b {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+.proben b + b {
+  margin-left: -8px;
 }
 .matwahl form {
-  flex: 1 0 200px;
-  max-width: 340px;
-  margin-left: auto;
+  flex: 0 1 340px;
+  min-width: 180px;
 }
 .matwahl input[type='search'] {
   min-height: 48px;
   font-size: 17px;
 }
-@media (max-width: 1240px) {
-  .matwahl .kfilter {
-    padding-right: 28px;
-    mask-image: linear-gradient(to left, transparent, #000 28px);
-  }
-}
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .matwahl {
     flex-direction: column;
   }
   .matwahl form {
     flex: none;
     order: -1;
-    max-width: none;
-    margin: 0;
   }
-  .matwahl .kfilter {
-    margin-inline: -20px;
-    padding-inline: 20px;
+  .auswahl details {
+    flex: 0 1 auto;
+    position: static;
+  }
+  .auswahl :is(summary, .weg) {
+    padding: 0 9px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .auswahl .weg {
+    width: 40px;
+    padding: 0;
+  }
+  .auswahl details > div,
+  .auswahl .sorten,
+  .auswahl .toene {
+    left: clamp(20px, 5vw, 72px);
+    right: clamp(20px, 5vw, 72px);
+    width: auto;
+    max-height: 60vh;
+  }
+  .auswahl .sorten {
+    columns: 2;
+    column-gap: 4px;
+  }
+  .auswahl .sorten a {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .auswahl .sorten i {
+    padding-left: 0;
   }
 }
 .feld label {
@@ -579,6 +712,10 @@ a.hinweis:hover {
   border-radius: 0;
   width: 100%;
   appearance: none;
+}
+/* Everything on the page is drawn in the same size. */
+.matliste {
+  --mass: clamp(50px, 7vw, 84px);
 }
 .section + .matliste {
   gap: 48px;
@@ -641,7 +778,7 @@ a.hinweis:hover {
 }
 .stuecke {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
   gap: 14px 18px;
   align-content: center;
 }
@@ -652,7 +789,7 @@ a.hinweis:hover {
 }
 .stuecke .mark {
   flex: none;
-  width: 60px;
+  width: var(--mass);
 }
 .stuecke li > span {
   min-width: 0;
@@ -666,9 +803,6 @@ a.hinweis:hover {
   .stuecke {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stuecke .mark {
-    width: 48px;
-  }
 }
 /* Parts with the same drawing: it stands once, the names in columns next to it. */
 .gleiche {
@@ -678,7 +812,7 @@ a.hinweis:hover {
 }
 .gleiche .mark {
   flex: none;
-  width: 60px;
+  width: var(--mass);
 }
 .gleiche ul {
   flex: 1;
@@ -693,22 +827,19 @@ a.hinweis:hover {
 /* Several of a kind overlap like the people of an event. The chosen one lies free, its neighbours make room, and the others
    share what is left, so all of them always fit into the row. */
 .faecher {
-  --gross: clamp(50px, 7vw, 84px);
+  --gross: var(--mass);
   display: flex;
   padding-bottom: 28px !important;
   touch-action: pan-y;
   user-select: none;
 }
-.faecher.klein {
-  --gross: 60px;
-}
-/* Rolls stand upright, slim and tall. */
+/* Rolls stand upright, as high as the others and slim. */
 .faecher.rollen {
-  --gross: 40px;
-  --hoch: 72px;
+  --hoch: var(--mass);
+  --gross: calc(var(--mass) * 0.56);
 }
 .stuecke .mark.roll {
-  width: 40px;
+  width: calc(var(--mass) * 0.56);
 }
 .faecher li {
   flex: 1 1 0;

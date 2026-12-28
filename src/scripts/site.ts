@@ -278,7 +278,7 @@ document.addEventListener('change', (event) => {
   });
 });
 
-// ---------- Link from the mail: take the token out of the address, then let the visitor confirm
+// ---------- Link from the mail: take the token out of the address and hand it to the server
 function readToken() {
   const form = document.querySelector<HTMLFormElement>('form[data-token]');
   if (!form) return;
@@ -288,6 +288,24 @@ function readToken() {
   form.querySelector<HTMLInputElement>('[name=token]')!.value = token;
   form.hidden = false;
   document.querySelector<HTMLElement>('[data-no-token]')!.hidden = true;
+  if (form.dataset.token === 'submit') form.submit();
+}
+
+// ---------- After asking for a link: goes on once it was confirmed, on whatever device
+const waiting = document.querySelector<HTMLElement>('[data-wait]');
+if (waiting) {
+  let busy = false;
+  const ask = async () => {
+    if (busy || !waiting.isConnected) return;
+    busy = true;
+    const answer = await fetch(waiting.dataset.wait!, { method: 'POST' }).catch(() => null);
+    if (answer?.status === 200) location.replace(((await answer.json()) as { to: string }).to);
+    else if (answer?.status === 410) location.replace(waiting.dataset.late!);
+    else busy = false;
+  };
+  setInterval(ask, 3000);
+  // Browsers slow pages in the background down.
+  document.addEventListener('visibilitychange', () => void (document.hidden || ask()));
 }
 
 // ---------- Parts that show what is going on right now

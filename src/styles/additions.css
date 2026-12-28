@@ -132,6 +132,12 @@ main a.button.hell:not([data-soft]):hover {
   align-items: center;
   min-height: 44px;
 }
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
 :is(.khead, .banner) .link,
 main .banner a.link:hover {
   color: inherit;

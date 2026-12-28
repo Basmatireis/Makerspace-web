@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 
 const PRINT = '0193f5a0-0000-7000-8000-000000000805';
 const JOB = '0193f5a0-0000-7000-8000-000000000405';
@@ -6,7 +6,7 @@ const JOB = '0193f5a0-0000-7000-8000-000000000405';
 async function signIn(page: Page) {
   await page.goto('/account/sign-in#token=example-token');
   await expect(page).toHaveURL('/anmelden/link');
-  await page.getByRole('button', { name: 'Jetzt anmelden' }).click();
+  await page.getByRole('button', { name: 'Lieber auf diesem Gerät anmelden' }).click();
 }
 
 test('asking for a link never tells whether there is an account', async ({ page }) => {
@@ -17,7 +17,7 @@ test('asking for a link never tells whether there is an account', async ({ page 
   await expect(page.getByText('Wenn es zu dieser Adresse ein Konto gibt')).toBeVisible();
 });
 
-test('a link signs in only after the button, and the browser never sees the session of Core', async ({
+test('a link from another device signs in only after a button, and the browser never sees the session of Core', async ({
   page,
   context,
 }) => {
@@ -31,9 +31,58 @@ test('a link signs in only after the button, and the browser never sees the sess
   await expect(page).toHaveURL(/\/anmelden/);
 });
 
+async function askForLink(page: Page, email: string) {
+  await page.goto('/anmelden');
+  await page.getByLabel('E-Mail').fill(email);
+  await page.getByRole('button', { name: 'Link schicken' }).click();
+  await expect(page).toHaveURL('/anmelden?gesendet');
+}
+
+test('confirming on the phone signs in the computer that asked', async ({ page, browser }) => {
+  await askForLink(page, 'phone@example.org');
+  const phone = await (await browser.newContext({ ...devices['Pixel 7'], locale: 'de-AT' })).newPage();
+  await phone.goto('/account/sign-in#token=link:phone@example.org');
+  await expect(phone.locator('main')).toContainText('Chrome, ');
+  await expect(phone.locator('main')).toContainText('localhost:4329');
+  // Opening alone changes nothing.
+  expect(
+    (await page.request.post('/anmelden/warten', { headers: { origin: new URL(page.url()).origin } })).status(),
+  ).toBe(204);
+  await phone.getByRole('button', { name: 'Ja, dort anmelden' }).click();
+  await expect(phone.getByRole('heading', { name: 'Bestätigt' })).toBeVisible();
+  await expect(page).toHaveURL('/konto');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hallo Lena');
+  await phone.goto('/konto');
+  await expect(phone).toHaveURL(/\/anmelden/);
+  await phone.context().close();
+});
+
+test('it also works when the page that waits was closed, and leads to where they wanted to go', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/konto/kosten');
+  await askForLink(page, 'closed@example.org');
+  await page.goto('/');
+  const phone = await browser.newPage();
+  await phone.goto('/account/sign-in#token=link:closed@example.org');
+  await phone.getByRole('button', { name: 'Ja, dort anmelden' }).click();
+  await expect(phone.getByRole('heading', { name: 'Bestätigt' })).toBeVisible();
+  await page.goto('/anmelden');
+  await expect(page).toHaveURL('/konto/kosten');
+  await phone.close();
+});
+
+test('in the same browser the link signs in without a press', async ({ page, context }) => {
+  await askForLink(page, 'same@example.org');
+  const mail = await context.newPage();
+  await mail.goto('/account/sign-in#token=link:same@example.org');
+  await expect(mail).toHaveURL('/konto');
+  await expect(page).toHaveURL('/konto');
+});
+
 test('a used link explains itself', async ({ page }) => {
   await page.goto('/anmelden/link#token=old');
-  await page.getByRole('button', { name: 'Jetzt anmelden' }).click();
   await expect(page.getByRole('heading', { name: 'Dieser Link geht nicht' })).toBeVisible();
 });
 

@@ -7,6 +7,8 @@ const prefix = secure ? '__Host-' : '';
 /** Holds the session of Core, encrypted, so the browser never sees the token itself. */
 export const COOKIE = `${prefix}konto`;
 const RETURN = `${prefix}weiter`;
+/** What Core gave this browser when it asked for a link, encrypted too. Signs it in once the link was confirmed. */
+const REQUEST = `${prefix}anfrage`;
 const options: AstroCookieSetOptions = { httpOnly: true, sameSite: 'lax', secure, path: '/' };
 
 const secretFor = (websiteKey: string) =>
@@ -35,12 +37,18 @@ export function unseal(value: string, websiteKey: string): string | null {
   }
 }
 
-export function readSession(cookies: AstroCookies): string | null {
-  const value = cookies.get(COOKIE)?.value;
+function read(cookies: AstroCookies, name: string): string | null {
+  const value = cookies.get(name)?.value;
   return value && config.websiteKey ? unseal(value, config.websiteKey) : null;
 }
-export const writeSession = (cookies: AstroCookies, token: string, expiresAt: string) =>
+export const readSession = (cookies: AstroCookies) => read(cookies, COOKIE);
+export function writeSession(cookies: AstroCookies, token: string, expiresAt: string) {
   cookies.set(COOKIE, seal(token, config.websiteKey), { ...options, expires: new Date(expiresAt) });
+  cookies.delete(REQUEST, options);
+}
+export const readRequest = (cookies: AstroCookies) => read(cookies, REQUEST);
+export const writeRequest = (cookies: AstroCookies, token: string, expiresAt: string) =>
+  cookies.set(REQUEST, seal(token, config.websiteKey), { ...options, expires: new Date(expiresAt) });
 export const dropSession = (cookies: AstroCookies) => cookies.delete(COOKIE, options);
 
 /** Remembers the account page someone wanted to see until they have signed in. */

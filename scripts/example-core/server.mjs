@@ -7,6 +7,8 @@ import { deflateSync } from 'node:zlib';
 export const NOW = '2026-12-23T12:29:00Z';
 export const KEY = 'example-key';
 export const TOKEN = 'example-token';
+/** Links by their token. TOKEN works any number of times. */
+const links = new Map([[TOKEN, { requestToken: '', device: 'Firefox, Windows', approved: false }]]);
 const SESSION = 'example-session';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url));
@@ -741,13 +743,27 @@ export function startExampleCore(port = 4400) {
       return json(request.method === 'PUT' ? 204 : 200, request.method === 'PUT' ? undefined : places);
     }
     if (path === '/website-account/sign-in-links') {
-      await bodyOf(request);
-      console.log(`Example mail: /account/sign-in#token=${TOKEN}`);
-      return json(202);
+      const { email, device = null } = await bodyOf(request);
+      links.set(`link:${email}`, { requestToken: `request:${email}`, device, approved: false });
+      console.log(`Example mail: /account/sign-in#token=link:${email}`);
+      return json(202, { requestToken: `request:${email}`, expiresAt: new Date(Date.now() + 9e5).toISOString() });
+    }
+    if (path.startsWith('/website-account/sign-in-links/')) {
+      const { token, requestToken } = await bodyOf(request);
+      const link = links.get(token);
+      if (!link) return json(401, { code: 'invalid_credentials' });
+      if (path.endsWith('/lookup'))
+        return json(200, { device: link.device, requestedAt: NOW, sameBrowser: requestToken === link.requestToken });
+      link.approved = true;
+      return json(204);
     }
     if (path === '/website-account/sessions') {
-      const { token } = await bodyOf(request);
-      return token === TOKEN
+      const { token, requestToken } = await bodyOf(request);
+      const found = [...links].find(
+        ([key, link]) => key === token || (link.approved && link.requestToken === requestToken),
+      );
+      if (found && found[0] !== TOKEN) links.delete(found[0]);
+      return found
         ? json(201, { token: SESSION, expiresAt: new Date(Date.now() + 864e5).toISOString() })
         : json(401, { code: 'invalid_credentials' });
     }

@@ -2,8 +2,9 @@
 import Arrow from '../../components/Arrow.astro';
 import T from '../../components/T.astro';
 import Page from '../../layouts/Page.astro';
-import { requestLink } from '../../lib/account/client';
-import { readSession } from '../../lib/account/cookie';
+import { finishSignIn, requestLink } from '../../lib/account/client';
+import { readSession, takeReturn, writeRequest } from '../../lib/account/cookie';
+import { deviceOf } from '../../lib/account/device';
 import { clientOf, Limit } from '../../lib/account/limit';
 import { config, now } from '../../lib/config';
 import { loadOpenDays, orNull } from '../../lib/core/public';
@@ -15,7 +16,11 @@ import type { Text } from '../../lib/text';
 const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
 const query = Astro.url.searchParams;
-let problem: Text | null = query.has('abgelaufen') ? { de: 'Melde dich bitte an.', en: 'Please sign in.' } : null;
+let problem: Text | null = query.has('abgelaufen')
+  ? { de: 'Melde dich bitte an.', en: 'Please sign in.' }
+  : query.has('zuspaet')
+    ? { de: 'Der Link gilt nicht mehr. Hol dir einen neuen.', en: 'The link no longer works. Get a new one.' }
+    : null;
 let email = '';
 
 if (Astro.request.method === 'POST') {
@@ -39,7 +44,8 @@ if (Astro.request.method === 'POST') {
     };
   } else {
     try {
-      await requestLink(email);
+      const request = await requestLink(email, deviceOf(Astro.request));
+      writeRequest(Astro.cookies, request.requestToken, request.expiresAt);
       return Astro.redirect(l('/anmelden?gesendet'), 303);
     } catch (error) {
       console.error(error instanceof Error ? error.message : error);
@@ -51,6 +57,14 @@ if (Astro.request.method === 'POST') {
     }
   }
 } else if (readSession(Astro.cookies) && !query.has('abgelaufen')) return Astro.redirect(l('/konto'), 303);
+else {
+  // The link may have been confirmed while no page was open here.
+  const done = await finishSignIn(Astro.cookies).catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    return false;
+  });
+  if (done) return Astro.redirect(l(takeReturn(Astro.cookies)), 303);
+}
 
 const sent = query.has('gesendet') && !problem;
 const isNew = query.has('neu') && !problem;
@@ -127,7 +141,7 @@ const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
           </a>
         </div>
       ) : sent ? (
-        <div class="stufe an">
+        <div class="stufe an" data-wait={l('/anmelden/warten')} data-late={l('/anmelden?zuspaet')}>
           <h1 class="display" role="status">
             <T de="Schau in deine Mails" en="Check your email" />
           </h1>
@@ -137,6 +151,17 @@ const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
               en="If there is an account for this address, we've sent you a link. It works once and for 15 minutes."
             />
           </p>
+          <p class="lead">
+            <T
+              de="Du kannst ihn auch am Handy öffnen. Lass diese Seite offen, sie meldet dich dann von selbst an."
+              en="You can open it on your phone too. Keep this page open and it signs you in by itself."
+            />
+          </p>
+          <noscript>
+            <a class="button" href={l('/anmelden?gesendet')}>
+              <T de="Ich habe bestätigt" en="I've confirmed" />
+            </a>
+          </noscript>
           <p class="lead">
             <T
               de="Nichts bekommen? Schau auch in den Spam-Ordner."

@@ -1,84 +1,140 @@
 ---
-// Where the link in the mail ends. The token is behind the #, so it never reaches a server log. It is used only
-// when the visitor presses the button: mail scanners open links too and would use it up.
+// Where the link in the mail ends. The token is behind the #, so it never reaches a server log; the script sends it here.
+// The browser that asked for the link is signed in at once. On any other device the visitor first confirms: mail
+// scanners open links too, and somebody else may have asked for this one.
 import Arrow from '../../components/Arrow.astro';
 import T from '../../components/T.astro';
 import Page from '../../layouts/Page.astro';
-import { createSession } from '../../lib/account/client';
-import { takeReturn, writeSession } from '../../lib/account/cookie';
+import { confirmLink, readLink, signInWithLink } from '../../lib/account/client';
+import { readRequest, takeReturn } from '../../lib/account/cookie';
+import type { SignInLink } from '../../lib/account/types';
 import { config } from '../../lib/config';
+import { timeOf } from '../../lib/dates';
 import { href } from '../../lib/routes';
 
 const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
-let state: 'ask' | 'used' | 'away' = 'ask';
+let state: 'open' | 'confirm' | 'done' | 'used' | 'away' = 'open';
+let token = '';
+let link: SignInLink | null = null;
 if (Astro.request.method === 'POST') {
+  // The answer may hold the token.
+  Astro.response.headers.set('cache-control', 'no-store');
   const form = await Astro.request.formData().catch(() => new FormData());
-  const token = String(form.get('token') ?? '');
+  token = String(form.get('token') ?? '');
+  const step = form.get('step');
+  state = 'used';
   try {
-    const session = token && token.length <= 200 && config.websiteKey ? await createSession(token) : null;
-    if (session) {
-      writeSession(Astro.cookies, session.token, session.expiresAt);
-      return Astro.redirect(l(takeReturn(Astro.cookies)), 303);
+    if (token && token.length <= 200 && config.websiteKey) {
+      if (step === 'there') {
+        if (await confirmLink(token)) state = 'done';
+      } else {
+        link = step === 'here' ? null : await readLink(token, readRequest(Astro.cookies));
+        if (link && !link.sameBrowser) state = 'confirm';
+        else if ((link || step === 'here') && (await signInWithLink(Astro.cookies, token)))
+          return Astro.redirect(l(takeReturn(Astro.cookies)), 303);
+      }
     }
-    state = 'used';
-    Astro.response.status = 400;
+    if (state === 'used') Astro.response.status = 400;
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     state = 'away';
     Astro.response.status = 503;
   }
 }
+const device = link?.device ?? { de: 'einem anderen Browser', en: 'another browser' };
+const site = new URL(config.websiteUrl).host;
 ---
 
 <Page title={{ de: 'Anmelden', en: 'Sign in' }} hidden>
   <section class="section">
-    {state === 'ask' && (
-      <form class="stufe an" method="post" action={l('/anmelden/link')} data-token hidden>
+    {state === 'open' && (
+      <form class="stufe an" method="post" action={l('/anmelden/link')} data-token="submit" hidden>
         <h1 class="display gross-titel">
-          <T de="Fast geschafft" en="Almost there" />
+          <T de="Einen Moment" en="One moment" />
         </h1>
-        <p class="lead">
-          <T de="Drück den Knopf, dann bist du angemeldet." en="Press the button and you're signed in." />
-        </p>
         <input type="hidden" name="token" />
         <button type="submit" class="button">
-          <T de="Jetzt anmelden" en="Sign in now" /> <Arrow />
+          <T de="Weiter" en="Continue" /> <Arrow />
         </button>
       </form>
     )}
-    <div class="stufe an" data-no-token>
-      <h1 class="display gross-titel">
-        {state === 'away' ? (
-          <T de="Das klappt gerade nicht" en="That doesn't work right now" />
-        ) : (
-          <T de="Dieser Link geht nicht" en="This link doesn't work" />
-        )}
-      </h1>
-      <p class="lead">
-        {state === 'away' ? (
-          <T
-            de="Öffne den Link aus der E-Mail bitte in ein paar Minuten noch einmal."
-            en="Please open the link from the email again in a few minutes."
-          />
-        ) : (
-          <T
-            de="Er gilt nur einmal und 15 Minuten lang. Hol dir einfach einen neuen."
-            en="It works once and for 15 minutes. Just get a new one."
-          />
-        )}
-      </p>
-      <noscript>
+    {state === 'confirm' && link && (
+      <form class="stufe an" method="post" action={l('/anmelden/link')}>
+        <h1 class="display gross-titel">
+          <T de="Warst du das?" en="Was that you?" />
+        </h1>
         <p class="lead">
           <T
-            de="Zum Anmelden muss JavaScript in deinem Browser eingeschaltet sein."
-            en="To sign in, JavaScript has to be turned on in your browser."
+            de={`Um ${timeOf(link.requestedAt)} Uhr wollte sich jemand mit deiner E-Mail-Adresse anmelden, in:`}
+            en={`At ${timeOf(link.requestedAt)} someone asked to sign in with your email address, in:`}
+          />{' '}
+          <strong>{typeof device === 'string' ? device : <T {...device} />}</strong>
+        </p>
+        <p class="lead">
+          <T
+            de={`Bestätige nur, wenn du das warst und dort in der Adresszeile ${site} steht.`}
+            en={`Only confirm if that was you and the address bar there says ${site}.`}
           />
         </p>
-      </noscript>
-      <a class="button" href={l('/anmelden')}>
-        <T de="Neuen Link holen" en="Get a new link" /> <Arrow />
-      </a>
-    </div>
+        <input type="hidden" name="token" value={token} />
+        <button type="submit" class="button" name="step" value="there">
+          <T de="Ja, dort anmelden" en="Yes, sign in there" /> <Arrow />
+        </button>
+        <p>
+          <button type="submit" class="link" name="step" value="here">
+            <T de="Lieber auf diesem Gerät anmelden" en="Sign in on this device instead" />
+          </button>
+        </p>
+      </form>
+    )}
+    {state === 'done' && (
+      <div class="stufe an">
+        <h1 class="display gross-titel">
+          <T de="Bestätigt" en="Confirmed" />
+        </h1>
+        <p class="lead">
+          <T
+            de="Dort geht es jetzt von selbst weiter. Diese Seite kannst du schließen."
+            en="It continues there by itself now. You can close this page."
+          />
+        </p>
+      </div>
+    )}
+    {(state === 'open' || state === 'used' || state === 'away') && (
+      <div class="stufe an" data-no-token>
+        <h1 class="display gross-titel">
+          {state === 'away' ? (
+            <T de="Das klappt gerade nicht" en="That doesn't work right now" />
+          ) : (
+            <T de="Dieser Link geht nicht" en="This link doesn't work" />
+          )}
+        </h1>
+        <p class="lead">
+          {state === 'away' ? (
+            <T
+              de="Öffne den Link aus der E-Mail bitte in ein paar Minuten noch einmal."
+              en="Please open the link from the email again in a few minutes."
+            />
+          ) : (
+            <T
+              de="Er gilt nur einmal und 15 Minuten lang. Hol dir einfach einen neuen."
+              en="It works once and for 15 minutes. Just get a new one."
+            />
+          )}
+        </p>
+        <noscript>
+          <p class="lead">
+            <T
+              de="Zum Anmelden muss JavaScript in deinem Browser eingeschaltet sein."
+              en="To sign in, JavaScript has to be turned on in your browser."
+            />
+          </p>
+        </noscript>
+        <a class="button" href={l('/anmelden')}>
+          <T de="Neuen Link holen" en="Get a new link" /> <Arrow />
+        </a>
+      </div>
+    )}
   </section>
 </Page>

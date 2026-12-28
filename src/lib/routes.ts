@@ -15,6 +15,7 @@ const WORDS: Record<string, string> = {
 const BELOW: Record<string, Record<string, string>> = {
   konto: { kosten: 'costs', benachrichtigungen: 'notifications', drucke: 'prints' },
   events: { absagen: 'cancel' },
+  anmelden: { warten: 'wait' },
 };
 
 const flip = (words: Record<string, string>) => Object.fromEntries(Object.entries(words).map(([de, en]) => [en, de]));

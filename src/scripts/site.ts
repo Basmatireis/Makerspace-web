@@ -285,6 +285,13 @@ function chooseFirst() {
     if (!fan.querySelector(':checked')) fan.querySelector<HTMLInputElement>('input')!.checked = true;
 }
 
+/** The chosen filter may stand beyond the edge of a phone. */
+function showFilter() {
+  const chosen = document.querySelector<HTMLElement>('.matwahl [aria-current]');
+  const row = chosen?.parentElement;
+  if (chosen && row) row.scrollLeft = chosen.offsetLeft - row.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
+}
+
 // ---------- Settings are saved with every switch, one after the other
 let saving: Promise<void> = Promise.resolve();
 document.addEventListener('change', (event) => {
@@ -352,6 +359,7 @@ function refresh() {
   sameHeight();
   showTab();
   chooseFirst();
+  showFilter();
   draw();
 }
 refresh();

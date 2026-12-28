@@ -15,7 +15,9 @@
   visibility: hidden;
   user-select: none;
 }
-#nav .zs::after {
+#nav .zs::after,
+.matwahl .zs::after,
+.art h3 .zs::after {
   content: none;
 }
 
@@ -518,28 +520,42 @@ a.hinweis:hover {
 }
 
 /* ---------- Material */
-.matwahl {
-  padding-bottom: 0;
+.matsuche {
+  display: flex;
   flex-flow: row wrap;
   gap: 20px 40px;
   align-items: end;
   justify-content: space-between;
 }
-.matwahl .kfilter {
-  flex: 1 1 560px;
+.matsuche .lead {
+  flex: 0 1 58ch;
 }
-.matwahl form {
+.matsuche form {
   flex: 0 1 320px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-:is(.matwahl, .feld) label {
+.matwahl {
+  padding-bottom: 0;
+}
+/* Always one line. Where it is too long it scrolls to the edge of the page. */
+.matwahl .kfilter {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * clamp(20px, 5vw, 72px));
+  padding: 4px clamp(20px, 5vw, 72px);
+}
+.matwahl .kfilter a {
+  flex: none;
+}
+:is(.matsuche, .feld) label {
   font:
     600 14px 'JetBrains Mono',
     monospace;
 }
-:is(.matwahl, .feld) input {
+:is(.matsuche, .feld) input {
   font: inherit;
   font-size: 18px;
   min-height: 52px;

@@ -63,12 +63,28 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
         <h1 class="display gross-titel">
           <T de="Was ist da?" en="What's here?" />
         </h1>
-        <p class="lead">
-          <T
-            de="Schau vor dem Weg nach, ob wir dein Material haben. Was nicht hier steht, kannst du auch selbst mitbringen."
-            en="Check before you come whether we have your material. You can also bring anything that isn't listed."
-          />
-        </p>
+        <div class="matsuche">
+          <p class="lead">
+            <T
+              de="Schau vor dem Weg nach, ob wir dein Material haben. Was nicht hier steht, kannst du auch selbst mitbringen."
+              en="Check before you come whether we have your material. You can also bring anything that isn't listed."
+            />
+          </p>
+          <form method="get" data-soft role="search">
+            {type && <input type="hidden" name="art" value={type} />}
+            <label for="suche">
+              <T de="Suchen" en="Search" />
+            </label>
+            <input
+              id="suche"
+              name="q"
+              type="search"
+              value={query}
+              autocomplete="off"
+              placeholder={say('z. B. PLA blau oder Schlauch', 'e.g. PLA blue or inner tube')}
+            />
+          </form>
+        </div>
       </section>
       <section class="section matwahl">
         <div class="kfilter" role="group" aria-label={say('Material filtern', 'Filter materials')}>
@@ -81,20 +97,6 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
             </a>
           ))}
         </div>
-        <form method="get" data-soft role="search">
-          {type && <input type="hidden" name="art" value={type} />}
-          <label for="suche">
-            <T de="Suchen" en="Search" />
-          </label>
-          <input
-            id="suche"
-            name="q"
-            type="search"
-            value={query}
-            autocomplete="off"
-            placeholder={say('z. B. PLA blau oder Schlauch', 'e.g. PLA blue or inner tube')}
-          />
-        </form>
       </section>
       <section class="section matliste">
         {shown.map((group) => (

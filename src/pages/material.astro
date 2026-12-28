@@ -6,7 +6,7 @@ import Unavailable from '../components/Unavailable.astro';
 import Page from '../layouts/Page.astro';
 import { loadMaterial, orNull } from '../lib/core/public';
 import type { MaterialItem } from '../lib/core/types';
-import { byKind, isFan, kindOf, type MaterialGroup } from '../lib/material';
+import { byKind, isAlike, isFan, kindOf, type MaterialGroup } from '../lib/material';
 import { href } from '../lib/routes';
 import { known, type Text } from '../lib/text';
 
@@ -31,9 +31,9 @@ const shown = (groups ?? [])
   .map((group) => ({ group, items: group.items.filter((item) => matches(group, item)) }))
   .filter(({ items }) => items.length)
   .map(({ group, items }) => ({ ...group, kinds: byKind(group, items, group.items) }));
-// Parts and sheets look alike and a search looks for names, so these rows tell them all.
+// Sheets look alike and a search looks for names, so these rows tell them all.
 const telling = (group: MaterialGroup, items: MaterialItem[]) =>
-  ['part', 'sheet'].includes(group.shape) || (!!query && items.length <= 8);
+  group.shape === 'sheet' || (!!query && items.length <= 8);
 
 const to = (art: string) => {
   const search = [art && `art=${art}`, query && `q=${encodeURIComponent(query)}`].filter(Boolean);
@@ -108,7 +108,7 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                   <T {...group.description} />
                 </p>
               )}
-              {group.kinds.some((kind) => isFan(kind.items) && !telling(group, kind.items)) && (
+              {group.kinds.some((kind) => isFan(group, kind.items) && !telling(group, kind.items)) && (
                 <p class="hinfahren">
                   <span class="maus">
                     <T
@@ -123,7 +123,7 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
               )}
             </div>
             {group.kinds.map((kind) => {
-              const fan = isFan(kind.items);
+              const fan = isFan(group, kind.items);
               return (
                 <div class="art">
                   {kind.name && (
@@ -147,7 +147,7 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                     <div>
                       {' '}
                       <ul
-                        class:list={['faecher', { klein: kind.items.length <= 8 }]}
+                        class:list={['faecher', { klein: kind.items.length <= 8, rollen: group.shape === 'roll' }]}
                         role="radiogroup"
                         aria-label={say(...namesOf(kind.name ?? group.name))}
                       >
@@ -180,12 +180,26 @@ const detailOf = (item: MaterialItem, underHeading: boolean) => {
                         </p>
                       )}
                     </div>
+                  ) : isAlike(group, kind.items) ? (
+                    <div class="gleiche">
+                      <MaterialMark shape={group.shape} item={kind.items[0]!} />
+                      <ul>
+                        {kind.items.map((item) => (
+                          <li>
+                            <MaterialName item={item} details={detailOf(item, !!kind.name)} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ) : (
                     <ul class="stuecke">
                       {kind.items.map((item) => (
                         <li>
                           <MaterialMark shape={group.shape} item={item} />
-                          <MaterialName item={item} details={detailOf(item, !!kind.name)} />
+                          {/* The heading already says a name that is the same. */}
+                          {(item.name.de !== kind.name?.de || detailOf(item, true).length > 0) && (
+                            <MaterialName item={item} details={detailOf(item, !!kind.name)} />
+                          )}
                         </li>
                       ))}
                     </ul>

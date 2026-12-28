@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { MaterialItem } from '../../src/lib/core/types';
-import { byKind, colorsOf, devicesFor, kindNames, kindOf, withTexts, type MaterialGroup } from '../../src/lib/material';
+import {
+  byKind,
+  colorsOf,
+  devicesFor,
+  isAlike,
+  isFan,
+  kindNames,
+  kindOf,
+  withTexts,
+  type MaterialGroup,
+} from '../../src/lib/material';
 
 const item = (type: string, colorHex: string | null = null, values: Partial<MaterialItem> = {}): MaterialItem => ({
   name: { de: 'Name' },
@@ -63,6 +73,15 @@ describe('materials', () => {
       '16 Zoll',
       '28 Zoll',
     ]);
+  });
+  it('draws parts that look the same only once', () => {
+    const chains = ['Kette, 9-fach', 'Kette, 10-fach'].map((de) => item('Ketten', null, { name: { de } }));
+    expect(isAlike(group(chains, 'part'), chains)).toBe(true);
+    expect(isAlike(group(chains, 'part'), [...chains, item('Textilien', null, { name: { de: 'Tassen' } })])).toBe(
+      false,
+    );
+    expect(isAlike(group(chains), chains)).toBe(false);
+    expect(isFan(group(chains, 'part'), chains)).toBe(false);
   });
   it('leaves headings out where every kind has one item, or none has a kind', () => {
     const items = [item('Holz'), item('Acryl')];

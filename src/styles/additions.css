@@ -641,7 +641,7 @@ a.hinweis:hover {
 }
 .stuecke {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   gap: 14px 18px;
   align-content: center;
 }
@@ -662,6 +662,34 @@ a.hinweis:hover {
 .stuecke li > span > span {
   display: block;
 }
+@media (max-width: 640px) {
+  .stuecke {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stuecke .mark {
+    width: 48px;
+  }
+}
+/* Parts with the same drawing: it stands once, the names in columns next to it. */
+.gleiche {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.gleiche .mark {
+  flex: none;
+  width: 60px;
+}
+.gleiche ul {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 8px 18px;
+  align-items: center;
+}
+.gleiche li > span > span {
+  margin-left: 1ch;
+}
 /* Several of a kind overlap like the people of an event. The chosen one lies free, its neighbours make room, and the others
    share what is left, so all of them always fit into the row. */
 .faecher {
@@ -673,6 +701,14 @@ a.hinweis:hover {
 }
 .faecher.klein {
   --gross: 60px;
+}
+/* Rolls stand upright, slim and tall. */
+.faecher.rollen {
+  --gross: 40px;
+  --hoch: 72px;
+}
+.stuecke .mark.roll {
+  width: 40px;
 }
 .faecher li {
   flex: 1 1 0;
@@ -761,7 +797,7 @@ a.hinweis:hover {
 .faecher.offen {
   position: relative;
   isolation: isolate;
-  height: calc(var(--gross) + 28px);
+  height: calc(var(--hoch, var(--gross)) + 28px);
 }
 .faecher.offen label > span {
   opacity: var(--auf, 0);

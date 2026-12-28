@@ -15,7 +15,7 @@ const line = r * 0.3 + g * 0.59 + b * 0.11 > 95 ? '#17113166' : '#ffffff77';
 const outline = { stroke: 'var(--ink)', 'stroke-width': '1.6', 'stroke-linejoin': 'round' } as const;
 ---
 
-<svg aria-hidden="true" viewBox="0 0 100 100" class="mark">
+<svg aria-hidden="true" viewBox={shape === 'roll' ? '0 0 56 100' : '0 0 100 100'} class:list={['mark', shape]}>
   {shape === 'spool' && (
     <>
       <circle cx="50" cy="50" r="47" fill="var(--grund)" stroke="var(--ink)" stroke-width="1.5" />
@@ -51,11 +51,12 @@ const outline = { stroke: 'var(--ink)', 'stroke-width': '1.6', 'stroke-linejoin'
   )}
   {shape === 'roll' && (
     <>
-      <path d="M14 26h66v58l-8-5-8 5-9-5-8 5-8-5-9 5-8-5-8 5Z" fill={color} {...outline} />
-      <path d="M14 12h66a7 13 0 0 1 0 26H14a7 13 0 0 1 0-26Z" fill={color} {...outline} />
-      <path d="M80 12a7 13 0 0 1 0 26 7 13 0 0 1 0-26Z" fill="var(--feld)" {...outline} />
-      <path d="M80 19a3 6 0 0 1 0 12 3 6 0 0 1 0-12Z" fill="var(--ink)" />
-      <path d="M18 20h54" stroke={line} stroke-width="2" />
+      <path d="M3 12v77c0 5 11 9 25 9s25-4 25-9V12Z" fill={color} {...outline} />
+      <path d="M11 27v60" fill="none" stroke={line} stroke-width="2" stroke-linecap="round" />
+      <path d="M42 20v74" fill="none" stroke={line} stroke-width="1.2" />
+      <ellipse cx="28" cy="12" rx="25" ry="9" fill={color} {...outline} />
+      <ellipse cx="28" cy="12" rx="14" ry="4.8" fill="var(--feld)" {...outline} />
+      <ellipse cx="28" cy="12.6" rx="8.5" ry="2.6" fill="var(--ink)" />
     </>
   )}
   {shape === 'part' &&

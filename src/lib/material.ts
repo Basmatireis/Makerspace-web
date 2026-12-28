@@ -3,6 +3,7 @@ import list from '../data/material-groups.json';
 import type { CoreMaterialGroup, MaterialItem } from './core/types';
 import type { Device } from './devices';
 import { both } from './events';
+import { partDrawing } from './parts';
 import { join, untranslated, type Text } from './text';
 
 /** How the entries of a group are drawn */
@@ -132,8 +133,15 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
     }));
 }
 
-/** Several of a kind overlap in one row that shows the name of the chosen one. A single one stands with its name. */
-export const isFan = (items: MaterialItem[]): boolean => items.length > 1;
+/** Colours of a kind overlap in one row that shows the name of the chosen one. A single one and parts stand with their names. */
+export const isFan = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
+  group.shape !== 'part' && items.length > 1;
+
+/** Whether several parts have the same drawing, such as chains, so that one of them is enough. */
+export const isAlike = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
+  group.shape === 'part' &&
+  items.length > 1 &&
+  new Set(items.map((item) => partDrawing(item.name.de, item.typeName?.de ?? item.type).join())).size === 1;
 
 /** The kinds of a group, for the overview. */
 export function kindNames(group: MaterialGroup): Text | null {

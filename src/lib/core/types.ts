@@ -82,14 +82,21 @@ export interface OpenDay {
   endsAt: string;
   timeslots: { startsAt: string; endsAt: string }[];
   status: 'scheduled' | 'cancelled';
-  competencies: { id: string; label: string }[];
+  competencies: Competency[];
+}
+export interface Competency {
+  id: string;
+  label: string;
+  /** Chosen in Core; without them the name decides. Only the calendar has them, `onlyShown` adds them to Open Days. */
+  icon?: string | null;
+  drawing?: string | null;
 }
 export interface Calendar {
   breaks: { name: string; startsOn: string; endsOn: string }[];
   holidays: { date: string; name: string }[];
   events: CalendarEvent[];
   /** Every competency this website may show, planned or not. Older versions of Core do not send it. */
-  competencies?: OpenDay['competencies'];
+  competencies?: Competency[];
 }
 /** A public event, or one entry of its programme. The optional parts are missing in older versions of Core. */
 export interface CalendarEvent {

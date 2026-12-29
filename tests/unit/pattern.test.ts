@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../../src/lib/color';
-import { DRAWINGS } from '../../src/lib/events';
+import { DRAWINGS } from '../../src/lib/drawings';
 import shapes from '../../src/lib/machine-shapes.json';
 import { accentOf, GENERAL, patternOf, patternPath, patternTile } from '../../src/lib/pattern';
 

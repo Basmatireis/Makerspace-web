@@ -1,4 +1,4 @@
-import type { OpenDay } from './core/types';
+import type { Competency, OpenDay } from './core/types';
 import { dayOf, shortDate, timeOf } from './dates';
 import type { Text } from './text';
 
@@ -42,9 +42,9 @@ export function openingAt(openDays: OpenDay[], now: Date): Opening {
   };
 }
 
-/** Staff choose in Core which competencies this website may show; the Open Days themselves name all of them. */
-export function onlyShown(days: OpenDay[], shown: OpenDay['competencies'] | undefined): OpenDay[] {
+/** Staff choose in Core which competencies this website may show, and how; the Open Days themselves name all of them. */
+export function onlyShown(days: OpenDay[], shown: Competency[] | undefined): OpenDay[] {
   if (!shown) return days;
-  const ids = new Set(shown.map((item) => item.id));
-  return days.map((day) => ({ ...day, competencies: day.competencies.filter((item) => ids.has(item.id)) }));
+  const byId = new Map(shown.map((item) => [item.id, item]));
+  return days.map((day) => ({ ...day, competencies: day.competencies.flatMap((item) => byId.get(item.id) ?? []) }));
 }

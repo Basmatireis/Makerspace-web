@@ -102,12 +102,13 @@ export function deviceState(machines: Machine[]): { label: Text; tone: MachineVi
 const isDownOn = (machine: Machine, day: Day) =>
   isDown(machine) && (!machine.availableFrom || day < machine.availableFrom);
 
-export const machinesFor = (label: string, machines: Machine[]) =>
-  machines.filter((machine) => usesDevice(label, machine.device));
+/** The machines for a competency, by its label and the drawing it shows. */
+export const machinesFor = (label: string, machines: Machine[], drawing?: string) =>
+  machines.filter((machine) => usesDevice(label, machine.device, drawing));
 
 /** Why a competency is not possible on a day: every machine for it is down. Null if it is possible. */
-export function missingOn(label: string, day: Day, machines: Machine[]): Text | null {
-  const all = machinesFor(label, machines);
+export function missingOn(label: string, day: Day, machines: Machine[], drawing?: string): Text | null {
+  const all = machinesFor(label, machines, drawing);
   if (!all.length || !all.every((machine) => isDownOn(machine, day))) return null;
   return all[0]!.status === 'maintenance'
     ? { de: 'Gerät in Wartung', en: 'Under maintenance' }
@@ -119,8 +120,9 @@ export function outageOf(
   label: string,
   days: Day[],
   machines: Machine[],
+  drawing?: string,
 ): { tone: 'wartung' | 'aus' | 'eing'; title: Text; detail: Text | null } | null {
-  const all = machinesFor(label, machines);
+  const all = machinesFor(label, machines, drawing);
   const machine =
     all.find((item) => days.some((day) => isDownOn(item, day))) ?? all.find((item) => item.limited && !isDown(item));
   if (!machine) return null;

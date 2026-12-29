@@ -37,5 +37,9 @@ describe('onlyShown', () => {
     expect(onlyShown(days, [laser])[0]?.competencies).toEqual([laser]);
     expect(onlyShown(days, [])[0]?.competencies).toEqual([]);
   });
+  it('takes over the look staff chose', () => {
+    const look = { ...laser, icon: 'drill', drawing: 'lathe' };
+    expect(onlyShown(days, [look])[0]?.competencies).toEqual([look]);
+  });
   it('changes nothing with a Core that has no such list', () => expect(onlyShown(days, undefined)).toBe(days));
 });

@@ -1,6 +1,7 @@
 // How events from Core are shown: overview, start page, event page and calendar.
 import type { CalendarEvent, EventStatus, EventSummary, PublicEvent } from './core/types';
 import { addDays, dayDate, dayOf, longDate, timeOf, timeRange, type Day } from './dates';
+import { DRAWINGS } from './drawings';
 import { isMeeting, modelFor } from './site';
 import { pick, slugify, type Text } from './text';
 
@@ -37,33 +38,6 @@ export function whenOf(event: Pick<CalendarEvent, 'startsAt' | 'endsAt'>): { dat
   };
 }
 
-// The drawings that can be chosen in Core (EventDrawing in its api/openapi.yaml) and what they are called here.
-export const DRAWINGS: Record<string, string> = {
-  filament_printer: 'x1c',
-  filament_printer_large: 'h2d',
-  filament_printer_single: 'core',
-  filament_printer_open: 'drucker',
-  uv_printer: 'uv',
-  sublimation_printer: 'subli',
-  laser_cutter: 'muse',
-  laser_cutter_open: 'laser',
-  vinyl_cutter: 'folie',
-  embroidery_machine: 'pr1055x',
-  embroidery_machine_small: 'sticken',
-  screen_printing_press: 'sieb',
-  cnc_mill: 'minimill',
-  cnc_mill_open: 'fraese',
-  lathe: 'drehbank',
-  drill_press: 'bohrmaschine',
-  cordless_drill: 'bohrer',
-  electronics_bench: 'werkbank',
-  multimeter: 'messgeraet',
-  bicycle: 'fahrrad',
-  bicycle_stand: 'montage',
-  object_scanner: 'einscan',
-  object_scanner_panel: 'scanner',
-};
-
 // Without a chosen drawing the title decides: a machine that fits it, otherwise always the same one.
 const OTHERS = ['x1c', 'muse', 'minimill', 'uv', 'drehbank', 'h2d', 'folie', 'subli', 'core'];
 /** A number for a text, below the limit and always the same. */
@@ -76,7 +50,7 @@ export function modelInTitle(title: string): string | null {
   if (/repair|reparier/.test(slug)) return 'messgeraet';
   if (/fahrrad|bike/.test(slug)) return 'fahrrad';
   const found = modelFor(slug);
-  return found !== 'werkbank' || /loet|elektronik/.test(slug) ? found : null;
+  return found !== 'werkbank' || /loet|elektronik|solder|electronic/.test(slug) ? found : null;
 }
 export const modelOf = (title: string, id: string, drawing?: string | null): string =>
   (drawing && DRAWINGS[drawing]) || (modelInTitle(title) ?? OTHERS[pickFor(id, OTHERS.length)]!);

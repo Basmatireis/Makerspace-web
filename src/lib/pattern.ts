@@ -1,7 +1,8 @@
 // The picture of a post without its own: rows of things from the makerspace, some in the colour of the post. Either one
 // machine stands out among the others, or the pattern is a general one for posts that no machine fits.
 import { contrast } from './color';
-import { DRAWINGS, modelInTitle, pickFor } from './events';
+import { DRAWINGS } from './drawings';
+import { modelInTitle, pickFor } from './events';
 import shapes from './machine-shapes.json';
 import { ALL_MODELS } from './site';
 import { slugify } from './text';

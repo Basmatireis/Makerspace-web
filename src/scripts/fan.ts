@@ -7,6 +7,10 @@ interface Fan {
   row: HTMLElement;
   items: HTMLElement[];
   inputs: HTMLInputElement[];
+  names: HTMLElement[];
+  /** Read once, because reading it while the row moves makes the browser lay out the page again */
+  size: number;
+  step: number;
   /** Which colour the row opens at. Between two of them it is a fraction. */
   at: number;
   target: number;
@@ -21,14 +25,8 @@ let active: Fan | null = null;
 let touch: { fan: Fan; x: number; moved: boolean } | null = null;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-function measure({ row, items }: Fan) {
-  const size = items[0]!.querySelector('label')!.offsetWidth;
-  // Short rows overlap too, so all of them can open.
-  return { size, full: size + 6, step: Math.min(size * 0.62, (row.clientWidth - size) / (items.length - 1)) };
-}
-
-function draw({ row, items, inputs, at, width }: Fan) {
-  const { full, step } = measure({ row, items } as Fan);
+function draw({ items, inputs, names, size, step, at, width }: Fan) {
+  const full = size + 6;
   const last = items.length - 1;
   const chosen = width > 0 ? Math.round(at) : -1;
   items.forEach((item, index) => {
@@ -37,21 +35,26 @@ function draw({ row, items, inputs, at, width }: Fan) {
     const left = index * step * (1 - width) + (at * step + offset) * width;
     item.style.transform = `translateX(${left.toFixed(2)}px)`;
     item.style.zIndex = index === chosen ? '1' : '0';
-    // The name stays with the pointer while the colours glide below it.
-    item.style.setProperty('--zug', `${(at * step - left).toFixed(2)}px`);
-    item.style.setProperty('--ort', (last && at / last).toFixed(4));
     if (inputs[index]!.checked !== (index === chosen)) inputs[index]!.checked = index === chosen;
+    if (index !== chosen) return;
+    // The name stays with the pointer while the colours glide below it. These are set on the name alone: on the row or
+    // the colour the browser would have to style every part of every drawing again in each frame.
+    const { style } = names[index]!;
+    style.setProperty('--zug', `${(at * step - left).toFixed(2)}px`);
+    style.setProperty('--ort', (last && at / last).toFixed(4));
+    style.opacity = width.toFixed(3);
   });
-  row.style.setProperty('--auf', width.toFixed(3));
 }
 
 /** Glides to where the row should be open, or closed. */
 function glide(fan: Fan) {
-  cancelAnimationFrame(fan.frame);
-  let before = performance.now();
+  // While it moves it only takes the new target. Starting again with every move of the pointer would hold it still.
+  if (fan.frame) return;
+  let before = 0;
   const move = (now: number) => {
-    const part = calm.matches ? 1 : 1 - Math.exp(-Math.max(0, now - before) / 55);
-    const slow = calm.matches ? 1 : 1 - Math.exp(-Math.max(0, now - before) / 85);
+    before ||= now - 1000 / 60;
+    const part = calm.matches ? 1 : 1 - Math.exp(-Math.max(0, now - before) / 40);
+    const slow = calm.matches ? 1 : 1 - Math.exp(-Math.max(0, now - before) / 65);
     before = now;
     const near = (from: number, to: number, by: number) => (Math.abs(to - from) < 0.004 ? to : from + (to - from) * by);
     fan.at = near(fan.at, fan.target, part);
@@ -143,7 +146,11 @@ export function showFans(): void {
   for (const row of document.querySelectorAll<HTMLElement>('.faecher')) {
     const items = [...row.children] as HTMLElement[];
     const inputs = [...row.querySelectorAll('input')];
-    const fan = { row, items, inputs, at: 0, target: 0, width: 0, wide: false, frame: 0 };
+    const names = [...row.querySelectorAll<HTMLElement>('label > span')];
+    const size = row.querySelector('label')!.offsetWidth;
+    // Short rows overlap too, so all of them can open.
+    const step = Math.min(size * 0.62, (row.clientWidth - size) / (items.length - 1));
+    const fan = { row, items, inputs, names, size, step, at: 0, target: 0, width: 0, wide: false, frame: 0 };
     fans.set(row, fan);
     row.classList.add('offen');
     draw(fan);
@@ -166,7 +173,7 @@ const letGo = (except?: Element | null) => {
 const fanOf = (target: EventTarget | null) =>
   target instanceof Element ? fans.get(target.closest<HTMLElement>('.faecher')!) : undefined;
 function follow(fan: Fan, x: number, touched = false) {
-  const { size, step } = measure(fan);
+  const { size, step } = fan;
   const place = (x - fan.row.getBoundingClientRect().left - size / 2) / step;
   // A short row ends before its box does.
   if (!touched && place > fan.items.length - 1 + size / 2 / step) close();

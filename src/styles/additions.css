@@ -935,9 +935,6 @@ a.hinweis:hover {
   isolation: isolate;
   height: calc(var(--gross) + 28px);
 }
-.faecher.offen label > span {
-  opacity: var(--auf, 0);
-}
 .faecher.offen li {
   position: absolute;
   top: 0;

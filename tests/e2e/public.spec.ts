@@ -125,6 +125,20 @@ test('many colours share one row and show their name when chosen', async ({ page
   await expect(chosen).toHaveCount(0);
 });
 
+test('a row of colours opens while the pointer keeps moving', async ({ page }) => {
+  await page.goto('/material?art=filament');
+  const row = page.locator('.faecher').first();
+  await row.scrollIntoViewIfNeeded();
+  const box = (await row.boundingBox())!;
+  for (let step = 0; step < 40; step++) await page.mouse.move(box.x + 40 + step * 3, box.y + 20);
+  // Right after the last move, without a pause in which it could catch up.
+  const open = await row.evaluate((element) => {
+    const name = element.querySelector(':checked + label > span');
+    return name ? Number(getComputedStyle(name).opacity) : 0;
+  });
+  expect(open).toBeGreaterThan(0.8);
+});
+
 test('thread hangs on a wall and tells its name', async ({ page }) => {
   await page.goto('/material?art=stickgarn');
   const names = page.locator('.wand label > span:visible');

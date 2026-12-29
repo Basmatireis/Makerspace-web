@@ -765,8 +765,9 @@ html.dunkel .muster {
 }
 
 /* ---------- Join */
+/* The longest heading ends where the text beside it may end */
 .mstufen h2 {
-  font-size: min(54px, 3.6vw);
+  font-size: min(54px, 12.4cqi);
 }
 .spalten {
   flex-direction: row;
@@ -1022,12 +1023,6 @@ footer .fuss a:hover {
 html:not(.js) #ansicht {
   display: none;
 }
-@media (max-width: 860px) {
-  .mstufen h2 {
-    font-size: min(54px, 10.4vw);
-  }
-}
-
 /* ---------- State of a machine in the list of the start page */
 .zustand .wst {
   font-weight: 600;

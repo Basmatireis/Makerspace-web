@@ -65,3 +65,27 @@ test('boxes fill every row, whatever their number', async ({ page }) => {
     await page.reload();
   }
 });
+
+test('the page for signing in keeps its size from step to step', async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  for (const width of [900, 1280, 1720]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/anmelden');
+    await page.evaluate(() => document.fonts.ready);
+    const sizes = () =>
+      page.evaluate(() =>
+        ['.lwahl', '.lteam', '.lteam canvas', '.lteam h2'].map((name) => {
+          const { top, width, height } = document.querySelector(name)!.getBoundingClientRect();
+          return [top + scrollY, width, height];
+        }),
+      );
+    const before = await sizes();
+    await page.getByRole('link', { name: 'Neu hier' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Neu hier?');
+    expect(await sizes()).toEqual(before);
+    await page.goto('/anmelden?gesendet');
+    await expect(page.getByRole('status')).toHaveText('Schau in deine Mails');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await sizes()).toEqual(before);
+  }
+});

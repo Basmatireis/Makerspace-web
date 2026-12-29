@@ -68,7 +68,7 @@ else {
 
 const sent = query.has('gesendet') && !problem;
 const isNew = query.has('neu') && !problem;
-const openDays = isNew ? await orNull(loadOpenDays()) : null;
+const openDays = await orNull(loadOpenDays());
 const action = openDays ? openingAt(openDays, now()).action : { de: 'Zum Kalender', en: 'Go to calendar' };
 const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
 ---
@@ -84,8 +84,9 @@ const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
           <T de="Neu hier" en="New here" />
         </a>
       </nav>
-      {isNew ? (
-        <div class="stufe an">
+      {/* All steps lie on top of each other, so the page is as high as the tallest one and keeps its size. */}
+      <div class="stufen">
+        <div class:list={['stufe', { an: isNew }]}>
           <h1 class="display">
             <T de="Neu hier?" en="New here?" />
           </h1>
@@ -140,9 +141,12 @@ const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
             <T {...action} /> <Arrow />
           </a>
         </div>
-      ) : sent ? (
-        <div class="stufe an" data-wait={l('/anmelden/warten')} data-late={l('/anmelden?zuspaet')}>
-          <h1 class="display" role="status">
+        <div
+          class:list={['stufe', { an: sent }]}
+          data-wait={sent ? l('/anmelden/warten') : undefined}
+          data-late={l('/anmelden?zuspaet')}
+        >
+          <h1 class="display" role={sent ? 'status' : undefined}>
             <T de="Schau in deine Mails" en="Check your email" />
           </h1>
           <p class="lead">
@@ -172,8 +176,7 @@ const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
             <T de="Andere E-Mail-Adresse" en="Different email address" />
           </a>
         </div>
-      ) : (
-        <form class="stufe an" method="post" action={l('/anmelden')}>
+        <form class:list={['stufe', { an: !isNew && !sent }]} method="post" action={l('/anmelden')}>
           <h1 class="display">
             <T de="Anmelden" en="Sign in" />
           </h1>
@@ -207,7 +210,7 @@ const model = ALL_MODELS[Math.floor(Math.random() * ALL_MODELS.length)]!;
             <T de="Link schicken" en="Send link" /> <Arrow />
           </button>
         </form>
-      )}
+      </div>
     </div>
     <div class="lteam">
       <canvas data-m={model} data-gross="" data-farbe="#ffffff" aria-hidden="true" data-keep></canvas>

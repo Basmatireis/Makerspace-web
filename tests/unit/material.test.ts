@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { MaterialItem } from '../../src/lib/core/types';
-import { byKind, colorsOf, devicesFor, kindNames, kindOf, withTexts, type MaterialGroup } from '../../src/lib/material';
+import {
+  byKind,
+  colorsOf,
+  devicesFor,
+  isAlike,
+  isFan,
+  kindNames,
+  kindOf,
+  withTexts,
+  type MaterialGroup,
+} from '../../src/lib/material';
 
 const item = (type: string, colorHex: string | null = null, values: Partial<MaterialItem> = {}): MaterialItem => ({
   name: { de: 'Name' },
@@ -41,18 +51,9 @@ describe('materials', () => {
     expect(kindOf(item('Wood', null, { typeName: { de: 'Holz' } })).name).toEqual({ de: 'Holz', en: 'Wood' });
   });
   it('keeps the order of Core for the kinds, and puts what is out or has no kind last', () => {
-    const items = [
-      item('3 mm'),
-      item('Zeta'),
-      item('Alpha'),
-      item('TPU'),
-      item('PLA', null, { available: false }),
-      item('PLA'),
-    ];
+    const items = [item('3 mm'), item('Zeta'), item('Alpha'), item('TPU'), item('PLA'), item('PLA')];
     const kinds = byKind(group(items), items);
     expect(kinds.map((kind) => kind.name?.de)).toEqual(['Zeta', 'Alpha', 'TPU', 'PLA', undefined]);
-    expect(kinds[3]!.items.map((entry) => entry.available)).toEqual([true, false]);
-    expect(kinds[3]!.columns).toBe(2);
     // A search does not change the order.
     const found = [items[5]!, items[1]!];
     expect(byKind(group(items), found, items).map((kind) => kind.name?.de)).toEqual(['Zeta', 'PLA']);
@@ -72,6 +73,16 @@ describe('materials', () => {
       '16 Zoll',
       '28 Zoll',
     ]);
+  });
+  it('draws parts that look the same only once', () => {
+    const chains = ['Kette, 9-fach', 'Kette, 10-fach'].map((de) => item('Ketten', null, { name: { de } }));
+    expect(isAlike(group(chains, 'part'), chains)).toBe(true);
+    expect(isAlike(group(chains, 'part'), [...chains, item('Textilien', null, { name: { de: 'Tassen' } })])).toBe(
+      false,
+    );
+    expect(isAlike(group(chains), chains)).toBe(false);
+    expect(isFan(group(chains, 'part'), chains)).toBe(false);
+    expect(isFan(group(chains, 'thread'), chains)).toBe(false);
   });
   it('leaves headings out where every kind has one item, or none has a kind', () => {
     const items = [item('Holz'), item('Acryl')];
@@ -104,12 +115,15 @@ describe('materials', () => {
     ]);
     expect(groups[2]!.description).toBeNull();
   });
-  it('leaves out groups without material, but not those where everything is out', () => {
+  it('leaves out what is out, and groups without anything', () => {
     const core = [
-      { slug: 'filament', name: { de: 'Filament' }, items: [item('PLA', null, { available: false })] },
+      { slug: 'filament', name: { de: 'Filament' }, items: [item('PLA', null, { available: false }), item('PETG')] },
+      { slug: 'folie', name: { de: 'Folien' }, items: [item('Vinyl', null, { available: false })] },
       { slug: 'stickgarn', name: { de: 'Stickgarn' }, items: [] },
       { slug: 'neu', name: { de: 'Neues' }, items: [] },
     ];
-    expect(withTexts(core).map((entry) => entry.slug)).toEqual(['filament']);
+    expect(withTexts(core).map((entry) => [entry.slug, entry.items.map(({ type }) => type)])).toEqual([
+      ['filament', ['PETG']],
+    ]);
   });
 });

@@ -53,6 +53,8 @@ export interface MaterialItem {
   variantName?: Text | null;
   colorHex: string | null;
   available: boolean;
+  /** Little is left, by the threshold staff set in the inventory. An older Core does not tell. */
+  low?: boolean;
 }
 /** What Core tells about a group; the texts and the look are in src/data/material-groups.json. */
 export interface CoreMaterialGroup {

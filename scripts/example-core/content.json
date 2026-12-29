@@ -44,7 +44,8 @@
           "type": "PLA",
           "variant": "Basic",
           "colorHex": "#d2232f",
-          "available": true
+          "available": true,
+          "low": true
         },
         {
           "name": {
@@ -122,7 +123,8 @@
           "type": "TPU",
           "variant": "95A",
           "colorHex": "#17161a",
-          "available": true
+          "available": true,
+          "low": true
         }
       ]
     },
@@ -298,7 +300,8 @@
           "type": "",
           "variant": null,
           "colorHex": "#a5dcc0",
-          "available": true
+          "available": true,
+          "low": true
         },
         {
           "name": {
@@ -435,7 +438,8 @@
           "type": "Holz",
           "variant": "4 mm",
           "colorHex": "#d9aa6c",
-          "available": true
+          "available": true,
+          "low": true
         },
         {
           "name": {
@@ -545,7 +549,8 @@
           },
           "variant": null,
           "colorHex": "#7aff5e",
-          "available": true
+          "available": true,
+          "low": true
         },
         {
           "name": {
@@ -810,7 +815,8 @@
           "variant": null,
           "variantName": null,
           "colorHex": null,
-          "available": true
+          "available": true,
+          "low": true
         },
         {
           "name": {

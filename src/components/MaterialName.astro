@@ -1,0 +1,30 @@
+---
+// The name of a material with its details.
+import type { MaterialItem } from '../lib/core/types';
+import { known, type Text } from '../lib/text';
+import T from './T.astro';
+
+interface Props {
+  item: MaterialItem;
+  details: Text[];
+  /** Without room for the other language, where nothing stands next to it */
+  free?: boolean;
+}
+const { item, details, free } = Astro.props;
+---
+
+<span>
+  <strong>
+    <T {...(item.name.en ? item.name : known(item.name.de))} free={free} />
+  </strong>
+  {details.map((part) => (
+    <span>
+      <T {...part} free={free} />
+    </span>
+  ))}
+  {item.low && (
+    <span class="rest">
+      <T de="Wenig da" en="Running low" free />
+    </span>
+  )}
+</span>

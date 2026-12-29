@@ -95,6 +95,93 @@ test('material is found while typing', async ({ page }) => {
   await expect(search).toHaveValue('garn blau');
 });
 
+test('many colours share one row and show their name when chosen', async ({ page }) => {
+  await page.goto('/material?art=filament');
+  const fan = page.getByRole('radiogroup').first();
+  const colors = fan.getByRole('radio');
+  const chosen = page.getByRole('radio', { checked: true });
+  await expect(chosen).toHaveCount(0);
+  await fan.scrollIntoViewIfNeeded();
+  const box = (await fan.locator('.mark').last().boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 20);
+  await expect(colors.last()).toBeChecked();
+  await expect(fan.locator('label > span').last()).toBeVisible();
+  await expect(fan.locator('label > span').first()).toBeHidden();
+  // Nothing is chosen without a pointer, and the keyboard opens the row too.
+  await page.mouse.move(0, 0);
+  await expect(chosen).toHaveCount(0);
+  await colors.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(colors.nth(1)).toBeChecked();
+  await page.getByRole('link', { name: 'Filter löschen' }).click();
+  await expect(page).toHaveURL('/material');
+  await expect(chosen).toHaveCount(0);
+});
+
+test('thread hangs on a wall and tells its name', async ({ page }) => {
+  await page.goto('/material?art=stickgarn');
+  const names = page.locator('.wand label > span:visible');
+  await expect(names).toHaveCount(0);
+  await page.locator('.wand label').nth(1).hover();
+  await expect(names).toHaveCount(1);
+  // A click does not keep it once the pointer is gone, and the keyboard finds it too.
+  await page.locator('.wand label').nth(1).click();
+  await page.mouse.move(0, 0);
+  await expect(names).toHaveCount(0);
+  await page.locator('.wand input').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(names).toHaveCount(1);
+});
+
+test('a wave runs through a row, but not under the pointer', async ({ page }) => {
+  await page.goto('/material?art=stickgarn');
+  const fan = page.getByRole('radiogroup').first();
+  const moving = fan.locator('li[style*="--welle"]');
+  await fan.scrollIntoViewIfNeeded();
+  await expect(moving.first()).toBeAttached({ timeout: 20_000 });
+  await fan.locator('label').first().hover();
+  await expect(moving).toHaveCount(0);
+});
+
+test('what runs low is marked', async ({ page }) => {
+  await page.goto('/material?art=stickgarn');
+  const group = page.locator('.matliste > div');
+  await expect(group.locator('.hinfahren').getByText('Nur noch wenig da')).toBeVisible();
+  await expect(group.getByText('Wenig da', { exact: true })).toHaveCount(1);
+  await page.goto('/material?art=stickgarn&farbe=gruen');
+  await expect(page.locator('.benannt li', { hasText: 'Mint' })).toContainText('Wenig da');
+  await expect(page.locator('.benannt li', { hasText: 'Oliv' })).not.toContainText('Wenig da');
+});
+
+test('filters go together, and a colour finds all its shades', async ({ page }) => {
+  await page.goto('/material');
+  const filters = page.getByRole('group', { name: 'Material filtern' });
+  await filters.locator('summary', { hasText: 'Farbe' }).click();
+  await filters.getByRole('link', { name: /^Grün/ }).click();
+  await expect(page).toHaveURL('/material?farbe=gruen');
+  await expect(filters.locator('[open]')).toHaveCount(0);
+  await filters.locator('summary', { hasText: 'Material' }).click();
+  await filters.getByRole('link', { name: /^Stickgarn/ }).click();
+  await expect(page).toHaveURL('/material?art=stickgarn&farbe=gruen');
+  for (const name of ['Grün', 'Dunkelgrün', 'Mint', 'Oliv'])
+    await expect(page.locator('.matliste li').getByText(name, { exact: true })).toBeAttached();
+  await expect(page.locator('.matliste li').getByText('Rot', { exact: true })).toHaveCount(0);
+  await filters.getByRole('link', { name: 'Filter löschen' }).click();
+  await filters.locator('summary', { hasText: 'Material' }).click();
+  await filters.getByRole('link', { name: /^PLA/ }).click();
+  await expect(page).toHaveURL('/material?art=filament&sorte=PLA');
+  await expect(page.locator('.matliste h3')).toHaveCount(1);
+});
+
+test('every group with colours says how to see their names', async ({ page }) => {
+  await page.goto('/material');
+  for (const name of ['Filament', 'Stickgarn', 'Folien']) {
+    const group = page.locator('.matliste > div', { has: page.getByRole('heading', { name, exact: true }) });
+    await expect(group.getByText('Fahr über die Farben, um ihre Namen zu sehen')).toBeVisible();
+    await expect(group.getByRole('radio').first()).toBeAttached();
+  }
+});
+
 test('posts show their text and pictures from this website only', async ({ page }) => {
   const elsewhere: string[] = [];
   page.on('request', (request) => {

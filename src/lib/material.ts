@@ -3,6 +3,7 @@ import list from '../data/material-groups.json';
 import type { CoreMaterialGroup, MaterialItem } from './core/types';
 import type { Device } from './devices';
 import { both } from './events';
+import { partDrawing } from './parts';
 import { join, untranslated, type Text } from './text';
 
 /** How the entries of a group are drawn */
@@ -20,9 +21,11 @@ export interface MaterialGroup extends GroupTexts {
 /** The groups of the page "Material" in their order. Staff choose in Core which material belongs to which. */
 export const materialGroups = list as GroupTexts[];
 
-/** Adds the texts to the groups of Core that have material, even if all of it is out. One that this website does not have comes last, under its name in Core. */
+/** Adds the texts to the groups of Core that have material. What is out is not shown until it is back. One that this website does not have comes last, under its name in Core. */
 export function withTexts(all: CoreMaterialGroup[]): MaterialGroup[] {
-  const groups = all.filter((group) => group.items.length);
+  const groups = all
+    .map((group) => ({ ...group, items: group.items.filter((item) => item.available) }))
+    .filter((group) => group.items.length);
   const own = materialGroups.flatMap((texts) => {
     const group = groups.find((item) => item.slug === texts.slug);
     return group ? [{ ...texts, items: group.items }] : [];
@@ -89,8 +92,6 @@ export function kindOf(item: Pick<MaterialItem, 'type' | 'variant' | 'typeName' 
 export interface KindView {
   name: Text | null;
   hint: Text | null;
-  /** Few items take only as many columns, so several kinds stand side by side */
-  columns: number | null;
   items: MaterialItem[];
 }
 
@@ -119,7 +120,7 @@ const byName = (a: MaterialItem, b: MaterialItem) =>
 export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[], all = items): KindView[] {
   const kinds = all.map((item) => kindOf(item).kind);
   // Headings say nothing if every kind has only one item.
-  if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, columns: null, items }];
+  if (new Set(kinds).size === kinds.length) return [{ name: null, hint: null, items }];
   const order = [...new Set(kinds)];
   // What has no kind comes last.
   const rank = (kind: string) => (kind ? order.indexOf(kind) : order.length);
@@ -128,20 +129,24 @@ export function byKind(group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[
     .map(([kind, list]) => ({
       name: kind ? kindOf(list[0]!).name : null,
       hint: KINDS[kind]?.hint ?? null,
-      columns: kind && list.length <= 6 ? Math.max(2, list.length) : null,
-      items: [...list].sort(
-        (a, b) =>
-          Number(b.available) - Number(a.available) ||
-          (group.shape === 'part' ? 0 : byColor(a.colorHex, b.colorHex)) ||
-          byName(a, b),
-      ),
+      items: [...list].sort((a, b) => (group.shape === 'part' ? 0 : byColor(a.colorHex, b.colorHex)) || byName(a, b)),
     }));
 }
 
-/** Kinds of which something is there, for the overview. */
+/** Spools of a kind overlap in one row that shows the name of the chosen one. A single one stands with its name. */
+export const isFan = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
+  group.shape === 'spool' && items.length > 1;
+
+/** Whether several parts have the same drawing, such as chains, so that one of them is enough. */
+export const isAlike = (group: Pick<MaterialGroup, 'shape'>, items: MaterialItem[]): boolean =>
+  group.shape === 'part' &&
+  items.length > 1 &&
+  new Set(items.map((item) => partDrawing(item.name.de, item.typeName?.de ?? item.type).join())).size === 1;
+
+/** The kinds of a group, for the overview. */
 export function kindNames(group: MaterialGroup): Text | null {
   const names = byKind(group, group.items)
-    .filter((kind) => kind.name && kind.items.some((item) => item.available))
+    .filter((kind) => kind.name)
     .map((kind) => kind.name!);
   return names.length ? join(names, '\u00a0· ') : null;
 }
@@ -149,7 +154,7 @@ export function kindNames(group: MaterialGroup): Text | null {
 /** Every colour that is there once: white to black first, then around the colour wheel. */
 export function colorsOf(group: MaterialGroup): string[] {
   if (group.shape === 'part') return [];
-  const there = group.items.filter((item) => item.available && /^#[0-9a-f]{6}/i.test(item.colorHex ?? ''));
+  const there = group.items.filter((item) => /^#[0-9a-f]{6}/i.test(item.colorHex ?? ''));
   return [...new Set(there.map((item) => item.colorHex!.slice(0, 7).toLowerCase()))].sort(byColor);
 }
 

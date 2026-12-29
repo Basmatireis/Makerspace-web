@@ -61,6 +61,7 @@ Some things on the website follow from names in Core:
 - The colour of a material decides under which colours the filter lists it (`src/lib/colors.ts`), so green finds every shade of green. A colour in its German name counts too, and so do colours typed into the search.
 - The status of a machine shows on its device. Staff choose the device on the page of the machine in Core. The start page lists the machines of devices with `home` in `src/data/devices.json`. If every machine for a competency is down, the calendar does not count those days for it.
 - A device whose kind contains "Mit Termin" gets a button to ask for an appointment instead of the next Open Day.
+- The button with the next Open Day on a device opens the calendar with the competency that needs the device, and names the first date with someone there for it. The names of the competencies decide which one fits (`usesDevice` in `src/lib/site.ts`). A device without one opens the whole calendar.
 - A competency shows the icon and drawing chosen in Core. Without a choice, or with an older Core, its name in German or English chooses both (`src/lib/site.ts`). The name also says which devices it needs, or the drawing if the website does not know the name. The calendar lists every competency that Core allows on the website, also without a date.
 
 ### What belongs to this website

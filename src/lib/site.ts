@@ -69,10 +69,12 @@ const ICONS: Record<string, string> = {
   scanner: 'scan',
   drill: 'bohren',
 };
+/** The drawing staff chose for a competency. */
+export const drawingOf = ({ drawing }: Competency): string | undefined => DRAWINGS[drawing ?? ''];
 /** What staff chose for a competency, else what fits its name. */
-function lookOf({ label, icon, drawing }: Competency) {
-  const area = areaOf(label);
-  return { icon: ICONS[icon ?? ''] ?? area.icon, model: DRAWINGS[drawing ?? ''] ?? area.model };
+function lookOf(item: Competency) {
+  const area = areaOf(item.label);
+  return { icon: ICONS[item.icon ?? ''] ?? area.icon, model: drawingOf(item) ?? area.model };
 }
 
 /** The competencies of an Open Day in the order of the list. */

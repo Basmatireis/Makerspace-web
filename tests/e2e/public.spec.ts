@@ -61,6 +61,13 @@ test('the calendar answers when help for an area is there', async ({ page }) => 
   await expect(page.locator('.kwo')).toHaveCount(0);
 });
 
+test('a device opens the calendar with what it is for', async ({ page }) => {
+  await page.goto('/geraete/brother-pr1055x');
+  await page.getByRole('link', { name: 'Passender Open Day: Di 12.1.' }).click();
+  await expect(page).toHaveURL('/kalender?was=sticken');
+  await expect(page.locator('.kantw')).toContainText('Di 12. Jänner');
+});
+
 test('the calendar lists areas nobody is planned for', async ({ page }) => {
   await page.goto('/kalender');
   await page.getByRole('group', { name: 'Was hast du vor?' }).getByRole('link', { name: 'Siebdruck' }).click();

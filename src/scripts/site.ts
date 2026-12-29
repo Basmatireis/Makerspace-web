@@ -319,9 +319,9 @@ const waiting = document.querySelector<HTMLElement>('[data-wait]');
 if (waiting) {
   let busy = false;
   const ask = async () => {
-    if (busy || !waiting.isConnected) return;
+    if (busy || !waiting.isConnected || !waiting.dataset.wait) return;
     busy = true;
-    const answer = await fetch(waiting.dataset.wait!, { method: 'POST' }).catch(() => null);
+    const answer = await fetch(waiting.dataset.wait, { method: 'POST' }).catch(() => null);
     if (answer?.status === 200) location.replace(((await answer.json()) as { to: string }).to);
     else if (answer?.status === 410) location.replace(waiting.dataset.late!);
     else busy = false;

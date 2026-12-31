@@ -2,6 +2,7 @@ import type { APIContext, AstroCookies, AstroGlobal } from 'astro';
 import { call } from '../core/call';
 import { CoreError } from '../core/public';
 import { href } from '../routes';
+import type { Lang } from '../text';
 import { dropSession, isAccountPath, readRequest, readSession, rememberReturn, writeSession } from './cookie';
 import type {
   Costs,
@@ -30,8 +31,8 @@ async function post(path: string, body: Record<string, string | null | undefined
 }
 
 /** Asks Core to mail a link. Core answers the same whether there is an account or not. */
-export async function requestLink(email: string, device?: string): Promise<SignInRequest> {
-  const response = await post('/website-account/sign-in-links', { email, device });
+export async function requestLink(email: string, language: Lang, device?: string): Promise<SignInRequest> {
+  const response = await post('/website-account/sign-in-links', { email, language, device });
   if (!response) throw new CoreError(400, '/website-account/sign-in-links');
   return (await response.json()) as SignInRequest;
 }

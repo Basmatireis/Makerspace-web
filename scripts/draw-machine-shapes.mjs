@@ -69,7 +69,7 @@ const THINNEST = 0.5; // lines below this width are left out
 const GAP = 12; // pixels between a surface and a line that ends at it
 
 const root = new URL('../', import.meta.url);
-const limit = 'Math.min(3,devicePixelRatio||1)';
+const limit = 'Math.min(3,globalThis.devicePixelRatio||1)';
 const drawings = readFileSync(new URL('src/scripts/machines/drawings.js', root), 'utf8');
 const things = readFileSync(new URL('scripts/pattern-things.js', root), 'utf8');
 const end = 'return{kacheln,';

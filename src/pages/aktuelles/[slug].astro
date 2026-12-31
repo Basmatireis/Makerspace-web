@@ -17,7 +17,7 @@ if (!post) return Astro.rewrite('/404');
 const link = post.linkUrl && post.linkLabel ? safeLink(post.linkUrl, lang) : null;
 ---
 
-<Page title={post.title} description={post.summary} image={post.coverImage ?? post.bannerImage} section="/aktuelles">
+<Page title={post.title} description={post.summary} section="/aktuelles">
   <article>
     <header class:list={['banner', 'farbig', 'bild']} style={onColor(post.color)}>
       {/* The cover is for the overview only, so it does not keep the pattern away here. */}

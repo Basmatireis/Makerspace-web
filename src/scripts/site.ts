@@ -260,6 +260,31 @@ document.addEventListener('submit', (event) => {
   void navigate(searchOf(form), 'replace');
 });
 
+// ---------- Copy a link; where the browser refuses, the link itself appears
+let copied = 0;
+document.addEventListener('click', async (event) => {
+  const button = event.target instanceof Element && event.target.closest('[data-copy] button');
+  if (!button) return;
+  const box = button.closest<HTMLElement>('[data-copy]')!;
+  const link = box.querySelector('a')!;
+  const label = button.querySelector('span')!;
+  box.dataset.label ??= label.textContent;
+  try {
+    // Missing on pages without https.
+    await navigator.clipboard.writeText(link.href);
+    label.textContent = box.dataset.done!;
+    clearTimeout(copied);
+    copied = window.setTimeout(() => (label.textContent = box.dataset.label!), 3000);
+  } catch {
+    const note = box.querySelector('p')!;
+    note.hidden = false;
+    note.textContent = box.dataset.failed!;
+    link.textContent = link.href;
+    box.classList.add('offen');
+    link.focus();
+  }
+});
+
 // ---------- Lists of the filters close like menus
 const closeLists = (except?: Element | null) => {
   for (const list of document.querySelectorAll<HTMLDetailsElement>('.auswahl [open]'))

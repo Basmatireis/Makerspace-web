@@ -574,8 +574,28 @@ function schicht(p,t){const T=[],H=62,da=spanne(t,.3,1.5,14.4,15.6),x=mix(142,11
   schrift(f,'OPEN',62,57,20);linie([[42,36],[80,36]].map(e=>f(...e)),INK,1.2);linie([[71,44],[80,36],[71,28]].map(e=>f(...e)),INK,1.2)}));
  return{T}}
 
+// Not on a page: for the picture of shared links to the events (src/lib/share)
+// An event: a stall with a striped awning, where printed mugs go over the counter
+function stand(p,t){const T=[],H=58,B=104,V=44,R=-62,O=204,U=164,q=(x,k,d=0)=>pr(x,mix(R-6,V+26,k),mix(O,U,k)+d);
+ for(const x of[-B,B-6])T.push(kasten(x,R,0,x+6,R+6,O-4,HELL),kasten(x,V-6,0,x+6,V,U+14,HELL));
+ T.push(kasten(-B+8,V-34,0,B-8,V-2,H-5,HELL,dz=>{const f=(x,z)=>pr(x,V-2,z+dz);poly(f,rund(-88,9,14,46,4),1);for(let i=0;i<2;i++)poly(f,rund(24+i*34,9,52+i*34,46,3),.8);schrift(f,'MAKERSPACE',-37,22,13.5)}),kasten(-B-2,V-38,H-5,B+2,V+4,H,HELL));
+ // Behind the counter
+ T.push(person(-46,-26,{h:hopser(t,2)}),person(38,-26));
+ // On it: mugs with a print, a pile of them and a tin for the money
+ const tasse=(x,y,z=H)=>T.push(mit(zyl(x,y,8.5,z,z+18,HELL),()=>{poly((u,v)=>pr(u,y+8,v),kreis(x+2,z+8,3.6,14),.8)}),quad([x+8.5,y-1,z,x+16,y+1,z+18],()=>{const f=(u,v)=>pr(u,y,v);linie([[x+8,z+14],[x+14,z+14],[x+15.5,z+9],[x+13,z+4.5],[x+8,z+4]].map(e=>f(...e)),INK,1.2)}));
+ tasse(-84,V-14);tasse(-60,V-14);tasse(-72,V-14,H+18);tasse(4,V-14);
+ T.push(kasten(52,V-30,H,88,V-8,H+16,HELL,dz=>{const f=(x,z)=>pr(x,V-8,z+dz);schrift(f,'€',70,H+3,10)}));
+ // The awning: stripes, a scalloped edge in front
+ const n=8,w=(2*B+20)/n,A=-B-10;T.push(quad([A,R-6,U-14,A+n*w,V+27,O+3],()=>{
+  for(let i=0;i<n;i++){const a=A+i*w,b=a+w,P=[q(a,0),q(b,0),q(b,1),q(a,1)];flaeche(P,HELL);if(i%2)satt(P,.9);
+   const bogen=[q(a,1),q(b,1),...Array.from({length:11},(_,j)=>{const v=j/10*Math.PI;return q((a+b)/2+w/2*Math.cos(v),1,-8-8*Math.sin(v))})];flaeche(bogen,HELL);if(i%2)satt(bogen,.9)}
+  flaeche([q(A+n*w,0),q(A+n*w,1),q(A+n*w,1,-8)],HELL)}));
+ // Guests
+ T.push(person(150,40,{h:hopser(t,5)}),person(-150,54),blase(-150,54,114,1,f=>{const h=Array.from({length:36},(_,i)=>{const a=i*Math.PI/18;return f(.92*16*Math.sin(a)**3,.92*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)))});satt(h)}));
+ return{T}}
+
 // [Modell(p,t), Drehung, Standbild-Zeit]; bei großen Modellen läuft t weiter
-const KACHEL={fraese:[fraese,-.1,.8],drucker:[drucker,0,.8],laser:[laser,0,.55],sticken:[sticken,0,.8],scanner:[scanner,0,.8],messgeraet:[messgeraet,.1],fahrrad:[fahrrad,-.33],bohrer:[bohrschrauber,-.2],h2d:[h2d,-.38,.8,.4],x1c:[x1c,-.38,.7,.4],core:[coreone,-.33,.7,.36],einscan:[einscan,.12,.4],muse:[muse,-.36,.85],folie:[schneideplotter,-.36,.8],uv:[e1,-.3,.75],subli:[scf100,-.42,.85],pr1055x:[pr1055x,-.42,.85,.46],sieb:[karussell,-.36,0,.52],werkbank:[werkbank,-.42,.6,.5],montage:[montagerad,-.33],bohrmaschine:[staenderbohrer,-.3,.1,.5],drehbank:[drehbank,-.42,.9,.48],minimill:[minimill,-.44,.7,.36],sitzung:[sitzung,-.4,.62,.5],einschulung:[einschulung,-.5,.52,.42],schicht:[schicht,-.42,.62,.46]};
+const KACHEL={fraese:[fraese,-.1,.8],drucker:[drucker,0,.8],laser:[laser,0,.55],sticken:[sticken,0,.8],scanner:[scanner,0,.8],messgeraet:[messgeraet,.1],fahrrad:[fahrrad,-.33],bohrer:[bohrschrauber,-.2],h2d:[h2d,-.38,.8,.4],x1c:[x1c,-.38,.7,.4],core:[coreone,-.33,.7,.36],einscan:[einscan,.12,.4],muse:[muse,-.36,.85],folie:[schneideplotter,-.36,.8],uv:[e1,-.3,.75],subli:[scf100,-.42,.85],pr1055x:[pr1055x,-.42,.85,.46],sieb:[karussell,-.36,0,.52],werkbank:[werkbank,-.42,.6,.5],montage:[montagerad,-.33],bohrmaschine:[staenderbohrer,-.3,.1,.5],drehbank:[drehbank,-.42,.9,.48],minimill:[minimill,-.44,.7,.36],sitzung:[sitzung,-.4,.62,.5],einschulung:[einschulung,-.5,.52,.42],schicht:[schicht,-.42,.62,.46],stand:[stand,-.32,0,.42]};
 function kachel(cv,dreh=0,t=null){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(3,globalThis.devicePixelRatio||1),k=cv._nun||cv.dataset.m;if(!w||!h||!KACHEL[k])return;const[f,y0,p0=0,nk=NICK]=KACHEL[k],modell=v=>f(kl(v/JOB),v),ruhe=p0*JOB;
  cv.width=Math.round(w*d);cv.height=Math.round(h*d);c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.lineJoin=c.lineCap='round';{const f=cv.dataset.farbe||VIO,n={[INK]:'--ink',[VIO]:'--vtext'}[f];L=n&&getComputedStyle(cv).getPropertyValue(n).trim()||f}DICK=cv.hasAttribute('data-gross')?1.35:1;neig(nk);
  try{const dreher=v=>{yaw=.785+v;sy=Math.sin(yaw);cy=Math.cos(yaw)};

@@ -35,7 +35,7 @@ const PAGES: Record<string, { title: Text; ground: string; text: string; model: 
     model: 'drucker',
   },
   '/kalender': { title: { de: 'Open Days', en: 'Open Days' }, ground: '#b9b6de', text: INK, model: 'schicht' },
-  '/events': { title: { de: 'Events', en: 'Events' }, ground: '#e87724', text: INK, model: 'sitzung' },
+  '/events': { title: { de: 'Events', en: 'Events' }, ground: '#e87724', text: INK, model: 'stand' },
   '/geraete': { title: { de: 'Alle Geräte', en: 'All equipment' }, ground: '#534ea6', text: WHITE, model: 'muse' },
   '/material': {
     title: { de: 'Material', en: 'Materials' },

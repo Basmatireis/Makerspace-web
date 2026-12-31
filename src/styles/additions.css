@@ -1727,6 +1727,15 @@ main a.evk.auf:hover {
 .evfo .button.gross {
   width: 100%;
 }
+/* Copying the link needs scripts; the link itself shows without them or when copying failed. */
+.js .evkop:not(.offen) a,
+.evkop.offen button,
+html:not(.js) .evkop button {
+  display: none;
+}
+.evkop a {
+  overflow-wrap: anywhere;
+}
 .evfo .feld input {
   color: var(--ink);
 }

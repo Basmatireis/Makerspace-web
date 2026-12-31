@@ -56,7 +56,8 @@ test('the overview and the page of an event have their own banner', async ({ pag
   await expect(page.locator('.evhero > div')).toHaveCSS('background-color', 'rgb(112, 217, 214)');
 });
 
-test('a visitor signs up with a code and cancels with the private link', async ({ page }) => {
+test('a visitor signs up with a code and cancels with the private link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(event(3));
   await expect(page.locator('main')).toContainText('3 Plätze frei');
   await page.getByRole('link', { name: 'Platz sichern' }).click();
@@ -74,10 +75,19 @@ test('a visitor signs up with a code and cancels with the private link', async (
   await page.getByRole('button', { name: 'Platz sichern' }).click();
   await expect(page.getByRole('heading', { name: 'Du bist dabei' })).toBeVisible();
   await expect(page.locator('#platz')).toContainText('Wir haben dir eine E-Mail mit allen Infos geschickt.');
-  const link = await page.getByRole('link', { name: 'Dein privater Link zum Absagen' }).getAttribute('href');
+  // The link is copied, not opened. Where copying is not possible, it is shown.
+  await page.getByRole('button', { name: 'Link zum Absagen kopieren' }).click();
+  await expect(page.getByRole('button', { name: 'Link kopiert' })).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/^http:\/\/localhost:\d+\/events\/absagen#token=/);
+  const copy = page.getByRole('button', { name: 'Link zum Absagen kopieren' });
+  await expect(copy).toBeVisible();
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await copy.click();
+  await expect(page.getByRole('link', { name: link })).toBeVisible();
   await page.goto(event(3));
   await expect(page.locator('main')).toContainText('2 Plätze frei');
-  await page.goto(link!);
+  await page.goto(link);
   await page.getByRole('button', { name: 'Platz absagen' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Abgesagt');
   await page.goto(event(3));

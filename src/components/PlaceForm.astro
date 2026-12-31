@@ -39,9 +39,20 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
                 />
               )}
             </p>
-            <a class="link" href={href(lang, cancelPath)}>
-              <T de="Dein privater Link zum Absagen" en="Your private link to cancel" />
-            </a>
+            <div
+              class="evkop"
+              data-copy
+              data-done={say('Link kopiert', 'Link copied')}
+              data-failed={say('Kopieren ging nicht. Hier ist dein Link:', 'Copying failed. Here is your link:')}
+            >
+              <button type="button" class="link">
+                <span aria-live="polite">{say('Link zum Absagen kopieren', 'Copy the link to cancel')}</span>
+              </button>
+              <p hidden role="alert" />
+              <a class="link" href={href(lang, cancelPath)}>
+                {say('Dein privater Link zum Absagen', 'Your private link to cancel')}
+              </a>
+            </div>
           </>
         ) : account ? (
           <p>

@@ -273,3 +273,18 @@ test('the drawing of an area turns with the mouse and goes back', async ({ page 
   await page.mouse.move(0, 0);
   await expect.poll(drawing).toBe(still);
 });
+
+test('a shared link shows a picture and the date of the event', async ({ page }) => {
+  const meta = (name: string) => page.locator(`meta[property="og:${name}"]`).getAttribute('content');
+  await page.goto('/events');
+  await page.goto((await page.locator('a.evf', { hasText: 'Repair-Café' }).first().getAttribute('href'))!);
+  expect(await meta('title')).toBe('Repair-Café');
+  expect(await meta('description')).toMatch(/^Mi 13\. Jänner, 17–20 Uhr/);
+  const picture = await page.request.get((await meta('image'))!);
+  expect(picture.headers()['content-type']).toBe('image/jpeg');
+  expect((await picture.body()).length).toBeLessThan(600_000);
+  // The account has no picture of its own and tells nothing in it.
+  await page.goto('/anmelden');
+  expect(await meta('image')).toContain('/vorschau/de/start.jpg');
+  expect((await page.request.get('/vorschau/de/events/nichts.jpg')).status()).toBe(404);
+});

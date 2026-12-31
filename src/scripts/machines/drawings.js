@@ -1,4 +1,4 @@
-// Ported from the design prototype. Kept as drawn there, only the imports and exports changed.
+// Ported from the design prototype. Kept as drawn there, only the imports and exports changed, and that it loads without a browser too.
 // Fünf Maschinen als echte 3D-Modelle, schräg von oben auf eine 2D-Fläche projiziert.
 // Jedes Teil ist ein Körper mit einem Quader als Grenze; daraus ergibt sich die Zeichenreihenfolge.
 export const Maschinen = (() => {
@@ -576,7 +576,7 @@ function schicht(p,t){const T=[],H=62,da=spanne(t,.3,1.5,14.4,15.6),x=mix(142,11
 
 // [Modell(p,t), Drehung, Standbild-Zeit]; bei großen Modellen läuft t weiter
 const KACHEL={fraese:[fraese,-.1,.8],drucker:[drucker,0,.8],laser:[laser,0,.55],sticken:[sticken,0,.8],scanner:[scanner,0,.8],messgeraet:[messgeraet,.1],fahrrad:[fahrrad,-.33],bohrer:[bohrschrauber,-.2],h2d:[h2d,-.38,.8,.4],x1c:[x1c,-.38,.7,.4],core:[coreone,-.33,.7,.36],einscan:[einscan,.12,.4],muse:[muse,-.36,.85],folie:[schneideplotter,-.36,.8],uv:[e1,-.3,.75],subli:[scf100,-.42,.85],pr1055x:[pr1055x,-.42,.85,.46],sieb:[karussell,-.36,0,.52],werkbank:[werkbank,-.42,.6,.5],montage:[montagerad,-.33],bohrmaschine:[staenderbohrer,-.3,.1,.5],drehbank:[drehbank,-.42,.9,.48],minimill:[minimill,-.44,.7,.36],sitzung:[sitzung,-.4,.62,.5],einschulung:[einschulung,-.5,.52,.42],schicht:[schicht,-.42,.62,.46]};
-function kachel(cv,dreh=0,t=null){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(3,devicePixelRatio||1),k=cv._nun||cv.dataset.m;if(!w||!h||!KACHEL[k])return;const[f,y0,p0=0,nk=NICK]=KACHEL[k],modell=v=>f(kl(v/JOB),v),ruhe=p0*JOB;
+function kachel(cv,dreh=0,t=null){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(3,globalThis.devicePixelRatio||1),k=cv._nun||cv.dataset.m;if(!w||!h||!KACHEL[k])return;const[f,y0,p0=0,nk=NICK]=KACHEL[k],modell=v=>f(kl(v/JOB),v),ruhe=p0*JOB;
  cv.width=Math.round(w*d);cv.height=Math.round(h*d);c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.lineJoin=c.lineCap='round';{const f=cv.dataset.farbe||VIO,n={[INK]:'--ink',[VIO]:'--vtext'}[f];L=n&&getComputedStyle(cv).getPropertyValue(n).trim()||f}DICK=cv.hasAttribute('data-gross')?1.35:1;neig(nk);
  try{const dreher=v=>{yaw=.785+v;sy=Math.sin(yaw);cy=Math.cos(yaw)};
   // Größe und Mitte aus der Ruhelage, damit beim Arbeiten nichts springt; beim Drehen rückt das Bild nach, damit nichts abgeschnitten wird
@@ -620,7 +620,7 @@ function zeichne(cv,m,t,dreh,ein){const w=cv.clientWidth,h=cv.clientHeight,d=Mat
  c.globalAlpha=1;if(ein>=1)o.ueber?.()}
 
 // Ablauf: eine Maschine arbeitet, zeigt kurz das Ergebnis, dann kommt die nächste
-let cv=null,m=0,t=0,ein=0,pause=false,zieh=null,dreh=0,letzt=0,weg=0,roh=0;const ruhig=matchMedia('(prefers-reduced-motion: reduce)');
+let cv=null,m=0,t=0,ein=0,pause=false,zieh=null,dreh=0,letzt=0,weg=0,roh=0;const ruhig=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')??{matches:true};
 function takt(z){roh=0;if(!cv?.isConnected){cv=null;return}const dt=Math.min(.05,(z-letzt)/1000||0);letzt=z;const still=pause||ruhig.matches;
  if(!still){ein=Math.min(1,ein+dt/1.1);if(ein>=1)t+=dt;if(t>JOB+HALT){m=(m+1)%M.length;t=0;ein=0}}
  if(zieh===null)dreh*=Math.pow(.25,dt);

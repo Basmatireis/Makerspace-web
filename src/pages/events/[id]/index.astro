@@ -12,7 +12,7 @@ import type { PublicEvent } from '../../../lib/core/types';
 import { cancelOwn, ownSignups, signUp } from '../../../lib/event-signup';
 import { allPlaces, longestWord, modelOf, paragraphs, shortText, viewEvent } from '../../../lib/events';
 import { href } from '../../../lib/routes';
-import type { Text } from '../../../lib/text';
+import { join, type Text } from '../../../lib/text';
 
 const { lang } = Astro.locals;
 const l = (path: string) => href(lang, path);
@@ -53,6 +53,20 @@ if (signup?.account && (signup.signedIn || signup.step === 'done')) own = await 
 const mine = mineOf();
 const formFor = (placeId: string | undefined) => (signup && signup.place.id === placeId ? signup : null);
 
+// Messengers show it below the title, so it starts with what people need to know.
+const facts =
+  view &&
+  join(
+    [
+      ...(view.cancelled ? [{ de: 'Abgesagt', en: 'Cancelled' }] : []),
+      ...(view.when ? [view.when.date, view.when.time] : []),
+      ...(view.location ? [view.location] : []),
+    ],
+    ', ',
+  );
+const short = view && shortText(view.text);
+const summary = facts?.de ? (short ? join([facts, short], '. ') : facts) : (short ?? undefined);
+
 const colors = event && eventColors(event.color);
 // The image fills the head of the page behind the text when Core has a text colour for it.
 const hex = (color: string | null | undefined) => (/^#[0-9a-f]{6}$/i.test(color ?? '') ? color : null);
@@ -76,12 +90,7 @@ const texts = (text: Text) => {
     <Unavailable title={{ de: 'Events', en: 'Events' }} />
   </Page>
 ) : (
-  <Page
-    title={view.title}
-    description={shortText(view.text) ?? undefined}
-    section="/events"
-    hidden={Astro.url.search !== ''}
-  >
+  <Page title={view.title} description={summary} section="/events" hidden={Astro.url.search !== ''}>
     <article>
       <header
         class:list={['evf evhero', textColor && 'evvoll']}

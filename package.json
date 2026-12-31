@@ -22,8 +22,11 @@
     "@fontsource/jetbrains-mono": "5.3.1",
     "@fontsource/sofia-sans": "5.3.1",
     "@fontsource/sofia-sans-extra-condensed": "5.3.1",
+    "@jsquash/webp": "1.5.0",
+    "@resvg/resvg-wasm": "2.6.2",
     "astro": "7.5.3",
     "earcut": "3.3.0",
+    "jpeg-js": "0.4.4",
     "marked": "18.4.4"
   },
   "devDependencies": {

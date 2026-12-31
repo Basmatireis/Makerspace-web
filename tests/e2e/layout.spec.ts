@@ -66,6 +66,14 @@ test('boxes fill every row, whatever their number', async ({ page }) => {
   }
 });
 
+test('the next Open Day leads to its day on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto('/kalender');
+  await page.getByText('16–19 Uhr').first().click();
+  await expect(page).toHaveURL(/tag=2027-01-07/);
+  await expect(page.locator('#t-2027-01-07')).toBeInViewport();
+});
+
 test('the page for signing in keeps its size from step to step', async ({ page, isMobile }) => {
   test.skip(isMobile);
   for (const width of [900, 1280, 1720]) {

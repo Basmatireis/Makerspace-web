@@ -8,7 +8,6 @@ import webpWasm from '@jsquash/webp/codec/dec/webp_dec.wasm?url&inline';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm?url&inline';
 import jpeg from 'jpeg-js';
-import logo from '../../../public/images/logo.png?inline';
 import { config } from '../config';
 import { patternTile, TILE } from '../pattern';
 import { site } from '../site';
@@ -21,6 +20,11 @@ const PAD = 60;
 /** Where the text ends and the drawing or image begins */
 const SPLIT = 690;
 const LOGO = 72;
+/** The faces of the logo in one colour, because its violet and orange get lost on grounds like them; box 436 by 485 */
+const LOGO_FACES =
+  '<path opacity=".72" d="M136 0 0 485 136 377z"/><path d="M136 0V377L217 442V262z"/>' +
+  '<path opacity=".45" d="M136 377 0 485H164L217 442z"/><path opacity=".72" d="M300 0 217 262V442L300 377z"/>' +
+  '<path d="M300 0V377L436 485z"/><path opacity=".45" d="M300 377 164 485H436z"/>';
 /** Phones show the picture at about a third of its size, so nothing on it is small. */
 const ABOVE = 40;
 const TITLE = { largest: 190, smallest: 64, line: 0.9 };
@@ -169,10 +173,8 @@ export async function drawCard(card: Card): Promise<Buffer> {
           `<text x="${PAD}" y="${(top + size * (CAPITAL + i * lineHeight)).toFixed(1)}" ${DISPLAY} font-size="${size}">${escape(line)}</text>`,
       )
       .join('') +
-    `<text x="${PAD + LOGO + 22}" y="${HEIGHT - PAD - 16}" ${DISPLAY} font-size="50">${escape(site.name.toUpperCase())}</text></g>` +
-    // The logo has violet and orange in it, so it stands on white on every ground.
-    `<path fill="#fff" d="M${PAD} ${HEIGHT - PAD - LOGO}h${LOGO}v${LOGO}h-${LOGO}z"/>` +
-    `<image x="${PAD + 9}" y="${HEIGHT - PAD - LOGO + 8}" height="${LOGO - 16}" width="${LOGO - 18}" href="${logo}"/></svg>`;
+    `<g transform="translate(${PAD} ${HEIGHT - PAD - LOGO}) scale(${LOGO / 485})">${LOGO_FACES}</g>` +
+    `<text x="${PAD + LOGO + 12}" y="${HEIGHT - PAD - 16}" ${DISPLAY} font-size="50">${escape(site.name.toUpperCase())}</text></g></svg>`;
   const drawn = new Resvg(svg, { font });
   const image = drawn.render();
   try {

@@ -44,7 +44,7 @@ if (Astro.request.method === 'POST') {
     };
   } else {
     try {
-      const request = await requestLink(email, deviceOf(Astro.request));
+      const request = await requestLink(email, lang, deviceOf(Astro.request));
       writeRequest(Astro.cookies, request.requestToken, request.expiresAt);
       return Astro.redirect(l('/anmelden?gesendet'), 303);
     } catch (error) {

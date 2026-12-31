@@ -7,7 +7,14 @@ export const quietUrl = 'http://localhost:4330';
 const server = (address: string, corePort: string, env = {}) => ({
   command: 'node scripts/with-example-core.mjs node dist/server/entry.mjs',
   url: `${address}/health`,
-  env: { HOST: '127.0.0.1', PORT: new URL(address).port, WEBSITE_URL: address, EXAMPLE_CORE_PORT: corePort, ...env },
+  env: {
+    HOST: '127.0.0.1',
+    PORT: new URL(address).port,
+    WEBSITE_URL: address,
+    EXAMPLE_CORE_PORT: corePort,
+    TRUSTED_PROXIES: '1',
+    ...env,
+  },
   reuseExistingServer: false,
 });
 

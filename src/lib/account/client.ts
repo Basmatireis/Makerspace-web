@@ -61,6 +61,31 @@ export async function finishSignIn(cookies: AstroCookies): Promise<boolean> {
   return requestToken !== null && (await signIn(cookies, { requestToken }));
 }
 
+/**
+ * Signs this browser in with the code that Core mailed for an event, if the address belongs to an account.
+ * `none`: the code is right, or an older Core does not know this; the place is then taken without an account.
+ */
+export async function signInWithEventCode(
+  cookies: AstroCookies,
+  eventId: string,
+  email: string,
+  emailCode: string,
+): Promise<'signed-in' | 'none' | 'wrong' | 'many'> {
+  const response = await call(`/website-account/events/${eventId}/sessions`, {
+    method: 'POST',
+    body: JSON.stringify({ email, emailCode }),
+  });
+  if (response.status === 201) {
+    const session = (await response.json()) as WebsiteSession;
+    writeSession(cookies, session.token, session.expiresAt);
+    return 'signed-in';
+  }
+  if (response.status === 204 || response.status === 404) return 'none';
+  if (response.status === 422) return 'wrong';
+  if (response.status === 429) return 'many';
+  throw new CoreError(response.status, 'event sign-in');
+}
+
 export class Account {
   constructor(private readonly session: string) {}
 

@@ -4,10 +4,10 @@ import { quietUrl } from '../../playwright.config';
 const event = (n: number) => `/events/${String(n).padStart(43, 'E')}`;
 const CODE = '123456';
 
-async function details(page: Page) {
+async function details(page: Page, email = 'neu@example.org') {
   await page.getByLabel('Vorname').fill('Lena');
   await page.getByLabel('Nachname').fill('Beispiel');
-  await page.getByLabel('E-Mail').fill('lena@example.org');
+  await page.getByLabel('E-Mail').fill(email);
   await page.getByRole('button', { name: 'Code schicken' }).click();
 }
 
@@ -112,6 +112,37 @@ test('with an account it takes no code, and cancelling is on the page', async ({
   await expect(page.getByRole('link', { name: 'Mithelfen: Vor dem Start, Empfang' })).toBeVisible();
 });
 
+test('the code signs in whoever has an account, and the place belongs to it', async ({ page }) => {
+  const send = async (code: string) => {
+    await page.getByLabel('Code aus der E-Mail').fill(code);
+    await page.getByRole('button', { name: 'Mithelfen' }).click();
+  };
+  const account = page.locator('#konto');
+  await page.goto(event(2));
+  await page.getByRole('link', { name: 'Mithelfen: Vor dem Start, Empfang' }).click();
+  await details(page, 'lena@example.org');
+  await send('000000');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(account).toHaveText('Anmelden');
+  await send(CODE);
+  await expect(page.locator('#platz')).toContainText('Wir haben dich angemeldet und deinen Platz dort gespeichert.');
+  await expect(page.getByRole('link', { name: 'Dein privater Link zum Absagen' })).toHaveCount(0);
+  await expect(account).toHaveText('Konto');
+  const own = page.locator('.evmein');
+  await expect(own).toContainText('Vor dem Start, Empfang');
+
+  // Signing up once more from another browser finds the same place.
+  await page.context().clearCookies();
+  await page.goto(event(2));
+  await page.getByRole('link', { name: 'Mithelfen: Vor dem Start, Empfang' }).click();
+  await details(page, 'lena@example.org');
+  await send(CODE);
+  await expect(page.getByRole('heading', { name: 'Du bist dabei' })).toBeVisible();
+  await expect(own.getByRole('listitem')).toHaveCount(1);
+  await own.getByRole('button', { name: 'Absagen' }).click();
+  await expect(own).toHaveCount(0);
+});
+
 test('the English page stays English while signing up', async ({ page }) => {
   await page.goto(`/en${event(3)}`);
   await page.getByRole('link', { name: 'Save a place' }).click();
@@ -146,7 +177,8 @@ test('an event that does not exist answers 404', async ({ page }) => {
 });
 
 test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
+  // Another visitor: the tests before used up most tries of one.
+  test.use({ javaScriptEnabled: false, extraHTTPHeaders: { 'x-forwarded-for': '192.0.2.7' } });
   test('signing up without a name, and helping with one', async ({ page }) => {
     await page.goto(event(5));
     await page.getByRole('link', { name: 'Platz sichern' }).click();

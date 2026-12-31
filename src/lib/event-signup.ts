@@ -1,6 +1,6 @@
 // Taking and giving back a place at an event: with the visitor's account, or with a code that Core mails.
 import type { AstroGlobal } from 'astro';
-import { Account, isId } from './account/client';
+import { Account, isId, signInWithEventCode } from './account/client';
 import { dropSession, readSession } from './account/cookie';
 import { clientOf, Limit } from './account/limit';
 import type { EventSignup } from './account/types';
@@ -20,6 +20,8 @@ export interface SignupState {
   anonymous: boolean;
   /** Signed in: the place is taken with the account, without a code */
   account: boolean;
+  /** The code from the mail has just signed the visitor in */
+  signedIn: boolean;
   visitor: Visitor;
   problem: Text | null;
   /** Path of the private link to cancel, with the token behind the # */
@@ -78,6 +80,8 @@ const REFUSALS: Record<string, Text> = {
   assignment_conflict: PROBLEMS.clash,
   training_missing: PROBLEMS.training,
 };
+/** The visitor has this place already */
+const OWN = ['already_registered', 'already_assigned'];
 
 // One limit for all event pages, kept as long as the server runs. Core sees only this server and cannot tell people apart.
 const limit = () => ((globalThis as { eventLimit?: Limit }).eventLimit ??= new Limit(12, 15 * 60_000));
@@ -140,6 +144,7 @@ export async function signUp(
     place,
     anonymous,
     account,
+    signedIn: false,
     step: 'details',
     visitor: { firstName: '', lastName: '', email: '' },
     problem: null,
@@ -178,6 +183,16 @@ export async function signUp(
       throw new CoreError(response.status, 'event email code');
     }
     if (!anonymous && code.length !== 6) return fail('code', 400, PROBLEMS.code);
+    if (!anonymous) {
+      const signIn = await signInWithEventCode(astro.cookies, eventId, visitor.email, code);
+      if (signIn === 'wrong') return fail('code', 400, PROBLEMS.code);
+      if (signIn === 'many') return fail('code', 429, PROBLEMS.many);
+      if (signIn === 'signed-in') {
+        // The name of the account counts, not the one in the form.
+        const signedIn = { ...state, account: true, signedIn: true, visitor: await profileOf(astro) };
+        return takeWithAccount(astro, eventId, signedIn);
+      }
+    }
     const details = anonymous ? { anonymous } : { anonymous, ...visitor, emailCode: code };
     const response = place.shiftId
       ? await json(`${base}/signups${language}`, { shiftId: place.shiftId, requirementId: place.id, ...details })
@@ -217,6 +232,11 @@ async function takeWithAccount(astro: AstroGlobal, eventId: string, state: Signu
     if (response.status === 401) return { ...state, account: false, problem: PROBLEMS.signedOut };
     if (response.status === 409 || response.status === 404) {
       const { code = '' } = (await response.json().catch(() => ({}))) as { code?: string };
+      // Taken earlier, maybe without the account: Core has just given that place to the account.
+      if (state.signedIn && OWN.includes(code)) {
+        astro.response.status = 200;
+        return { ...state, step: 'done' };
+      }
       problem = REFUSALS[code] ?? PROBLEMS.closed;
     } else console.error(`Core answered ${response.status} for an event sign-up with an account`);
   } catch (error) {

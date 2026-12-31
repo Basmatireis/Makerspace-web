@@ -9,7 +9,7 @@ interface Props {
   signup: SignupState;
 }
 const { signup } = Astro.props;
-const { place, step, anonymous, account, visitor, problem, cancelPath, mailed } = signup;
+const { place, step, anonymous, account, signedIn, visitor, problem, cancelPath, mailed } = signup;
 const { lang, path } = Astro.locals;
 const pathname = href(lang, path);
 const say = (de: string, en: string) => (lang === 'en' ? en : de);
@@ -45,6 +45,14 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
           </>
         ) : account ? (
           <p>
+            {signedIn && (
+              <>
+                <T
+                  de="Du hast schon ein Konto. Wir haben dich angemeldet und deinen Platz dort gespeichert."
+                  en="You already have an account. We signed you in and saved your place there."
+                />{' '}
+              </>
+            )}
             <T
               de="Absagen kannst du jederzeit hier auf der Seite."
               en="You can cancel here on this page at any time."
@@ -153,8 +161,8 @@ const action = `${address}${anonymous ? '&anonym' : ''}#platz`;
             <input type="hidden" name="email" value={visitor.email} />
             <p>
               <T
-                de={`Wir haben einen Code mit sechs Ziffern an ${visitor.email} geschickt. Er gilt 15 Minuten.`}
-                en={`We sent a six-digit code to ${visitor.email}. It is valid for 15 minutes.`}
+                de={`Wir haben einen Code mit sechs Ziffern an ${visitor.email} geschickt. Er gilt 15 Minuten. Wenn du schon ein Konto hast, meldet er dich auch gleich an.`}
+                en={`We sent a six-digit code to ${visitor.email}. It is valid for 15 minutes. If you already have an account, it also signs you in.`}
               />
             </p>
             <div class="feld evcode">

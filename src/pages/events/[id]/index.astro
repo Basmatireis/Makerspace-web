@@ -47,8 +47,9 @@ const signup = place?.free && !isMine(place.id) ? await signUp(Astro, id, place,
 if (signup?.step === 'done') {
   const fresh = await orNull(loadEvent(id));
   if (fresh) view = viewEvent(fresh, now());
-  if (own) own = await ownSignups(Astro);
 }
+// Also after a refusal the visitor may be signed in now.
+if (signup?.account && (signup.signedIn || signup.step === 'done')) own = await ownSignups(Astro);
 const mine = mineOf();
 const formFor = (placeId: string | undefined) => (signup && signup.place.id === placeId ? signup : null);
 

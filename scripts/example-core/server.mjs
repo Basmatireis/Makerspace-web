@@ -769,6 +769,13 @@ export function startExampleCore(port = 4400) {
         ? json(201, { token: SESSION, expiresAt: new Date(Date.now() + 864e5).toISOString() })
         : json(401, { code: 'invalid_credentials' });
     }
+    if (/^\/website-account\/events\/[\w-]{43}\/sessions$/.test(path)) {
+      const { email, emailCode } = await bodyOf(request);
+      if (emailCode !== EVENT_CODE) return json(422, { code: 'email_code_invalid' });
+      return email === profile.email
+        ? json(201, { token: SESSION, expiresAt: new Date(Date.now() + 864e5).toISOString() })
+        : json(204);
+    }
     if (request.headers.authorization !== `Bearer ${SESSION}`) return json(401, { code: 'unauthorized' });
     if (request.method === 'PUT') {
       const body = await bodyOf(request);

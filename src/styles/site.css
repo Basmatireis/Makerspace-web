@@ -648,7 +648,7 @@ figcaption > span {
   width: 24px;
   height: 24px;
 }
-.kvor a > .zs {
+.kvor :is(a, .kauf) > .zs {
   justify-items: start;
   text-align: left;
 }
@@ -1493,46 +1493,88 @@ main .kmehr .zs {
   .kwo > div:first-child p:first-child {
     font-size: 32px;
   }
+  /* The answer belongs to the dark part above it; all of it leads to the day in the calendar. */
+  .kfest {
+    padding-bottom: 6px;
+  }
   .khero {
-    grid-template-columns: minmax(0, 1fr) 108px;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    background: var(--an);
+    color: var(--antx);
   }
   .kantw {
-    padding: 18px 0 20px 20px;
+    position: static;
+    container-type: normal;
+    padding: 12px 20px 22px;
+    gap: 0;
   }
-  .kwann > span {
-    display: block;
+  .kantw:has(.kdann) {
+    padding-right: 64px;
   }
-  .kwann .uhr {
-    margin: 0;
+  .kantw h2 {
+    margin: 0 !important;
+  }
+  .kfr {
+    font:
+      600 15px/1.3 'JetBrains Mono',
+      monospace;
+    letter-spacing: 0;
+    text-transform: none;
+    margin-bottom: 5px;
   }
   .kwann {
-    font-size: min(60px, 17cqi);
+    font-size: min(36px, 9.2vw);
+    color: var(--gelb);
   }
-  .kdann,
+  .kwann > span {
+    display: inline-block;
+  }
+  .kantw > div:first-child > p {
+    margin-top: 8px;
+  }
   .kantw .kaus {
-    width: calc(100% + 88px);
-    box-sizing: border-box;
+    padding: 0 0 0 34px;
+    background: none;
   }
-  .kdann p,
-  .kdann a:nth-of-type(4) {
+  .kaus .sy {
+    left: 0;
+    top: 0;
+  }
+  .kantw:has(.kdann) > div:first-child > p:not(.kaus),
+  .kdann a:not(.voll),
+  .kbild {
     display: none;
   }
   .kdann .voll {
-    flex: 1 0 100%;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: none;
+    color: var(--gelb);
   }
-  .kdann a {
-    flex: 1 1 0;
-    padding: 0 6px;
+  .kdann .voll .zs {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .kdann .voll::after {
+    content: '';
+    position: absolute;
+    right: 26px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border: solid currentColor;
+    border-width: 0 4px 4px 0;
+    transform: translateY(-75%) rotate(45deg);
   }
   .kchips a {
     font-size: 14px;
     padding: 4px 8px;
     gap: 7px;
-  }
-  .kbild canvas {
-    inset: 14px 12px auto 0;
-    width: 96px;
-    height: 150px;
   }
   .kabo {
     grid-template-columns: minmax(0, 1fr);

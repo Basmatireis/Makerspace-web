@@ -64,7 +64,6 @@ describe('buildCalendar', () => {
     expect(open.entries.map((entry) => entry.time?.de)).toEqual(['9–12 Uhr', '16–19 Uhr']);
     const laser = buildCalendar(two, calendar, now, { ...choice, area: 'lasern' });
     expect(dayOf(laser, day).slots.map((slot) => slot.single?.de)).toEqual(['Lasern']);
-    expect(laser.answer.then.map((item) => item.label.de)).toEqual(['Di 12. Jänner']);
   });
   it('shows a break of a whole week as one row, and names it on its first day', () => {
     const view = buildCalendar(openDays, calendar, now, choice);

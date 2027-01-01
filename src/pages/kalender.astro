@@ -153,11 +153,6 @@ const feed = `${config.appUrl}/api/v1/public/open-days/calendar.ics`;
                 <a class="voll" data-soft href={to({ day: view.answer.day }, `#t-${view.answer.day}`)}>
                   <T de="Im Kalender zeigen" en="Show in calendar" />
                 </a>
-                {view.answer.then.map((item) => (
-                  <a data-soft href={to({ day: item.day }, `#t-${item.day}`)}>
-                    <T {...item.label} />
-                  </a>
-                ))}
               </div>
             )}
           </div>

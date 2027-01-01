@@ -124,7 +124,6 @@ export interface CalendarView {
     time: Text | null;
     detail: Text | null;
     count: Text | null;
-    then: { day: Day; label: Text }[];
   };
   /** The months behind "Show more", null if there are none */
   more: Text | null;
@@ -238,12 +237,6 @@ export function buildCalendar(
             en: `${matching.length} ${matching.length === 1 ? 'date' : 'dates'} until ${longDate(dayOf(coming.at(-1)!.startsAt)).en}`,
           }
         : null,
-    then: matching.slice(1, 4).map((item) => {
-      const day = dayOf(item.startsAt);
-      const twice = matching.some((other) => other !== item && dayOf(other.startsAt) === day);
-      const date = dayDate(day);
-      return { day, label: twice ? join([date, timeRange(item.startsAt, item.endsAt)], ', ') : date };
-    }),
   };
   const outage =
     chosen &&

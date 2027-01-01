@@ -21,7 +21,8 @@ export interface MachineView {
   state: Text;
   /** Class for the colour and the sign of the state */
   tone: 'frei' | 'lauf' | 'belegt' | 'pause' | 'eing' | 'wartung' | 'aus';
-  percent: number;
+  /** How far the work is, null if nobody knows or the machine does not work */
+  percent: number | null;
   progress: Text | null;
 }
 
@@ -29,6 +30,15 @@ export interface MachineView {
 export const forStartPage = (machines: Machine[]) => machines.filter((machine) => deviceOf(machine.device)?.home);
 
 export const isDown = (machine: Machine) => machine.status === 'maintenance' || machine.status === 'out_of_order';
+
+/** How far the work is and how long it still takes, from the printer or the planned time of a run entered by hand. */
+function progressOf({ progressPercent, remainingMinutes }: Machine): Pick<MachineView, 'percent' | 'progress'> {
+  const percent = progressPercent === null ? null : Math.min(100, Math.max(0, progressPercent));
+  const left = remainingMinutes ? duration(remainingMinutes) : '';
+  const parts = (share: string, rest: string) => [percent !== null && share, left && rest].filter(Boolean).join(', ');
+  const de = parts(`${percent} %`, `noch etwa ${left}`);
+  return { percent, progress: de ? { de, en: parts(`${percent}%`, `about ${left} left`) } : null };
+}
 
 export function viewMachine(machine: Machine): MachineView {
   const { name, status, state } = machine;
@@ -41,7 +51,7 @@ export function viewMachine(machine: Machine): MachineView {
           ? { de: 'In Wartung', en: 'Maintenance' }
           : { de: 'Außer Betrieb', en: 'Out of order' },
       tone: status === 'maintenance' ? 'wartung' : 'aus',
-      percent: 0,
+      percent: null,
       progress: back ? { de: `wieder ab etwa ${back.de}`, en: `back around ${back.en}` } : null,
     };
   }
@@ -49,39 +59,35 @@ export function viewMachine(machine: Machine): MachineView {
   if (status && !printing) {
     const free = status === 'available';
     if (free && machine.limited)
-      return { name, state: { de: 'Eingeschränkt', en: 'Limited use' }, tone: 'eing', percent: 0, progress: null };
+      return { name, state: { de: 'Eingeschränkt', en: 'Limited use' }, tone: 'eing', percent: null, progress: null };
+    if (!free) return { name, state: { de: 'In Verwendung', en: 'In use' }, tone: 'belegt', ...progressOf(machine) };
     return {
       name,
-      state: !free ? { de: 'In Verwendung', en: 'In use' } : state === 'finished' ? STATES.finished : STATES.idle,
-      tone: free ? 'frei' : 'belegt',
-      percent: 0,
+      state: state === 'finished' ? STATES.finished : STATES.idle,
+      tone: 'frei',
+      percent: null,
       progress: null,
     };
   }
-  const percent = printing ? Math.min(100, Math.max(0, machine.progressPercent ?? 0)) : 0;
-  const left = machine.remainingMinutes ? duration(machine.remainingMinutes) : '';
   return {
     name,
     state: STATES[state] ?? STATES.unknown,
     tone: state === 'paused' ? 'pause' : printing ? 'lauf' : ['idle', 'finished'].includes(state) ? 'frei' : 'aus',
-    percent,
-    progress: printing
-      ? left
-        ? { de: `${percent} %, noch etwa ${left}`, en: `${percent}%, about ${left} left` }
-        : { de: `${percent} %`, en: `${percent}%` }
-      : null,
+    ...(printing ? progressOf(machine) : { percent: null, progress: null }),
   };
 }
 
 /** The short state behind a device in the list, which may stand for several machines. */
-export function deviceState(machines: Machine[]): { label: Text; tone: MachineView['tone']; percent: number } | null {
+export function deviceState(
+  machines: Machine[],
+): { label: Text; tone: MachineView['tone']; percent: number | null } | null {
   if (!machines.length) return null;
   const views = machines.map(viewMachine);
   const free = views.filter((view) => view.tone === 'frei' || view.tone === 'eing').length;
   if (views.some((view) => view.tone === 'frei'))
     return {
       tone: 'frei',
-      percent: 0,
+      percent: null,
       label:
         machines.length > 1
           ? { de: `${free} von ${machines.length} frei`, en: `${free} of ${machines.length} free` }
@@ -93,9 +99,9 @@ export function deviceState(machines: Machine[]): { label: Text; tone: MachineVi
     views.find((item) => !['aus', 'wartung'].includes(item.tone)) ??
     views[0]!;
   const { tone, percent } = view;
-  if (view.tone !== 'lauf' || !view.progress)
+  if (tone !== 'lauf' || percent === null)
     return { tone, percent, label: tone === 'pause' ? { de: 'Pausiert', en: 'Paused' } : view.state };
-  return { tone, percent, label: { de: `Druckt, ${view.percent} %`, en: `Printing, ${view.percent}%` } };
+  return { tone, percent, label: { de: `Druckt, ${percent} %`, en: `Printing, ${percent}%` } };
 }
 
 /** Whether a machine will still be broken or in maintenance on a day. */

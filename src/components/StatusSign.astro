@@ -5,10 +5,10 @@ import type { MachineView } from '../lib/machines';
 
 interface Props {
   tone: MachineView['tone'];
-  percent?: number;
+  percent?: number | null;
   class?: string;
 }
-const { tone, percent = 0, class: name = 'wz' } = Astro.props;
+const { tone, percent, class: name = 'wz' } = Astro.props;
 ---
 
 <svg
@@ -21,5 +21,5 @@ const { tone, percent = 0, class: name = 'wz' } = Astro.props;
   stroke="currentColor"
   stroke-width="1.7"
   stroke-linejoin="round"
-  set:html={tone === 'lauf' ? progressSign(percent) : SIGNS[tone]}
+  set:html={tone === 'lauf' ? progressSign(percent ?? 0) : SIGNS[tone]}
 />

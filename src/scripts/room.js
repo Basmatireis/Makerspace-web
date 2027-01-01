@@ -299,7 +299,7 @@ async function build(element, devices) {
       if (tone) {
         const sign = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         for (const [key, value] of SIGN_ATTRIBUTES) sign.setAttribute(key, value);
-        sign.innerHTML = tone === 'lauf' ? progressSign(percent) : SIGNS[tone];
+        sign.innerHTML = tone === 'lauf' ? progressSign(percent ?? 0) : SIGNS[tone];
         button.append(sign);
       }
       button.append(text(name));

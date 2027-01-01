@@ -31,20 +31,22 @@ const time = timeOf(now());
             </p>
           )}
         </div>
-        <div class="fortschritt" aria-hidden="true">
-          <i style={`width:${view.percent}%`} />
-        </div>
         <div class="zustand">
           <span class={`wst ${view.tone}`}>
             <StatusSign tone={view.tone} percent={view.percent} />
             <T {...view.state} />
           </span>
-          {view.progress && (
-            <span>
-              <T {...view.progress} />
-            </span>
-          )}
         </div>
+        {view.percent !== null && (
+          <div class="fortschritt" aria-hidden="true">
+            <i style={`width:${view.percent}%`} />
+          </div>
+        )}
+        {view.progress && (
+          <div class="zustand">
+            <T {...view.progress} />
+          </div>
+        )}
       </div>
     );
   })}

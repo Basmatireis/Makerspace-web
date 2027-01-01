@@ -249,7 +249,7 @@ const down = device && !!machinesOf(device).length && machinesOf(device).every(i
                   {chosen.machines.map((machine) => (
                     <div
                       class={`wlive ${machine.tone}`}
-                      style={['lauf', 'pause'].includes(machine.tone) ? `--p:${machine.percent}%` : undefined}
+                      style={machine.percent !== null ? `--p:${machine.percent}%` : undefined}
                     >
                       <dt>
                         <T

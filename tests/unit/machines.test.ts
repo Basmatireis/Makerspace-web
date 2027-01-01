@@ -26,6 +26,20 @@ describe('machines', () => {
   it('shows the progress of a printer at work', () => {
     expect(viewMachine(machine({ status: 'in_use', ...printing })).progress?.de).toBe('40 %, noch etwa 1 h 30 min');
   });
+  it('shows the progress of a run entered by hand', () => {
+    const view = viewMachine(machine({ status: 'in_use', progressPercent: 29, remainingMinutes: 71 }));
+    expect(view).toMatchObject({ tone: 'belegt', percent: 29, state: { de: 'In Verwendung' } });
+    expect(view.progress).toEqual({ de: '29 %, noch etwa 1 h 11 min', en: '29%, about 1 h 11 min left' });
+  });
+  it('knows no progress where there is none', () => {
+    for (const values of [
+      { status: 'available', state: 'idle' },
+      { status: 'in_use' },
+      { status: 'in_use', state: 'printing' },
+      { status: 'maintenance', availableFrom: '2027-01-11' },
+    ] as const)
+      expect(viewMachine(machine(values)).percent).toBeNull();
+  });
   it('works with a Core that sends no status', () => {
     expect(viewMachine(machine({ state: 'idle' })).state.de).toBe('Frei');
     expect(viewMachine(machine({})).state.de).toBe('Nicht erreichbar');

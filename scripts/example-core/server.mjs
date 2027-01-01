@@ -476,7 +476,7 @@ const machines = [
   machine('Bambu Lab X1C 02', 'bambu-lab-x1-carbon', 'available', 'idle'),
   machine('Prusa Core One', 'prusa-core-one', 'in_use', 'printing', 40, 90),
   machine('EinScan-SP V2', 'einscan-sp-v2', 'available'),
-  machine('Muse A3', 'muse-a3', 'in_use'),
+  machine('Muse A3', 'muse-a3', 'in_use', 'unknown', 29, 71),
   { ...machine('Vinylcutter', 'vinylcutter', 'maintenance'), availableFrom: '2027-01-12' },
   { ...machine('MINImill PRO', 'minimill', 'out_of_order'), availableFrom: '2027-01-20' },
   machine('Drehbank', 'drehbank', 'available'),

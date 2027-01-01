@@ -751,9 +751,6 @@ figcaption > span {
   gap: 8px;
   align-items: center;
 }
-.kdann p {
-  margin: 0 2px 0 8px;
-}
 .kdann a {
   font:
     600 14px 'JetBrains Mono',
@@ -767,11 +764,6 @@ figcaption > span {
 .kdann .voll {
   background: var(--an);
   color: var(--antx);
-}
-@media (hover: hover) {
-  .kdann a:not(.voll):hover {
-    background: var(--gelb2);
-  }
 }
 .kbild {
   position: relative;
@@ -1542,7 +1534,6 @@ main .kmehr .zs {
     top: 0;
   }
   .kantw:has(.kdann) > div:first-child > p:not(.kaus),
-  .kdann a:not(.voll),
   .kbild {
     display: none;
   }

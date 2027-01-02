@@ -60,6 +60,6 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Start it without Core
         run: |
-          docker run --detach --name web --read-only --publish 4321:4321 makerspace-web:ci
-          for _ in $(seq 20); do curl --fail --silent http://localhost:4321/health && break; sleep 1; done
-          curl --fail --silent --show-error --output /dev/null http://localhost:4321/mitmachen || { docker logs web; exit 1; }
+          docker run --detach --name web --read-only --publish 8080:8080 makerspace-web:ci
+          for _ in $(seq 20); do curl --fail --silent http://localhost:8080/health && break; sleep 1; done
+          curl --fail --silent --show-error --output /dev/null http://localhost:8080/mitmachen || { docker logs web; exit 1; }

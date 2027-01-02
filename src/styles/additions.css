@@ -1561,7 +1561,9 @@ footer .fuss a:hover {
   list-style: none;
   margin: 0;
   padding: 0;
-  line-height: 1.9;
+}
+.fuss ul + h2 {
+  margin-top: 22px;
 }
 html:not(.js) #ansicht {
   display: none;

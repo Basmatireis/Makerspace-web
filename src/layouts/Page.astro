@@ -244,7 +244,21 @@ const absolute = (target: string) => config.websiteUrl + target;
             </h2>
             <ul>
               {site.partners.map((partner) => (
-                <li>{partner}</li>
+                <li>
+                  <a href={pick(partner.url, lang)}>
+                    <T {...partner.name} free />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <h2>
+              <T de="Weitere HTU Labore" en="More HTU labs" />
+            </h2>
+            <ul>
+              {site.labs.map((lab) => (
+                <li>
+                  <a href={lab.url}>{lab.name}</a>
+                </li>
               ))}
             </ul>
           </div>

@@ -8,7 +8,21 @@ export const site = {
   mail: 'makerspace@htugraz.at',
   phone: '0316 873 5124',
   phoneLink: '+433168735124',
-  partners: ['ELAB', 'FabLab', 'Klangwerkstatt', 'PhiLab'],
+  partners: [
+    {
+      name: { de: 'Schumpeter Labor', en: 'Schumpeter Laboratory' },
+      url: {
+        de: 'https://www.tugraz.at/institute/iim/infrastruktur/schumpeter-labor',
+        en: 'https://www.tugraz.at/en/institutes/iim/facilities/schumpeter-laboratory',
+      },
+    },
+  ],
+  /** The other student labs of HTU Graz */
+  labs: [
+    { name: 'ELAB', url: 'https://e-lab.at' },
+    { name: 'Klangwerkstatt', url: 'https://klangwerkstatt-graz.at' },
+    { name: 'PhiLab', url: 'https://philab.physikgraz.at' },
+  ],
   imprint: 'https://htugraz.at/impressum',
   privacy: 'https://htugraz.at/datenschutz',
 };

@@ -37,7 +37,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 
 ## Put it online
 
-A tag `v1.2.3`, or `v1.2.3-rc.1` for staging, publishes `ghcr.io/basmatireis/makerspace-web`. The container listens on port 4321, needs no volume and runs with a read-only file system. `/health` answers without asking Core.
+A tag `v1.2.3`, or `v1.2.3-rc.1` for staging, publishes `ghcr.io/basmatireis/makerspace-web`. The container listens on port 8080 (`PORT`), needs no volume and runs with a read-only file system. `/health` answers without asking Core.
 
 Put it behind a proxy that ends HTTPS. The website keeps content in memory and goes on showing it while Core restarts.
 
